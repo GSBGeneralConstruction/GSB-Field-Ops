@@ -349,7 +349,7 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.11.26-g';
+const APP_VERSION = 'v2026.11.30-a';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -1487,6 +1487,7 @@ function renderPublicChangeOrderBody(o){
       const fresh = (await docRef.get()).data();
       if(fresh.contentHashAtSend && changeOrderFingerprint(fresh) !== fresh.contentHashAtSend){
         errEl.textContent = 'This change order appears to have changed since it was sent to you. Please contact GSB General Construction at 954-605-4746 before signing.';
+        publicSignProblem('change order', o, 'it was changed after the link was sent, so the signature was blocked');
         return;
       }
       const sg = await getChosenSignature();
@@ -1499,6 +1500,7 @@ function renderPublicChangeOrderBody(o){
       fbDb.collection(FS_PREFIX+'notifications').doc(uid()).set({ id:uid(), msg:`✅ ${updated.clientName} SIGNED a change order (${moneySigned(updated.amount)}) for ${updated.jobName||updated.address}. Find it under Clients → ${updated.clientName} → the project → Change Orders.`, ts: nowISO(), read:false }).catch(()=>{});
     }catch(err){
       errEl.textContent = 'Something went wrong submitting your signature. Please try again or call GSB General Construction at 954-605-4746.';
+      errEl.textContent += ' (' + ((err && (err.code || err.message)) || 'error') + ')'; publicSignProblem('change order', o, 'it failed to save (' + ((err && (err.code || err.message)) || 'error') + ')');
     }
   }));
 }
@@ -1738,6 +1740,12 @@ function publicEstimateCardHTML(e, alreadySigned, lang){
       </div>
     </div>`;
 }
+// tell the office when a client's signature doesn't go through, so it never fails silently
+function publicSignProblem(kind, doc, reason){
+  try{ const name = (doc && doc.clientName) || 'A client';
+    fbDb.collection(FS_PREFIX+'notifications').doc(uid()).set({ id:uid(), msg:`⚠️ ${name} tried to sign the ${kind} but it did NOT go through — ${reason}. Open it, check it, and send them a fresh link.`, ts: nowISO(), read:false }).catch(()=>{});
+  }catch(e){}
+}
 function renderPublicEstimateSignBody(e, lang){
   lang = lang || e.lang || 'en';
   const app = document.getElementById('app');
@@ -1755,6 +1763,7 @@ function renderPublicEstimateSignBody(e, lang){
       const fresh = freshSnap.data();
       if(fresh.contentHashAtSend && estimateContentFingerprint(fresh) !== fresh.contentHashAtSend){
         errEl.textContent = TR(lang,'This estimate appears to have changed since it was sent to you. Please contact GSB General Construction at 954-605-4746 before signing.');
+        publicSignProblem('estimate', e, 'it was changed after the link was sent, so the signature was blocked');
         return;
       }
       const sg = await getChosenSignature();
@@ -1769,6 +1778,7 @@ function renderPublicEstimateSignBody(e, lang){
       fbDb.collection(FS_PREFIX+'notifications').doc(uid()).set({ id:uid(), msg:`✅ ${updated.clientName} SIGNED their estimate${lang==='fr'?' (in French)':''}! Open it under On-Site & Contracts → Estimates.`, ts: nowISO(), read:false }).catch(()=>{});
     }catch(err){
       errEl.textContent = TR(lang,'Something went wrong submitting your signature. Please try again or call GSB General Construction at 954-605-4746.');
+      errEl.textContent += ' (' + ((err && (err.code || err.message)) || 'error') + ')'; publicSignProblem('estimate', e, 'it failed to save (' + ((err && (err.code || err.message)) || 'error') + ')');
     }
   }));
 }
@@ -1819,6 +1829,7 @@ function renderPublicSignBody(c, lang){
       // integrity check — make sure nothing about the terms changed since this was sent out
       if(fresh.contentHashAtSend && contractContentFingerprint(fresh) !== fresh.contentHashAtSend){
         errEl.textContent = TR(lang,'This contract appears to have changed since it was sent to you. Please contact GSB General Construction at 954-605-4746 before signing — do not sign a document that looks different from what you expected.');
+        publicSignProblem('contract', c, 'it was changed after the link was sent, so the signature was blocked');
         return;
       }
       const sg = await getChosenSignature();
@@ -1833,6 +1844,7 @@ function renderPublicSignBody(c, lang){
       publicAutoCreateOrAttachClient(updated);
     }catch(err){
       errEl.textContent = TR(lang,'Something went wrong submitting your signature. Please try again or call GSB General Construction at 954-605-4746.');
+      errEl.textContent += ' (' + ((err && (err.code || err.message)) || 'error') + ')'; publicSignProblem('contract', c, 'it failed to save (' + ((err && (err.code || err.message)) || 'error') + ')');
     }
   }));
 }
@@ -13080,7 +13092,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.11.26-g</div>
+<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.11.30-a</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
