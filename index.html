@@ -349,7 +349,7 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.11.30-c';
+const APP_VERSION = 'v2026.11.30-d';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -1391,7 +1391,31 @@ function simpleContentHash(str){
   for(let i=0;i<str.length;i++){ hash = ((hash<<5)-hash) + str.charCodeAt(i); hash |= 0; }
   return hash.toString(36);
 }
+// the online database can hand back the parts of a record in a different order each time, so the "did it change?" check sorts them first
+function stableStringify(v){
+  if(v===undefined) return undefined;
+  if(v===null || typeof v!=='object') return JSON.stringify(v);
+  if(Array.isArray(v)) return '['+v.map(x=>{ const t = stableStringify(x); return t===undefined ? 'null' : t; }).join(',')+']';
+  return '{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+stableStringify(v[k])).join(',')+'}';
+}
+// true when the document is unchanged since the link was sent (new check, or the old one for links sent before this fix)
+function signCheckOK(kind, x){
+  const h = x && x.contentHashAtSend; if(!h) return true;
+  if(kind==='contract') return contractContentFingerprint(x)===h || contractContentFingerprintLegacy(x)===h;
+  if(kind==='estimate') return estimateContentFingerprint(x)===h || estimateContentFingerprintLegacy(x)===h;
+  return changeOrderFingerprint(x)===h || changeOrderFingerprintLegacy(x)===h;
+}
 function contractContentFingerprint(c){
+  return simpleContentHash(stableStringify({
+    clientName:c.clientName, clientPhone:c.clientPhone, address:c.address,
+    demo:c.demo, constr:c.constr, ep:c.ep, owner:c.owner,
+    total:c.pricing.total, p1:c.pricing.p1, p2:c.pricing.p2, p3:c.pricing.p3, p4:c.pricing.p4, p5:c.pricing.p5, p6:c.pricing.p6, p7:c.pricing.p7,
+    pl: c.payLabels ? stableStringify(c.payLabels) : undefined, county: c.county || undefined,
+    sn: siteNotesOf(c).length ? stableStringify(siteNotesOf(c)) : undefined, np: c.noPermits ? 1 : undefined,
+    fr: (c.scopeFr && Object.values(c.scopeFr).some(v=>v && String(v).trim())) ? stableStringify(c.scopeFr) : undefined,
+  }));
+}
+function contractContentFingerprintLegacy(c){
   return simpleContentHash(JSON.stringify({
     clientName:c.clientName, clientPhone:c.clientPhone, address:c.address,
     demo:c.demo, constr:c.constr, ep:c.ep, owner:c.owner,
@@ -1402,6 +1426,16 @@ function contractContentFingerprint(c){
   }));
 }
 function estimateContentFingerprint(e){
+  return simpleContentHash(stableStringify({
+    clientName:e.clientName, clientPhone:e.clientPhone, address:e.address,
+    demo:e.demo, constr:e.constr, ep:e.ep,
+    permit:e.pricing.permit, edemo:e.pricing.demo, econstr:e.pricing.constr, eep:e.pricing.ep, fin:(e.finishes||[]).map(x=>x.name+':'+x.price), lf:(e.laborFlats||[]).map(x=>x.name+':'+x.price),
+    fr: (e.scopeFr && Object.values(e.scopeFr).some(v=>v && String(v).trim())) ? stableStringify(e.scopeFr) : undefined,
+    np: e.noPermits ? 1 : undefined,
+    sn: siteNotesOf(e).length ? stableStringify(siteNotesOf(e)) : undefined,
+  }));
+}
+function estimateContentFingerprintLegacy(e){
   return simpleContentHash(JSON.stringify({
     clientName:e.clientName, clientPhone:e.clientPhone, address:e.address,
     demo:e.demo, constr:e.constr, ep:e.ep,
@@ -1485,7 +1519,7 @@ function renderPublicChangeOrderBody(o){
     try{
       const docRef = fbDb.collection(FS_PREFIX+'change-orders').doc(o.id);
       const fresh = (await docRef.get()).data();
-      if(fresh.contentHashAtSend && changeOrderFingerprint(fresh) !== fresh.contentHashAtSend){
+      if(!signCheckOK('changeorder', fresh)){
         errEl.textContent = 'This change order appears to have changed since it was sent to you. Please contact GSB General Construction at 954-605-4746 before signing.';
         publicSignProblem('change order', o, 'it was changed after the link was sent, so the signature was blocked');
         return;
@@ -1779,7 +1813,7 @@ function renderPublicEstimateSignBody(e, lang){
       const docRef = fbDb.collection(FS_PREFIX+'estimates').doc(e.id);
       const freshSnap = await docRef.get();
       const fresh = freshSnap.data();
-      if(fresh.contentHashAtSend && estimateContentFingerprint(fresh) !== fresh.contentHashAtSend){
+      if(!signCheckOK('estimate', fresh)){
         errEl.textContent = TR(lang,'This estimate appears to have changed since it was sent to you. Please contact GSB General Construction at 954-605-4746 before signing.');
         publicSignProblem('estimate', e, 'it was changed after the link was sent, so the signature was blocked');
         return;
@@ -1845,7 +1879,7 @@ function renderPublicSignBody(c, lang){
       const freshSnap = await docRef.get();
       const fresh = freshSnap.data();
       // integrity check — make sure nothing about the terms changed since this was sent out
-      if(fresh.contentHashAtSend && contractContentFingerprint(fresh) !== fresh.contentHashAtSend){
+      if(!signCheckOK('contract', fresh)){
         errEl.textContent = TR(lang,'This contract appears to have changed since it was sent to you. Please contact GSB General Construction at 954-605-4746 before signing — do not sign a document that looks different from what you expected.');
         publicSignProblem('contract', c, 'it was changed after the link was sent, so the signature was blocked');
         return;
@@ -9031,7 +9065,7 @@ function estimateDetailView(e){
       `<div style="margin-top:16px;display:flex;justify-content:flex-end;"><button class="btn ghost" data-action="view-contract" data-id="${c.id}">View Contract${c.status==='signed'?' ✓ Signed':''}</button></div>`}
     ` : `
       ${c ? `<div class="banner-note" style="margin-top:12px;">The construction contract for this estimate is already built${c.status==='signed'?' and signed':''}. <button class="btn ghost small" data-action="view-contract" data-id="${c.id}">Open Contract</button></div>` : ''}
-      ${(e.sentRemote && !e.signedAt && e.contentHashAtSend && e.contentHashAtSend !== estimateContentFingerprint(e)) ? `<div class="banner-note" style="background:#FCEDEA;border-color:#B3261E;color:#7a1f16;"><b>⚠ This estimate was changed after you sent the link</b> — the client can NOT sign it right now (the link blocks signing when the document changed). Tap the button, then send the link again.<br><button class="btn small" data-action="refresh-sign-estimate" data-id="${e.id}" style="margin-top:8px;">🔄 Fix the signing link</button></div>` : ''}
+      ${(e.sentRemote && !e.signedAt && e.contentHashAtSend && !signCheckOK('estimate', e)) ? `<div class="banner-note" style="background:#FCEDEA;border-color:#B3261E;color:#7a1f16;"><b>⚠ This estimate was changed after you sent the link</b> — the client can NOT sign it right now (the link blocks signing when the document changed). Tap the button, then send the link again.<br><button class="btn small" data-action="refresh-sign-estimate" data-id="${e.id}" style="margin-top:8px;">🔄 Fix the signing link</button></div>` : ''}
       ${e.sentRemote ? `<div class="banner-note">✓ Sent for remote signature ${fmtDateTime(e.sentRemoteAt)} to ${esc(e.clientEmail||'client email on file')}. They can open the link from their email and sign on any phone or computer — no account needed. <button class="btn ghost small" style="margin-top:6px;" data-action="copy-estimate-sign-link" data-id="${e.id}">Copy Signing Link</button> <button class="btn ghost small" style="margin-top:6px;" data-action="send-remote-estimate" data-id="${e.id}">Send Again</button> <button class="btn ghost small" style="margin-top:6px;" data-action="refresh-sign-estimate" data-id="${e.id}">🔄 Fix signing link</button></div>` : `
       <div style="display:flex;justify-content:flex-end;margin:12px 0 10px;">
         <button class="btn ghost small" data-action="send-remote-estimate" data-id="${e.id}">Send for Remote Signature</button>
@@ -10963,7 +10997,7 @@ function contractDetailView(c){
         ${p.canEmailClients ? `<button class="btn small" data-action="email-contract" data-id="${c.id}">Send Email</button>` : ''}
       </div>
     ` : `
-      ${(c.sentRemote && c.status!=='signed' && c.contentHashAtSend && c.contentHashAtSend !== contractContentFingerprint(c)) ? `<div class="banner-note" style="background:#FCEDEA;border-color:#B3261E;color:#7a1f16;"><b>⚠ This contract was changed after you sent the link</b> — the client can NOT sign it right now (the link blocks signing when the document changed). Tap the button, then send the link again.<br><button class="btn small" data-action="refresh-sign-contract" data-id="${c.id}" style="margin-top:8px;">🔄 Fix the signing link</button></div>` : ''}
+      ${(c.sentRemote && c.status!=='signed' && c.contentHashAtSend && !signCheckOK('contract', c)) ? `<div class="banner-note" style="background:#FCEDEA;border-color:#B3261E;color:#7a1f16;"><b>⚠ This contract was changed after you sent the link</b> — the client can NOT sign it right now (the link blocks signing when the document changed). Tap the button, then send the link again.<br><button class="btn small" data-action="refresh-sign-contract" data-id="${c.id}" style="margin-top:8px;">🔄 Fix the signing link</button></div>` : ''}
       ${c.sentRemote ? `<div class="banner-note">✓ Sent for remote signature ${fmtDateTime(c.sentRemoteAt)} to ${esc(c.clientEmail||'client email on file')}. They can open the link from their email and sign on any phone or computer — no account needed. <button class="btn ghost small" style="margin-top:6px;" data-action="copy-sign-link" data-id="${c.id}">Copy Signing Link</button> <button class="btn ghost small" style="margin-top:6px;" data-action="send-remote-contract" data-id="${c.id}">Send Again</button> <button class="btn ghost small" style="margin-top:6px;" data-action="refresh-sign-contract" data-id="${c.id}">🔄 Fix signing link</button></div>` : `
       <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
         <button class="btn ghost small" data-action="send-remote-contract" data-id="${c.id}">Send for Remote Signature</button>
@@ -12894,6 +12928,9 @@ function projectCurrentTotal(pr){
   return (parseFloat(pr.contractAmount)||0) + changeOrdersForProject(pr).filter(o=>o.status==='signed').reduce((t,o)=>t+(parseFloat(o.amount)||0),0);
 }
 function changeOrderFingerprint(o){
+  return simpleContentHash(stableStringify({ id:o.id, clientName:o.clientName, address:o.address, jobName:o.jobName, description:o.description, amount:o.amount, previousTotal:o.previousTotal, newTotal:o.newTotal }));
+}
+function changeOrderFingerprintLegacy(o){
   return simpleContentHash(JSON.stringify({ id:o.id, clientName:o.clientName, address:o.address, jobName:o.jobName, description:o.description, amount:o.amount, previousTotal:o.previousTotal, newTotal:o.newTotal }));
 }
 function changeOrderForm(d){
@@ -13128,7 +13165,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.11.30-c</div>
+<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.11.30-d</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
