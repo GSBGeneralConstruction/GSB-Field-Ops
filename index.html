@@ -349,7 +349,7 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.11.30-a';
+const APP_VERSION = 'v2026.11.30-b';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -8621,10 +8621,10 @@ function estimatesListView(){
 const ESTIMATE_EMAIL_SUBJECT = 'Your Project Estimate — Ready to Sign — GSB General Construction Inc';
 const ESTIMATE_EMAIL_SUBJECT_FR = 'Votre estimation de projet — prête à signer — GSB General Construction Inc';
 function estimateEmailBodyFr(e, signLink){
-  return `Bonjour ${e.clientName},\n\nL'estimation de votre projet au ${e.address} est prête à être examinée et signée.\n\nPrix total : ${money(totalEstimate(e))}\nValide jusqu'au : ${fmtDateL(estimateValidUntil(e), 'fr')}\n\nVEUILLEZ LIRE : Cette estimation couvre les travaux énumérés dans le document. Le prix indiqué est le prix final pour ces travaux. Si des ordres de changement sont ajoutés au projet, ou si le prix des matériaux est différent, le prix peut changer. Cette estimation est valide pendant 30 jours seulement à compter de la date qui y est indiquée; après cette date, elle n'est plus valide et les prix peuvent changer.\n\nPERMIS : Nous préparons et déposons toutes les demandes de permis — c'est inclus dans le prix. Les frais de permis exigés par la ville ou le comté ne sont pas inclus et sont à la charge du Propriétaire. L'estimation l'explique dans la section « Permis — comment ça fonctionne ».\n\nEn signant cette estimation, vous acceptez le prix indiqué et vous êtes d'accord pour passer à la prochaine étape : le contrat de construction, qui contient toutes les conditions et l'échéancier des paiements.\n\nVeuillez ouvrir le lien ci-dessous pour l'examiner et la signer en ligne. Vous pouvez signer avec le doigt ou taper votre nom :\n${signLink}\n\nSi vous avez des questions, appelez-nous au 954-605-4746.\n\nMerci d'avoir choisi GSB General Construction Inc.`;
+  return `Bonjour ${e.clientName},\n\nL'estimation de votre projet au ${e.address} est prête à être examinée et signée.\n\nPrix total : ${money(totalEstimate(e))}\nValide jusqu'au : ${fmtDateL(estimateValidUntil(e), 'fr')}\n\nVEUILLEZ LIRE : Cette estimation couvre les travaux énumérés dans le document. Le prix indiqué est le prix final pour ces travaux. Si des ordres de changement sont ajoutés au projet, ou si le prix des matériaux est différent, le prix peut changer. Cette estimation est valide pendant 30 jours seulement à compter de la date qui y est indiquée; après cette date, elle n'est plus valide et les prix peuvent changer.\n\n${e.noPermits ? 'PERMIS : Les permis ne font pas partie de ce projet. GSB ne demandera ni n\'obtiendra aucun permis pour ces travaux.' : `PERMIS : Nous préparons et déposons toutes les demandes de permis — c'est inclus dans le prix. Les frais de permis exigés par la ville ou le comté ne sont pas inclus et sont à la charge du Propriétaire. L'estimation l'explique dans la section « Permis — comment ça fonctionne ».`}\n\nEn signant cette estimation, vous acceptez le prix indiqué et vous êtes d'accord pour passer à la prochaine étape : le contrat de construction, qui contient toutes les conditions et l'échéancier des paiements.\n\nVeuillez ouvrir le lien ci-dessous pour l'examiner et la signer en ligne. Vous pouvez signer avec le doigt ou taper votre nom :\n${signLink}\n\nSi vous avez des questions, appelez-nous au 954-605-4746.\n\nMerci d'avoir choisi GSB General Construction Inc.`;
 }
 function estimateEmailBody(e, signLink){
-  return `Hi ${e.clientName},\n\nYour project estimate for ${e.address} is ready for your review and signature.\n\nTotal Price: ${money(totalEstimate(e))}\nValid until: ${fmtDate(estimateValidUntil(e))}\n\nPLEASE READ: This estimate covers the scope of work listed in the document. The price shown is the finalized price for that scope of work. If change orders are added to the project, or if the price of materials is different, the price may change. This estimate is valid for 30 days from the date listed on it only; after that date it is no longer valid and the pricing may change.\n\nPERMITS: We prepare and submit all permit applications — that is included in the price. Permit fees charged by the city or county are not included and are the Owner's responsibility. The estimate explains this in the section "Permits — How They Work".\n\nIf you sign this estimate, you are agreeing to the price shown and you are okay with moving on to the next step: the construction contract, which has the full terms and the payment schedule.\n\nPlease open the link below to review and sign it online. You can draw your signature with your finger or type your name:\n${signLink}\n\nIf you have any questions, call us at 954-605-4746.\n\nThank you for choosing GSB General Construction Inc.`;
+  return `Hi ${e.clientName},\n\nYour project estimate for ${e.address} is ready for your review and signature.\n\nTotal Price: ${money(totalEstimate(e))}\nValid until: ${fmtDate(estimateValidUntil(e))}\n\nPLEASE READ: This estimate covers the scope of work listed in the document. The price shown is the finalized price for that scope of work. If change orders are added to the project, or if the price of materials is different, the price may change. This estimate is valid for 30 days from the date listed on it only; after that date it is no longer valid and the pricing may change.\n\n${e.noPermits ? 'PERMITS: Permits are not part of this job. GSB will not apply for or obtain any permits for this work.' : `PERMITS: We prepare and submit all permit applications — that is included in the price. Permit fees charged by the city or county are not included and are the Owner's responsibility. The estimate explains this in the section "Permits — How They Work".`}\n\nIf you sign this estimate, you are agreeing to the price shown and you are okay with moving on to the next step: the construction contract, which has the full terms and the payment schedule.\n\nPlease open the link below to review and sign it online. You can draw your signature with your finger or type your name:\n${signLink}\n\nIf you have any questions, call us at 954-605-4746.\n\nThank you for choosing GSB General Construction Inc.`;
 }
 function estimatePricingTableHTML(e){
   // Permitting/license/inspections are folded into Construction & Installation so the client sees one price
@@ -9013,6 +9013,7 @@ function estimateDetailView(e){
       `<div style="margin-top:16px;display:flex;justify-content:flex-end;"><button class="btn ghost" data-action="view-contract" data-id="${c.id}">View Contract${c.status==='signed'?' ✓ Signed':''}</button></div>`}
     ` : `
       ${c ? `<div class="banner-note" style="margin-top:12px;">The construction contract for this estimate is already built${c.status==='signed'?' and signed':''}. <button class="btn ghost small" data-action="view-contract" data-id="${c.id}">Open Contract</button></div>` : ''}
+      ${(e.sentRemote && !e.signedAt && e.contentHashAtSend && e.contentHashAtSend !== estimateContentFingerprint(e)) ? `<div class="banner-note" style="background:#FCEDEA;border-color:#B3261E;color:#7a1f16;"><b>⚠ This estimate was changed after you sent the link</b> — the client can NOT sign it right now (the link blocks signing when the document changed). Tap the button, then send the link again.<br><button class="btn small" data-action="refresh-sign-estimate" data-id="${e.id}" style="margin-top:8px;">🔄 Fix the signing link</button></div>` : ''}
       ${e.sentRemote ? `<div class="banner-note">✓ Sent for remote signature ${fmtDateTime(e.sentRemoteAt)} to ${esc(e.clientEmail||'client email on file')}. They can open the link from their email and sign on any phone or computer — no account needed. <button class="btn ghost small" style="margin-top:6px;" data-action="copy-estimate-sign-link" data-id="${e.id}">Copy Signing Link</button> <button class="btn ghost small" style="margin-top:6px;" data-action="send-remote-estimate" data-id="${e.id}">Send Again</button></div>` : `
       <div style="display:flex;justify-content:flex-end;margin:12px 0 10px;">
         <button class="btn ghost small" data-action="send-remote-estimate" data-id="${e.id}">Send for Remote Signature</button>
@@ -10944,6 +10945,7 @@ function contractDetailView(c){
         ${p.canEmailClients ? `<button class="btn small" data-action="email-contract" data-id="${c.id}">Send Email</button>` : ''}
       </div>
     ` : `
+      ${(c.sentRemote && c.status!=='signed' && c.contentHashAtSend && c.contentHashAtSend !== contractContentFingerprint(c)) ? `<div class="banner-note" style="background:#FCEDEA;border-color:#B3261E;color:#7a1f16;"><b>⚠ This contract was changed after you sent the link</b> — the client can NOT sign it right now (the link blocks signing when the document changed). Tap the button, then send the link again.<br><button class="btn small" data-action="refresh-sign-contract" data-id="${c.id}" style="margin-top:8px;">🔄 Fix the signing link</button></div>` : ''}
       ${c.sentRemote ? `<div class="banner-note">✓ Sent for remote signature ${fmtDateTime(c.sentRemoteAt)} to ${esc(c.clientEmail||'client email on file')}. They can open the link from their email and sign on any phone or computer — no account needed. <button class="btn ghost small" style="margin-top:6px;" data-action="copy-sign-link" data-id="${c.id}">Copy Signing Link</button> <button class="btn ghost small" style="margin-top:6px;" data-action="send-remote-contract" data-id="${c.id}">Send Again</button></div>` : `
       <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
         <button class="btn ghost small" data-action="send-remote-contract" data-id="${c.id}">Send for Remote Signature</button>
@@ -12126,6 +12128,7 @@ Office@gsbconstructions.com`);
   });
   bindClick('copy-estimate-sign-link', (el)=>{
     const e = DB.estimates.find(x=>x.id===el.dataset.id);
+    if(!e.signedAt){ e.remoteSignToken = e.remoteSignToken || genSignToken(); if(e.contentHashAtSend !== estimateContentFingerprint(e)){ e.contentHashAtSend = estimateContentFingerprint(e); saveRecord('estimates', e); } }
     const signLink = signBaseUrl() + '?sign=' + e.remoteSignToken + '&e=' + e.id;
     navigator.clipboard.writeText(signLink).then(()=>{ el.textContent='Copied!'; setTimeout(()=>{el.textContent='Copy Signing Link';},1500); });
   });
@@ -12449,8 +12452,21 @@ Office@gsbconstructions.com`);
       }
     });
   });
+  bindClick('refresh-sign-estimate', async (el)=>{
+    const e = DB.estimates.find(x=>x.id===el.dataset.id); if(!e) return;
+    e.remoteSignToken = e.remoteSignToken || genSignToken(); e.contentHashAtSend = estimateContentFingerprint(e);
+    try{ await saveRecord('estimates', e); showToast('✓ Signing link fixed — send the link to the client again'); }catch(err){ showToast('Could not save — check your internet and try again'); }
+    render();
+  });
+  bindClick('refresh-sign-contract', async (el)=>{
+    const c = DB.contracts.find(x=>x.id===el.dataset.id); if(!c) return;
+    c.remoteSignToken = c.remoteSignToken || genSignToken(); c.contentHashAtSend = contractContentFingerprint(c);
+    try{ await saveRecord('contracts', c); showToast('✓ Signing link fixed — send the link to the client again'); }catch(err){ showToast('Could not save — check your internet and try again'); }
+    render();
+  });
   bindClick('copy-sign-link', (el)=>{
     const c = DB.contracts.find(x=>x.id===el.dataset.id);
+    if(c.status!=='signed'){ c.remoteSignToken = c.remoteSignToken || genSignToken(); if(c.contentHashAtSend !== contractContentFingerprint(c)){ c.contentHashAtSend = contractContentFingerprint(c); saveRecord('contracts', c); } }
     const signLink = signBaseUrl() + '?sign=' + c.remoteSignToken + '&c=' + c.id;
     navigator.clipboard.writeText(signLink).then(()=>{ el.textContent='Copied!'; setTimeout(()=>{el.textContent='Copy Signing Link';},1500); });
   });
@@ -13092,7 +13108,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.11.30-a</div>
+<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.11.30-b</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
