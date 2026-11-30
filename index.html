@@ -349,7 +349,7 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.11.30-b';
+const APP_VERSION = 'v2026.11.30-c';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -1745,6 +1745,24 @@ function publicSignProblem(kind, doc, reason){
   try{ const name = (doc && doc.clientName) || 'A client';
     fbDb.collection(FS_PREFIX+'notifications').doc(uid()).set({ id:uid(), msg:`⚠️ ${name} tried to sign the ${kind} but it did NOT go through — ${reason}. Open it, check it, and send them a fresh link.`, ts: nowISO(), read:false }).catch(()=>{});
   }catch(e){}
+}
+// make the signing link match exactly what the client will see online: save, read the online copy back, and set the check from THAT copy
+async function fixSignCheck(k, rec){
+  const fp = k==='contracts' ? contractContentFingerprint : estimateContentFingerprint;
+  rec.remoteSignToken = rec.remoteSignToken || genSignToken();
+  rec.contentHashAtSend = fp(rec);
+  await saveRecord(k, rec);
+  const ref = collectionFor(k).doc(String(rec.id));
+  const snap = await ref.get({source:'server'});
+  if(!snap.exists) throw new Error('not found online');
+  const online = snap.data();
+  if(online.signedAt || online.status==='signed') return 'signed';
+  const h = fp(online);
+  if(online.contentHashAtSend !== h || online.remoteSignToken !== rec.remoteSignToken){ await ref.update({contentHashAtSend:h, remoteSignToken:rec.remoteSignToken}); }
+  rec.contentHashAtSend = h;
+  const again = (await ref.get({source:'server'})).data();
+  if(fp(again) !== again.contentHashAtSend) throw new Error('online copy still does not match');
+  return 'ok';
 }
 function renderPublicEstimateSignBody(e, lang){
   lang = lang || e.lang || 'en';
@@ -9014,7 +9032,7 @@ function estimateDetailView(e){
     ` : `
       ${c ? `<div class="banner-note" style="margin-top:12px;">The construction contract for this estimate is already built${c.status==='signed'?' and signed':''}. <button class="btn ghost small" data-action="view-contract" data-id="${c.id}">Open Contract</button></div>` : ''}
       ${(e.sentRemote && !e.signedAt && e.contentHashAtSend && e.contentHashAtSend !== estimateContentFingerprint(e)) ? `<div class="banner-note" style="background:#FCEDEA;border-color:#B3261E;color:#7a1f16;"><b>⚠ This estimate was changed after you sent the link</b> — the client can NOT sign it right now (the link blocks signing when the document changed). Tap the button, then send the link again.<br><button class="btn small" data-action="refresh-sign-estimate" data-id="${e.id}" style="margin-top:8px;">🔄 Fix the signing link</button></div>` : ''}
-      ${e.sentRemote ? `<div class="banner-note">✓ Sent for remote signature ${fmtDateTime(e.sentRemoteAt)} to ${esc(e.clientEmail||'client email on file')}. They can open the link from their email and sign on any phone or computer — no account needed. <button class="btn ghost small" style="margin-top:6px;" data-action="copy-estimate-sign-link" data-id="${e.id}">Copy Signing Link</button> <button class="btn ghost small" style="margin-top:6px;" data-action="send-remote-estimate" data-id="${e.id}">Send Again</button></div>` : `
+      ${e.sentRemote ? `<div class="banner-note">✓ Sent for remote signature ${fmtDateTime(e.sentRemoteAt)} to ${esc(e.clientEmail||'client email on file')}. They can open the link from their email and sign on any phone or computer — no account needed. <button class="btn ghost small" style="margin-top:6px;" data-action="copy-estimate-sign-link" data-id="${e.id}">Copy Signing Link</button> <button class="btn ghost small" style="margin-top:6px;" data-action="send-remote-estimate" data-id="${e.id}">Send Again</button> <button class="btn ghost small" style="margin-top:6px;" data-action="refresh-sign-estimate" data-id="${e.id}">🔄 Fix signing link</button></div>` : `
       <div style="display:flex;justify-content:flex-end;margin:12px 0 10px;">
         <button class="btn ghost small" data-action="send-remote-estimate" data-id="${e.id}">Send for Remote Signature</button>
       </div>`}
@@ -10946,7 +10964,7 @@ function contractDetailView(c){
       </div>
     ` : `
       ${(c.sentRemote && c.status!=='signed' && c.contentHashAtSend && c.contentHashAtSend !== contractContentFingerprint(c)) ? `<div class="banner-note" style="background:#FCEDEA;border-color:#B3261E;color:#7a1f16;"><b>⚠ This contract was changed after you sent the link</b> — the client can NOT sign it right now (the link blocks signing when the document changed). Tap the button, then send the link again.<br><button class="btn small" data-action="refresh-sign-contract" data-id="${c.id}" style="margin-top:8px;">🔄 Fix the signing link</button></div>` : ''}
-      ${c.sentRemote ? `<div class="banner-note">✓ Sent for remote signature ${fmtDateTime(c.sentRemoteAt)} to ${esc(c.clientEmail||'client email on file')}. They can open the link from their email and sign on any phone or computer — no account needed. <button class="btn ghost small" style="margin-top:6px;" data-action="copy-sign-link" data-id="${c.id}">Copy Signing Link</button> <button class="btn ghost small" style="margin-top:6px;" data-action="send-remote-contract" data-id="${c.id}">Send Again</button></div>` : `
+      ${c.sentRemote ? `<div class="banner-note">✓ Sent for remote signature ${fmtDateTime(c.sentRemoteAt)} to ${esc(c.clientEmail||'client email on file')}. They can open the link from their email and sign on any phone or computer — no account needed. <button class="btn ghost small" style="margin-top:6px;" data-action="copy-sign-link" data-id="${c.id}">Copy Signing Link</button> <button class="btn ghost small" style="margin-top:6px;" data-action="send-remote-contract" data-id="${c.id}">Send Again</button> <button class="btn ghost small" style="margin-top:6px;" data-action="refresh-sign-contract" data-id="${c.id}">🔄 Fix signing link</button></div>` : `
       <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
         <button class="btn ghost small" data-action="send-remote-contract" data-id="${c.id}">Send for Remote Signature</button>
       </div>`}
@@ -12111,7 +12129,7 @@ Office@gsbconstructions.com`);
     const e = DB.estimates.find(x=>x.id===el.dataset.id);
     e.remoteSignToken = e.remoteSignToken || genSignToken();
     e.contentHashAtSend = estimateContentFingerprint(e);
-    saveRecord('estimates', e);   // saved in the background so the window opens instantly
+    fixSignCheck('estimates', e).catch(err=>showToast('⚠ The signing link could not be checked online ('+((err && (err.code||err.message))||'error')+') — open the estimate and tap 🔄 Fix the signing link before the client signs.'));   // in the background so the window opens instantly
     const signLink = signBaseUrl() + '?sign=' + e.remoteSignToken + '&e=' + e.id;
     openSendLinkDialog({
       title:'Send Estimate to Client', email:e.clientEmail, toName:e.clientName,
@@ -12128,7 +12146,7 @@ Office@gsbconstructions.com`);
   });
   bindClick('copy-estimate-sign-link', (el)=>{
     const e = DB.estimates.find(x=>x.id===el.dataset.id);
-    if(!e.signedAt){ e.remoteSignToken = e.remoteSignToken || genSignToken(); if(e.contentHashAtSend !== estimateContentFingerprint(e)){ e.contentHashAtSend = estimateContentFingerprint(e); saveRecord('estimates', e); } }
+    if(!e.signedAt){ e.remoteSignToken = e.remoteSignToken || genSignToken(); fixSignCheck('estimates', e).catch(()=>{}); }
     const signLink = signBaseUrl() + '?sign=' + e.remoteSignToken + '&e=' + e.id;
     navigator.clipboard.writeText(signLink).then(()=>{ el.textContent='Copied!'; setTimeout(()=>{el.textContent='Copy Signing Link';},1500); });
   });
@@ -12437,7 +12455,7 @@ Office@gsbconstructions.com`);
     const c = DB.contracts.find(x=>x.id===el.dataset.id);
     c.remoteSignToken = c.remoteSignToken || genSignToken();
     c.contentHashAtSend = contractContentFingerprint(c);
-    saveRecord('contracts', c);   // saved in the background so the window opens instantly
+    fixSignCheck('contracts', c).catch(err=>showToast('⚠ The signing link could not be checked online ('+((err && (err.code||err.message))||'error')+') — open the contract and tap 🔄 Fix the signing link before the client signs.'));   // in the background so the window opens instantly
     const signLink = signBaseUrl() + '?sign=' + c.remoteSignToken + '&c=' + c.id;
     openSendLinkDialog({
       title:'Send Contract to Client', email:c.clientEmail, toName:c.clientName,
@@ -12454,19 +12472,21 @@ Office@gsbconstructions.com`);
   });
   bindClick('refresh-sign-estimate', async (el)=>{
     const e = DB.estimates.find(x=>x.id===el.dataset.id); if(!e) return;
-    e.remoteSignToken = e.remoteSignToken || genSignToken(); e.contentHashAtSend = estimateContentFingerprint(e);
-    try{ await saveRecord('estimates', e); showToast('✓ Signing link fixed — send the link to the client again'); }catch(err){ showToast('Could not save — check your internet and try again'); }
+    el.disabled = true; el.textContent = 'Fixing…';
+    try{ const r = await fixSignCheck('estimates', e); showToast(r==='signed' ? '✍️ The client already signed this estimate!' : '✓ Signing link fixed and checked online — send the link to the client again'); }
+    catch(err){ showToast('⚠ Could not fix the link ('+((err && (err.code||err.message))||'error')+'). Check your internet and try again, or send Claude a screenshot.'); }
     render();
   });
   bindClick('refresh-sign-contract', async (el)=>{
     const c = DB.contracts.find(x=>x.id===el.dataset.id); if(!c) return;
-    c.remoteSignToken = c.remoteSignToken || genSignToken(); c.contentHashAtSend = contractContentFingerprint(c);
-    try{ await saveRecord('contracts', c); showToast('✓ Signing link fixed — send the link to the client again'); }catch(err){ showToast('Could not save — check your internet and try again'); }
+    el.disabled = true; el.textContent = 'Fixing…';
+    try{ const r = await fixSignCheck('contracts', c); showToast(r==='signed' ? '✍️ The client already signed this contract!' : '✓ Signing link fixed and checked online — send the link to the client again'); }
+    catch(err){ showToast('⚠ Could not fix the link ('+((err && (err.code||err.message))||'error')+'). Check your internet and try again, or send Claude a screenshot.'); }
     render();
   });
   bindClick('copy-sign-link', (el)=>{
     const c = DB.contracts.find(x=>x.id===el.dataset.id);
-    if(c.status!=='signed'){ c.remoteSignToken = c.remoteSignToken || genSignToken(); if(c.contentHashAtSend !== contractContentFingerprint(c)){ c.contentHashAtSend = contractContentFingerprint(c); saveRecord('contracts', c); } }
+    if(c.status!=='signed'){ c.remoteSignToken = c.remoteSignToken || genSignToken(); fixSignCheck('contracts', c).catch(()=>{}); }
     const signLink = signBaseUrl() + '?sign=' + c.remoteSignToken + '&c=' + c.id;
     navigator.clipboard.writeText(signLink).then(()=>{ el.textContent='Copied!'; setTimeout(()=>{el.textContent='Copy Signing Link';},1500); });
   });
@@ -13108,7 +13128,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.11.30-b</div>
+<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.11.30-c</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
