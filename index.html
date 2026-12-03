@@ -395,7 +395,7 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.03-a';
+const APP_VERSION = 'v2026.12.03-b';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -11691,7 +11691,7 @@ function renderLegalDocs(){
         <div class="field"><label>Public Key</label><input id="ej-key" value="${esc(ej.publicKey||'')}" placeholder="xxxxxxxxxxxxxxx"></div>
         <div class="field"><label>Send a test to (your email)</label><input id="ej-testto" type="email" value="Office@gsbconstructions.com"></div>
       </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;"><button class="btn ghost small" data-action="test-emailjs">Send Test Email</button><button class="btn small" data-action="save-emailjs">Save</button></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;"><button class="btn ghost small" data-action="test-emailjs">📧 Send Me a Sample Signing Email</button><button class="btn small" data-action="save-emailjs">Save</button></div>
       <div id="ej-status" class="subtle" style="margin-top:6px;"></div>
     </div>`; })()}
     <div class="subtle">Edit the wording right here, or upload your own PDF to use instead — no code changes needed either way.</div>
@@ -12768,7 +12768,10 @@ Office@gsbconstructions.com`);
     const to = val('ej-testto').trim();
     st.textContent = 'Sending test…';
     try{
-      await sendEmailDirect({to, toName:'Test', subject:'GSB Field Ops — test email', text:'This is a test email from GSB Field Ops. If you got this, sending from the app works!', link:''});
+      const sampleLink = signBaseUrl();      // just opens the app — it is a sample, nothing gets signed
+      await sendEmailDirect({to, toName:'Test', subject:'[SAMPLE] Your Construction Contract — Ready to Sign',
+        text:'Hi Client Name,\n\nThis is a SAMPLE of the email your clients get when you send a contract to sign. Nothing needs to be signed.\n\nYour construction contract for 123 Main St, Davie is ready for your signature.\n\nPlease open the link below to review and sign it online. You can draw your signature with your finger or type your name:\n'+sampleLink+'\n\nTotal Contract Price: $115,312\n\nIf you have any questions, call us at 954-605-4746.\n\nThank you for choosing GSB General Construction Inc.',
+        link:sampleLink, linkLabel:'Open & Sign'});
       st.textContent = '✓ Test sent to '+to+'. Check that inbox (and spam).';
     }catch(err){ st.textContent = 'Could not send: '+String(err.message||err).slice(0,250); }
   });
@@ -13454,7 +13457,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.03-a</div>
+<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.03-b</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
