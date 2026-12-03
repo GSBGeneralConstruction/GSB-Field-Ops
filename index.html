@@ -402,7 +402,7 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.03-e';
+const APP_VERSION = 'v2026.12.03-f';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -10923,6 +10923,10 @@ const STD_MATERIALS_V13 = [   // wire shelving, shelves, custom cabinets, plain 
  ['Cabinets & Counters','Cabinets (priced per square foot)','SF','cabinet',{askSize:true}],
  ['Windows & Exterior','Window','each','window',{askSize:true}],
 ];
+const STD_MATERIALS_V14 = [   // wire shelf side wall brackets
+ ['Cabinets & Counters','Wire Shelf Side Wall Brackets (where the shelf hits a side wall)','each','bracket'],
+ ['Cabinets & Counters','Wire Shelf Side Wall Brackets (where the shelf hits a side wall)','pair','bracket'],
+];
 const STD_MATERIALS_V12 = [   // vinyl baseboards (cove base), corners, PVC base, adhesive
  ['Doors & Trim','Vinyl Baseboard 4" Cove Base Black','120 ft roll','vbase:2B2B2B'],
  ['Doors & Trim','Vinyl Baseboard 4" Cove Base Black','4 ft piece','vbase:2B2B2B'],
@@ -10979,7 +10983,7 @@ const STD_MATERIALS_V12 = [   // vinyl baseboards (cove base), corners, PVC base
  ['Doors & Trim','Cove Base Adhesive (vinyl baseboard)','1 gal','bucket'],
  ['Doors & Trim','Cove Base Adhesive (vinyl baseboard)','4 gal pail','bucket'],
 ];
-const MAT_SEED_MARKER = 'std-seeded-v1', MAT_SEED_MARKER2 = 'std-seeded-v2', MAT_SEED_MARKER3 = 'std-seeded-v3', MAT_SEED_MARKER4 = 'std-seeded-v4', MAT_SEED_MARKER5 = 'std-seeded-v5', MAT_SEED_MARKER6 = 'std-seeded-v6', MAT_SEED_MARKER7 = 'std-seeded-v7', MAT_SEED_MARKER8 = 'std-seeded-v8', MAT_SEED_MARKER9 = 'std-seeded-v9', MAT_SEED_MARKER10 = 'std-seeded-v10', MAT_SEED_MARKER11 = 'std-seeded-v11', MAT_SEED_MARKER12 = 'std-seeded-v12', MAT_SEED_MARKER13 = 'std-seeded-v13';
+const MAT_SEED_MARKER = 'std-seeded-v1', MAT_SEED_MARKER2 = 'std-seeded-v2', MAT_SEED_MARKER3 = 'std-seeded-v3', MAT_SEED_MARKER4 = 'std-seeded-v4', MAT_SEED_MARKER5 = 'std-seeded-v5', MAT_SEED_MARKER6 = 'std-seeded-v6', MAT_SEED_MARKER7 = 'std-seeded-v7', MAT_SEED_MARKER8 = 'std-seeded-v8', MAT_SEED_MARKER9 = 'std-seeded-v9', MAT_SEED_MARKER10 = 'std-seeded-v10', MAT_SEED_MARKER11 = 'std-seeded-v11', MAT_SEED_MARKER12 = 'std-seeded-v12', MAT_SEED_MARKER13 = 'std-seeded-v13', MAT_SEED_MARKER14 = 'std-seeded-v14';
 function matList(){ return DB.materials.filter(m=>!m.system && !m.rental); }
 /* Material picker for the Pricing Calculator: full scrolling list, or filtered while you type in the search box */
 function matOptionsHTML(selectedId, query){
@@ -11062,7 +11066,7 @@ function matThumbHTML(m, size){
 async function seedStandardMaterials(force){
   const have = new Set(DB.materials.map(m=>m.id));
   const offline = (typeof navigator!=='undefined' && navigator.onLine===false);
-  const batches = [ {marker:MAT_SEED_MARKER, items:STD_MATERIALS}, {marker:MAT_SEED_MARKER2, items:STD_MATERIALS_V2}, {marker:MAT_SEED_MARKER3, items:STD_MATERIALS_V3}, {marker:MAT_SEED_MARKER4, items:STD_MATERIALS_V4}, {marker:MAT_SEED_MARKER5, items:STD_MATERIALS_V5}, {marker:MAT_SEED_MARKER6, items:STD_MATERIALS_V6}, {marker:MAT_SEED_MARKER7, items:STD_MATERIALS_V7}, {marker:MAT_SEED_MARKER8, items:STD_MATERIALS_V8}, {marker:MAT_SEED_MARKER9, items:STD_MATERIALS_V9}, {marker:MAT_SEED_MARKER10, items:STD_MATERIALS_V10}, {marker:MAT_SEED_MARKER11, items:STD_MATERIALS_V11}, {marker:MAT_SEED_MARKER12, items:STD_MATERIALS_V12}, {marker:MAT_SEED_MARKER13, items:STD_MATERIALS_V13} ];
+  const batches = [ {marker:MAT_SEED_MARKER, items:STD_MATERIALS}, {marker:MAT_SEED_MARKER2, items:STD_MATERIALS_V2}, {marker:MAT_SEED_MARKER3, items:STD_MATERIALS_V3}, {marker:MAT_SEED_MARKER4, items:STD_MATERIALS_V4}, {marker:MAT_SEED_MARKER5, items:STD_MATERIALS_V5}, {marker:MAT_SEED_MARKER6, items:STD_MATERIALS_V6}, {marker:MAT_SEED_MARKER7, items:STD_MATERIALS_V7}, {marker:MAT_SEED_MARKER8, items:STD_MATERIALS_V8}, {marker:MAT_SEED_MARKER9, items:STD_MATERIALS_V9}, {marker:MAT_SEED_MARKER10, items:STD_MATERIALS_V10}, {marker:MAT_SEED_MARKER11, items:STD_MATERIALS_V11}, {marker:MAT_SEED_MARKER12, items:STD_MATERIALS_V12}, {marker:MAT_SEED_MARKER13, items:STD_MATERIALS_V13}, {marker:MAT_SEED_MARKER14, items:STD_MATERIALS_V14} ];
   const added = [];
   for(const bt of batches){
     if(!force){ if(have.has(bt.marker)) continue; if(offline) continue; }   // never seed from an empty offline cache
@@ -13506,7 +13510,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.03-e</div>
+<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.03-f</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
