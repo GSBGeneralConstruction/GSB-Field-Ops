@@ -385,6 +385,13 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 .up-new-row input#up-new-name{flex:1 1 220px;}
 .up-new-row input#up-new-price{width:100px;}
 @media (max-width:820px){ .up-row{grid-template-columns:1fr 1fr;} .up-name{grid-column:1/-1;} .up-tot{text-align:left;} }
+.up-quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 6px;}
+.up-quick .up-pick{flex:1 1 260px;min-width:200px;}
+.up-hint{margin:-2px 0 6px;font-size:12.5px;}
+.linkish{border:none;background:none;color:var(--brown,#6B4F2A);text-decoration:underline;cursor:pointer;padding:0;font-size:12.5px;}
+.up-manage{display:flex;flex-direction:column;gap:4px;margin:8px 0 4px;}
+.up-mrow{display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 0;border-bottom:1px solid var(--line);}
+.up-mrow span{flex:1;}
 </style>
 </head>
 <body>
@@ -395,7 +402,7 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.03-b';
+const APP_VERSION = 'v2026.12.03-c';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -9845,22 +9852,24 @@ function upNum(v){ const n = parseFloat(String(v==null?'':v).replace(/[$,\s]/g,'
 function upInput(pb, id){ pb.unitInputs = pb.unitInputs || {}; return pb.unitInputs[id] = pb.unitInputs[id] || {price:'', qty:''}; }
 function upPriceFor(pb, it){ const inp = (pb.unitInputs||{})[it.id]; return (inp && String(inp.price).trim()!=='') ? upNum(inp.price) : upNum(it.price); }
 function unitPricesHTML(pb){
-  const list = unitPriceList();
-  const rows = list.map(it=>{
-    const inp = (pb.unitInputs||{})[it.id] || {}, price = upPriceFor(pb, it), qty = upNum(inp.qty), tot = price*qty;
-    const custom = String(inp.price||'').trim()!=='' && upNum(inp.price)!==upNum(it.price);
-    return `<div class="up-row">
-      <div class="up-name">${esc(it.name)} <button type="button" class="up-x" data-pricing-action="up-del" data-line="${it.id}" title="Remove from my list">×</button></div>
-      <label class="up-f">$<input type="number" inputmode="decimal" step="0.01" class="pc-in" data-pricing-action="up-price" data-line="${it.id}" value="${esc(String(inp.price!==undefined && String(inp.price).trim()!=='' ? inp.price : (it.price||'')))}" placeholder="0.00"> / ${esc(it.unit||'SF')}</label>
-      <label class="up-f"><input type="number" inputmode="decimal" class="pc-in" data-pricing-action="up-qty" data-line="${it.id}" value="${esc(String(inp.qty||''))}" placeholder="0"> ${esc(it.unit||'SF')}</label>
-      <div class="up-tot" id="up-tot-${it.id}">${money(Math.round(tot*100)/100)}</div>
-      <div class="up-btns"><button type="button" class="btn small" data-pricing-action="up-add" data-line="${it.id}">+ Add to labor</button>${custom ? `<button type="button" class="btn ghost small" data-pricing-action="up-save" data-line="${it.id}" title="Use this price every time">💾 Save price</button>` : ''}</div>
-    </div>`; }).join('');
-  return `<div class="pc-sub">Price per square foot — your saved prices</div>
-    <p class="pc-help">Type how many square feet. Your saved price is already filled in (change it just for this job if you need to). Tap <b>+ Add to labor</b> and it goes in as a flat-fee labor job below. Tap 💾 to keep a new price for every job.</p>
-    <div class="up-list">${rows}</div>
-    <details class="up-new"><summary>+ Add a new price to my list</summary>
-      <div class="up-new-row"><input id="up-new-name" placeholder="What is it? (e.g. Remove tile floor)"><select id="up-new-unit"><option>SF</option><option>LF</option><option>each</option></select><input id="up-new-price" type="number" inputmode="decimal" step="0.01" placeholder="$ price"><button type="button" class="btn small" data-pricing-action="up-new">Save to my list</button></div>
+  const list = unitPriceList(), q = pb.upQ || {}, pick = list.find(x=>x.id===pb.upPick) || null;
+  const unit = pick ? (pick.unit||'SF') : 'SF';
+  const price = pick ? (String(q.price||'').trim()!=='' ? upNum(q.price) : upNum(pick.price)) : 0, qty = upNum(q.qty), tot = Math.round(price*qty*100)/100;
+  const differs = pick && String(q.price||'').trim()!=='' && upNum(q.price)!==upNum(pick.price);
+  const priceVal = pick ? (String(q.price||'').trim()!=='' ? q.price : (pick.price||'')) : '';
+  return `<div class="pc-sub">Price per square foot</div>
+    <div class="up-quick">
+      <select class="pc-in up-pick" data-pricing-action="up-pick"><option value="">Pick a saved price…</option>${list.map(it=>`<option value="${esc(it.id)}" ${pick && pick.id===it.id?'selected':''}>${esc(it.name)}${upNum(it.price) ? ' — $'+upNum(it.price)+'/'+esc(it.unit||'SF') : ''}</option>`).join('')}</select>
+      ${pick ? `<label class="up-f">$<input type="number" inputmode="decimal" step="0.01" class="pc-in" data-pricing-action="up-qprice" value="${esc(String(priceVal))}" placeholder="0.00">/${esc(unit)}</label>
+      <label class="up-f">×<input type="number" inputmode="decimal" class="pc-in" data-pricing-action="up-qqty" value="${esc(String(q.qty||''))}" placeholder="0"> ${esc(unit)}</label>
+      <b class="up-tot" id="up-qtot">${money(tot)}</b>
+      <button type="button" class="btn small" data-pricing-action="up-qadd">+ Add to labor</button>` : ''}
+    </div>
+    ${differs ? `<div class="up-hint"><button type="button" class="linkish" data-pricing-action="up-qsave">💾 Use $${upNum(q.price)}/${esc(unit)} every time</button></div>` : ''}
+    <details class="up-new" ${STATE.pcUpOpen?'open':''}><summary>⚙ My saved prices</summary>
+      <div class="up-manage">${list.map(it=>`<div class="up-mrow"><span>${esc(it.name)}</span><label class="up-f">$<input type="number" inputmode="decimal" step="0.01" class="pc-in" data-pricing-action="up-lprice" data-line="${esc(it.id)}" value="${esc(String(it.price||''))}" placeholder="0.00">/${esc(it.unit||'SF')}</label><button type="button" class="up-x" data-pricing-action="up-del" data-line="${esc(it.id)}" title="Remove">×</button></div>`).join('')}</div>
+      <div class="up-new-row"><button type="button" class="btn small" data-pricing-action="up-lsave">💾 Save prices</button></div>
+      <div class="up-new-row"><input id="up-new-name" placeholder="Add one: what is it? (e.g. Remove tile floor)"><select id="up-new-unit"><option>SF</option><option>LF</option><option>each</option></select><input id="up-new-price" type="number" inputmode="decimal" step="0.01" placeholder="$ price"><button type="button" class="btn ghost small" data-pricing-action="up-new">Add</button></div>
     </details>`;
 }
 function pcFlatLineHTML(line, kind, ph){
@@ -12542,21 +12551,27 @@ Office@gsbconstructions.com`);
         const box = document.getElementById('cv-docs'); if(box) box.innerHTML = customerDocsHTML(f, pb);
         return;
       }
-      if(action==='up-price' || action==='up-qty'){ const inp = upInput(pb, lineId); if(action==='up-price') inp.price = el.value; else inp.qty = el.value;
-        const it = unitPriceList().find(x=>x.id===lineId); const cell = document.getElementById('up-tot-'+lineId); if(it && cell) cell.textContent = money(Math.round(upPriceFor(pb, it)*upNum(inp.qty)*100)/100); return; }
-      if(action==='up-add'){ const it = unitPriceList().find(x=>x.id===lineId); if(!it) return; const inp = upInput(pb, lineId), price = upPriceFor(pb, it), qty = upNum(inp.qty);
+      if(action==='up-pick'){ pb.upPick = el.value; pb.upQ = { price:'', qty:(pb.upQ||{}).qty||'' }; render(); return; }
+      if(action==='up-qprice' || action==='up-qqty'){ pb.upQ = pb.upQ || {}; if(action==='up-qprice') pb.upQ.price = el.value; else pb.upQ.qty = el.value;
+        const it = unitPriceList().find(x=>x.id===pb.upPick); const pr = it ? (String(pb.upQ.price||'').trim()!=='' ? upNum(pb.upQ.price) : upNum(it.price)) : 0;
+        const cell = document.getElementById('up-qtot'); if(cell) cell.textContent = money(Math.round(pr*upNum(pb.upQ.qty)*100)/100); return; }
+      if(action==='up-qadd'){ const it = unitPriceList().find(x=>x.id===pb.upPick); if(!it) return; const q = pb.upQ || {};
+        const price = String(q.price||'').trim()!=='' ? upNum(q.price) : upNum(it.price), qty = upNum(q.qty);
         if(!(qty>0)){ alert('Type how many '+(it.unit||'SF')+' first.'); return; }
         if(!(price>0)){ alert('Type the price per '+(it.unit||'SF')+' first.'); return; }
-        const amt = Math.round(price*qty*100)/100, q = (Math.round(qty*100)/100).toLocaleString('en-US');
-        pb.laborFlatLines.push({ id:uid(), name: it.name+' — '+q+' '+(it.unit||'SF')+' × $'+price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}), price: String(amt) });
-        inp.qty = ''; render(); showToast('✓ Added to labor: '+it.name+' — '+money(amt)); return; }
-      if(action==='up-save'){ const list = unitPriceList().map(x=>({...x})), it = list.find(x=>x.id===lineId); if(!it) return; const inp = upInput(pb, lineId);
-        it.price = String(upNum(inp.price)); await saveUnitPriceList(list); inp.price = ''; render(); showToast('💾 Saved: '+it.name+' — $'+it.price+' / '+(it.unit||'SF')); return; }
+        const amt = Math.round(price*qty*100)/100, qq = (Math.round(qty*100)/100).toLocaleString('en-US');
+        pb.laborFlatLines.push({ id:uid(), name: it.name+' — '+qq+' '+(it.unit||'SF')+' × $'+price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}), price: String(amt) });
+        pb.upQ = { price:q.price||'', qty:'' }; pb.upPick = ''; render(); showToast('✓ Added to labor: '+it.name+' — '+money(amt)); return; }
+      if(action==='up-qsave'){ const list = unitPriceList().map(x=>({...x})), it = list.find(x=>x.id===pb.upPick); if(!it) return;
+        it.price = String(upNum((pb.upQ||{}).price)); await saveUnitPriceList(list); pb.upQ.price = ''; render(); showToast('💾 Saved: '+it.name+' — $'+it.price+' / '+(it.unit||'SF')); return; }
+      if(action==='up-lprice'){ STATE.upEdits = STATE.upEdits || {}; STATE.upEdits[lineId] = el.value; return; }
+      if(action==='up-lsave'){ const ed = STATE.upEdits || {}; const list = unitPriceList().map(x=>({...x, price: (x.id in ed) ? String(upNum(ed[x.id])||'') : x.price}));
+        STATE.upEdits = {}; await saveUnitPriceList(list); STATE.pcUpOpen = true; render(); showToast('💾 Your saved prices are updated'); return; }
       if(action==='up-del'){ const list = unitPriceList(), it = list.find(x=>x.id===lineId); if(!it) return; if(!confirm('Remove “'+it.name+'” from your saved prices?')) return;
-        await saveUnitPriceList(list.filter(x=>x.id!==lineId).map(x=>({...x}))); render(); return; }
+        await saveUnitPriceList(list.filter(x=>x.id!==lineId).map(x=>({...x}))); if(pb.upPick===lineId) pb.upPick=''; STATE.pcUpOpen = true; render(); return; }
       if(action==='up-new'){ const nm = (document.getElementById('up-new-name')||{}).value||'', un = (document.getElementById('up-new-unit')||{}).value||'SF', pr = (document.getElementById('up-new-price')||{}).value||'';
         if(!nm.trim()){ alert('Type what it is first (for example: Remove tile floor).'); return; }
-        const list = unitPriceList().map(x=>({...x})); list.push({ id:'up-'+uid(), name:nm.trim(), unit:un, price: pr ? String(upNum(pr)) : '' }); await saveUnitPriceList(list); render(); showToast('💾 Added to your saved prices: '+nm.trim()); return; }
+        const list = unitPriceList().map(x=>({...x})); list.push({ id:'up-'+uid(), name:nm.trim(), unit:un, price: pr ? String(upNum(pr)) : '' }); await saveUnitPriceList(list); STATE.pcUpOpen = true; render(); showToast('💾 Added to your saved prices: '+nm.trim()); return; }
       if(action==='add-laborflat-line'){ pb.laborFlatLines.push({ id:uid(), name:'', price:'' }); render(); return; }
       if(action==='remove-laborflat-line'){ pb.laborFlatLines = pb.laborFlatLines.filter(l=>l.id!==lineId); render(); return; }
       if(action==='pc-view'){ STATE.pcView = (el.dataset.view==='customer'||el.dataset.view==='link') ? el.dataset.view : 'edit'; render(); window.scrollTo(0,0); return; }
@@ -13457,7 +13472,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.03-b</div>
+<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.03-c</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
