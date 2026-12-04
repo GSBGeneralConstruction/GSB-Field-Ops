@@ -404,6 +404,20 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 .mpf-item{text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-size:14px;}
 .mp-used{color:#9A6B12;font-weight:700;}
 .mp-cnt{font-size:11px;opacity:.75;margin-left:2px;}
+.pc-pnote{font-size:12.5px;color:#2F6B3E;margin:4px 0 2px;}
+.pc-pnote.old{color:#B3261E;font-weight:600;}
+.pc-pnote.quiet{color:var(--muted);}
+.pc-hd{color:var(--brown,#6B4F2A);font-weight:600;text-decoration:underline;white-space:nowrap;}
+.notif-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;}
+.notif-item.is-new{background:#FFF8E6;}
+.notif-new{display:inline-block;font-size:10px;font-weight:700;background:#B8863A;color:#fff;border-radius:4px;padding:1px 5px;margin-right:2px;vertical-align:1px;}
+.scope-check{margin-top:10px;padding:12px;border:1px solid #EAD6A8;background:#FFFBEF;border-radius:10px;}
+.sc-head{font-weight:700;margin-bottom:4px;}
+.sc-sub{font-size:12.5px;color:var(--muted);margin-bottom:6px;}
+.sc-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #F1E6CC;font-size:13.5px;}
+.sc-row.warn{color:#8a3b12;}
+.sc-btns{display:flex;gap:6px;flex-shrink:0;}
+.sc-pointer{width:100%;margin:8px 0 2px;border-color:#D9B45B !important;background:#FFF8E6 !important;}
 </style>
 </head>
 <body>
@@ -414,7 +428,7 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.04-c';
+const APP_VERSION = 'v2026.12.04-e';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -7580,7 +7594,7 @@ function render(){
   const p = perms();
   try{
   const _nav = navBarsHTML();
-  const _unread = DB.notifications.filter(n=>!n.read).length;
+  const _unread = notifNew().length;
   app.innerHTML = `
     <div class="topbar">
       <div class="topbar-row">
@@ -7942,10 +7956,20 @@ function renderHome(){
   `;
 }
 
+/* notifications: what YOU have seen / cleared is remembered on your own login (same on every device) */
+function notifMine(){ return STATE.user || {}; }
+function notifSorted(){ return (DB.notifications||[]).filter(n=>n && n.msg).slice().sort((a,b)=>String(b.ts||'').localeCompare(String(a.ts||''))); }
+function notifNew(){ const seen = notifMine().notifSeenAt || ''; return notifSorted().filter(n=>String(n.ts||'') > seen && String(n.ts||'') > (notifMine().notifClearedAt||'')); }
+function notifSaveMine(){ const u = notifMine(); if(u && u.id){ try{ saveRecord('team', u); }catch(e){} } }
 function renderNotifPanel(){
+  const cleared = notifMine().notifClearedAt || '', newSince = STATE.notifNewSince || '';
+  const all = notifSorted(), list = STATE.notifShowOld ? all : all.filter(n=>String(n.ts||'') > cleared);
+  const hidden = all.length - list.length;
   return `<div class="notif-panel">
-    ${DB.notifications.length===0 ? `<div class="notif-item">No notifications yet.</div>` :
-      DB.notifications.map(n=>`<div class="notif-item">${esc(n.msg)}<div class="t">${fmtDateTime(n.ts)}</div></div>`).join('')}
+    <div class="notif-head"><b>Notifications</b>${list.length ? `<button type="button" class="btn ghost small" data-action="notif-clear">✓ Clear all</button>` : ''}</div>
+    ${list.length===0 ? `<div class="notif-item subtle">You're all caught up — no new notifications.</div>` :
+      list.slice(0,100).map(n=>`<div class="notif-item ${String(n.ts||'') > newSince ? 'is-new' : ''}">${String(n.ts||'') > newSince ? '<span class="notif-new">NEW</span> ' : ''}${esc(n.msg)}<div class="t">${fmtDateTime(n.ts)}</div></div>`).join('')}
+    ${hidden ? `<div class="notif-item" style="text-align:center;"><button type="button" class="btn ghost small" data-action="notif-old">${STATE.notifShowOld ? 'Hide cleared' : 'Show cleared ('+hidden+')'}</button></div>` : ''}
   </div>`;
 }
 
@@ -9814,6 +9838,45 @@ function pcSec(key, title, meta, totalId, total, body, hasContent){
     <div class="pc-sec-body">${body}</div></details>`;
 }
 const pcCount = (n, one, many)=> n ? n+' '+(n===1?one:many) : '';
+/* ---- remembered prices: the price you used for this exact material on your most recent job fills in by itself ---- */
+const PRICE_OLD_DAYS = 60;
+function matLastPrice(materialId, exceptOnsiteId, exceptLineId){
+  if(!materialId) return null;
+  let best = null;
+  (DB.onsite||[]).forEach(f=>{
+    const pb = f && f.pricingBreakdown; if(!pb) return;
+    [].concat(pb.materialLines||[], pb.measureLines||[]).forEach(l=>{
+      if(!l || l.materialId!==materialId || l.id===exceptLineId) return;
+      const pr = parseFloat(l.unitPrice); if(!(pr>0)) return;
+      if(l.autoPrice && f.id===exceptOnsiteId) return;
+      const at = l.priceAt || (l.autoPrice && l.priceFrom ? l.priceFrom.at : '') || pb.savedAt || f.date || '';   // a price that was filled in keeps its original date
+      if(!best || String(at) > String(best.at)) best = { price:pr, at, unitType:l.unitType||'', job:(f.clientName||'')+(f.jobName?' — '+f.jobName:''), onsiteId:f.id };
+    });
+  });
+  return best;
+}
+function applyRememberedPrice(line, onsiteId){
+  if(!line || !line.materialId) return false;
+  if(String(line.unitPrice||'').trim() && !line.autoPrice) return false;     // never replace a price you typed
+  const lp = matLastPrice(line.materialId, onsiteId, line.id);
+  if(!lp){ if(line.autoPrice){ line.unitPrice = ''; delete line.autoPrice; delete line.priceFrom; } return false; }
+  line.unitPrice = String(lp.price); line.autoPrice = true; line.priceFrom = { at:lp.at, job:lp.job };
+  if(lp.unitType) line.unitType = lp.unitType;
+  return true;
+}
+function priceAgeDays(at){ const t = Date.parse(at); return isFinite(t) ? Math.floor((Date.now()-t)/86400000) : null; }
+function pcPriceNoteHTML(line, mm){
+  if(!mm) return '';
+  const q = encodeURIComponent((mm.name+' '+(mm.size||'')).replace(/[()]/g,' ').replace(/\s+/g,' ').trim());
+  const search = `<a class="pc-hd" href="https://www.homedepot.com/s/${q}" target="_blank" rel="noopener">🔍 Check price</a>`;
+  if(line.autoPrice && line.priceFrom){
+    const d = priceAgeDays(line.priceFrom.at), old = d!=null && d > PRICE_OLD_DAYS;
+    const when = line.priceFrom.at ? fmtDate(String(line.priceFrom.at).slice(0,10)) : '';
+    return `<div class="pc-pnote ${old?'old':''}">${old ? `⚠ Price from ${esc(when)} (${d} days ago) — check this price` : `💾 Your price from ${esc(when)}${line.priceFrom.job ? ' ('+esc(line.priceFrom.job)+')' : ''}`} · ${search}</div>`;
+  }
+  if(!(parseFloat(line.unitPrice)>0)) return `<div class="pc-pnote">No saved price yet for this one — type it once and it will fill in next time · ${search}</div>`;
+  return `<div class="pc-pnote quiet">${search}</div>`;
+}
 function pcMaterialLineHTML(line){
   const lineTotal = (parseFloat(line.unitPrice)||0)*(parseFloat(line.qty)||0);
   const mm = DB.materials.find(x=>x.id===line.materialId);
@@ -9844,6 +9907,7 @@ function pcMaterialLineHTML(line){
       <input type="number" class="pc-in" data-pricing-action="set-qty" data-line="${line.id}" value="${line.qty||''}" placeholder="${ut==='each'?'Qty':'Total '+ut}" style="width:96px;">
       <span class="pc-line-tot">= <span id="pc-line-total-${line.id}">${money(lineTotal)}</span></span>
     </div>
+    ${pcPriceNoteHTML(line, mm)}
     <input type="text" list="store-list" class="pc-in pc-store" data-pricing-action="set-material-store" data-line="${line.id}" value="${esc(line.store||'')}" placeholder="🛒 Where will you buy it? (e.g. Home Depot) — for us only, not on the estimate" autocomplete="off">
   </div>`;
 }
@@ -9938,6 +10002,7 @@ function pcEditorHTML(f, pb, totals, subVendors, pureVendors){
   const materials = `
     <div class="pc-row" style="justify-content:space-between;"><p class="pc-help" style="margin:0;">Pick each item, then its price and how many.</p>${mk('set-materials-markup', pb.materialsMarkupPct, 'Markup')}</div>
     ${pcSketchToolsHTML(f, pb)}
+    ${(()=>{ let n = 0; ml.forEach(l=>{ if(l.materialId && !String(l.unitPrice||'').trim() && applyRememberedPrice(l, STATE.pricingCalcOnsiteId)) n++; }); if(n) setTimeout(()=>{ try{ schedulePricingAutosave(); }catch(e){} }, 0); return ''; })()}
     ${ml.map(pcMaterialLineHTML).join('') || `<p class="pc-help">No materials added yet.</p>`}
     <div class="pc-add">
       <button class="btn small" data-pricing-action="add-material-line">+ Add Material</button>
@@ -10037,6 +10102,7 @@ function pcEditorHTML(f, pb, totals, subVendors, pureVendors){
             ${row('Tax', 'pc-gt-tax', totals.taxAmount)}
           </table>
           <div class="pc-grand"><span>GRAND TOTAL</span><b id="pc-gt-total">${money(totals.grandTotal)}</b></div>
+          ${(()=>{ const r = scopeCheck(f, pb), n = r.add.length + r.unpriced.length; return n ? `<button type="button" class="btn ghost small sc-pointer" data-pricing-action="pc-view" data-view="customer">💡 ${n} scope suggestion${n===1?'':'s'} — check before you build</button>` : ''; })()}
           <div class="pc-actions">
             <button class="btn" data-pricing-action="use-total">Save &amp; Build Estimate + Contract</button>
             <button class="btn ghost" data-action="save-calculation">💾 Save Calculation</button>
@@ -10074,6 +10140,61 @@ function customerDocsHTML(f, pb){
       ${paymentSectionHTML(Object.assign({}, c, {demo:e.demo}), false)}
     </div>`;
 }
+/* ---- 💡 scope check: compares the materials on this job with the Scope of Work.
+   Suggests professional scope lines for materials the scope doesn't mention yet, and flags scope items that have nothing priced. Suggestions only — nothing is added unless you tap it. ---- */
+const SCOPE_RULES = [
+  { id:'metalframe', mat:/\bmetal (stud|track)\b|furring channel/i, cover:/fram|stud/i, line:'Frame the new partition walls with metal studs and track per the approved layout, secured at the floor and ceiling.' },
+  { id:'woodframe', mat:/^(2x\d|lumber|stud\b)|pressure treated|\bpine\b.*\b2x/i, cover:/fram|stud|wood|blocking/i, line:'Frame with wood studs and blocking per the approved layout, plumb, level and secured to the structure.' },
+  { id:'cmu', mat:/concrete block|\bcmu\b|mortar/i, cover:/block|cmu|masonry/i, line:'Build the new concrete block (CMU) walls with mortar and reinforcing as required, plumb and level.' },
+  { id:'drywall', mat:/^drywall\b|gypsum|densshield|backer board|sheetrock/i, cover:/drywall|gypsum|sheetrock|hang .*board/i, line:'Hang new gypsum board (drywall), then tape, mud and sand to a smooth finish, ready for paint.' },
+  { id:'insul', mat:/insulation|rigid foam|batt/i, cover:/insulat/i, line:'Install insulation in the new walls and ceilings as specified.' },
+  { id:'act', mat:/acoustic|ceiling tile|ceiling grid|main tee|cross tee|wall angle|hanger wire/i, cover:/acoustic|drop ceiling|suspended ceiling|ceiling grid|ceiling tile/i, line:'Install a new suspended acoustic ceiling, including the grid, hanger wires, wall angle and ceiling tiles.' },
+  { id:'paint', mat:/\bpaint\b|primer|kilz|roller cover/i, cover:/paint|primer|prime /i, line:'Prime and paint the new and repaired surfaces with two finish coats in the color selected by the Owner.' },
+  { id:'door', mat:/\bdoor\b(?!.*(stop|knob|hinge|casing|sweep))|prehung/i, cover:/door/i, line:'Furnish and install the new doors with hinges, hardware and trim, adjusted to open, close and latch properly.' },
+  { id:'base', mat:/baseboard|cove base|vinyl base|\bbase cap\b/i, cover:/base ?board|cove base|vinyl base|\bbase\b/i, line:'Install new baseboard throughout the work area, with clean corners and caulked joints.' },
+  { id:'trim', mat:/casing|crown|chair rail|quarter round|shoe mold|corner round|molding|moulding/i, cover:/trim|casing|crown|molding|moulding|chair rail/i, line:'Install the new trim and molding (casing, crown and similar), with nail holes filled and joints caulked, ready for paint.' },
+  { id:'floor', mat:/flooring|laminate|vinyl plank|\blvp\b|porcelain tile|ceramic tile|floor tile|carpet|underlayment/i, cover:/floor|tile|laminate|carpet|plank/i, line:'Install the new flooring with the required underlayment and transitions, cut neatly at all walls and openings.' },
+  { id:'wallTile', mat:/wall tile|backsplash|grout|thinset|mortar.*tile/i, cover:/tile|backsplash|grout/i, line:'Install tile at the specified areas with thinset and grout, set level with even joints.' },
+  { id:'shelf', mat:/wire shelf|\bshelf\b|shelving|closet rod/i, cover:/shel|closet rod/i, line:'Furnish and install shelving (and closet rods where shown), secured to the wall framing with the manufacturer’s brackets and clips.' },
+  { id:'cab', mat:/cabinet/i, cover:/cabinet/i, line:'Furnish and install the cabinets as selected by the Owner, set level and plumb and secured to the wall framing.' },
+  { id:'counter', mat:/countertop|quartz|granite|laminate counter/i, cover:/counter/i, line:'Install the new countertops, sealed and secured to the cabinets.' },
+  { id:'window', mat:/^window\b|window (vinyl|impact|slider|casement|egress)/i, cover:/window/i, line:'Furnish and install the new windows, set level and plumb, flashed and sealed against water.' },
+  { id:'vanity', mat:/vanity|toilet|faucet|\bsink\b/i, cover:/vanity|toilet|faucet|sink|fixture/i, line:'Install the new plumbing fixtures (vanity, sink, faucet, toilet as applicable) and connect them to the existing supply and drain lines.' },
+  { id:'light', mat:/recessed|led light|light fixture|ceiling fan|wafer/i, cover:/light|fixture|fan|electric/i, line:'Install the new light fixtures and connect them to the existing circuits.' },
+  { id:'device', mat:/outlet|receptacle|\bswitch\b|gfci|dimmer/i, cover:/outlet|receptacle|switch|electric|device/i, line:'Install the new outlets and switches with cover plates, connected to the existing circuits.' },
+];
+// things the scope promises that usually need something priced
+const SCOPE_PRICE_CHECKS = [
+  { cover:/paint/i, priced:/\bpaint\b|primer|kilz/i, word:'painting', what:'paint' },
+  { cover:/drywall|gypsum|sheetrock/i, priced:/drywall|gypsum|densshield/i, word:'drywall', what:'drywall sheets' },
+  { cover:/floor/i, priced:/flooring|laminate|plank|tile|carpet|underlayment/i, word:'flooring', what:'flooring' },
+  { cover:/base ?board|cove base/i, priced:/baseboard|cove base|vinyl base/i, word:'baseboard', what:'baseboard' },
+  { cover:/\bdoors?\b/i, priced:/\bdoor\b|prehung/i, word:'doors', what:'doors' },
+  { cover:/shel/i, priced:/shel|closet rod/i, word:'shelving', what:'shelves' },
+  { cover:/cabinet/i, priced:/cabinet/i, word:'cabinets', what:'cabinets' },
+  { cover:/acoustic|drop ceiling|ceiling tile|ceiling grid/i, priced:/acoustic|ceiling tile|ceiling grid|tee\b/i, word:'acoustic ceiling', what:'ceiling grid or tiles' },
+  { cover:/insulat/i, priced:/insulation|foam|batt/i, word:'insulation', what:'insulation' },
+];
+function scopeCheck(f, pb){
+  const scope = [f.constr, f.ep].join('\n').replace(/ready for (paint|finish)/gi, '');      // only what we will BUILD/INSTALL — removing old shelving in Demolition doesn't count as installing new
+  const dismissed = new Set((pb && pb.scopeDismissed) || []);
+  const names = [].concat((pb && pb.materialLines)||[], (pb && pb.measureLines)||[]).map(l=>{ const m = l.materialId && DB.materials.find(x=>x.id===l.materialId); return m ? m.name : (l.customName||l.name||''); }).filter(Boolean);
+  const otherPriced = [].concat((pb && pb.laborFlatLines)||[], (pb && pb.subLines)||[], (pb && pb.vendorLines)||[], (pb && pb.finishLines)||[]).map(l=>String(l.name||l.desc||l.note||'')+' '+String(((DB.vendors||[]).find(v=>v.id===l.vendorId)||{}).category||'')).join(' ');
+  const add = SCOPE_RULES.filter(r=> !dismissed.has(r.id) && names.some(n=>r.mat.test(n)) && !r.cover.test(scope));
+  const unpriced = SCOPE_PRICE_CHECKS.filter(c=> !dismissed.has('p:'+c.word) && c.cover.test(scope) && !names.some(n=>c.priced.test(n)) && !c.priced.test(otherPriced) && !c.cover.test(otherPriced));
+  return { add, unpriced };
+}
+function scopeCheckHTML(f, pb){
+  const r = scopeCheck(f, pb);
+  if(!r.add.length && !r.unpriced.length) return '';
+  return `<div class="scope-check">
+    <div class="sc-head">💡 Scope check — based on your materials</div>
+    ${r.add.length ? `<div class="sc-sub">These materials aren't in the Scope of Work yet. Tap to add the line:</div>
+      ${r.add.map(x=>`<div class="sc-row"><span>${esc(x.line)}</span><span class="sc-btns"><button type="button" class="btn small" data-pricing-action="scope-add" data-sc="${x.id}">+ Add</button><button type="button" class="btn ghost small" data-pricing-action="scope-skip" data-sc="${x.id}" title="Don't suggest this on this job">Skip</button></span></div>`).join('')}` : ''}
+    ${r.unpriced.length ? `<div class="sc-sub" style="margin-top:8px;">The scope mentions these, but nothing for them is priced yet:</div>
+      ${r.unpriced.map(x=>`<div class="sc-row warn"><span>⚠ The scope includes <b>${esc(x.word)}</b>, but nothing for it is priced yet (materials, labor or subs).</span><span class="sc-btns"><button type="button" class="btn ghost small" data-pricing-action="scope-skip" data-sc="p:${esc(x.word)}">It's covered</button></span></div>`).join('')}` : ''}
+  </div>`;
+}
 function scopeTextarea(label, action, val){
   return `<div class="field" style="margin-bottom:8px;"><label>${label}</label><textarea data-pricing-action="${action}" rows="3" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--line);border-radius:5px;font:inherit;">${esc(val||'')}</textarea></div>`;
 }
@@ -10083,6 +10204,7 @@ function customerViewHTML(f, pb){
       <div style="font-weight:700;margin-bottom:4px;">✏️ Scope of Work — type here and the preview below updates</div>
       <div class="subtle" style="margin-bottom:8px;">List exactly what we will do — <b>one item per line</b> (each line becomes a numbered item). Changes save to this job's worksheet automatically.</div>
       ${scopeTextarea('Demolition','set-scope-demo',f.demo)}${scopeTextarea('Construction & Installation','set-scope-constr',f.constr)}${scopeTextarea('Electrical & Plumbing','set-scope-ep',f.ep)}
+      <div id="sc-box">${scopeCheckHTML(f, pb)}</div>
     </div>
     <div id="cv-docs">${customerDocsHTML(f, pb)}</div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap;">
@@ -10382,10 +10504,11 @@ function openMatPicker(lineId, target, onPick, startQ){
     cur.materialId = p.dataset.mppick; STATE.pcEditLine = null;
     const pm = DB.materials.find(x=>x.id===cur.materialId);
     cur.unitType = guessUnitType(pm); if(cur.customName!==undefined) delete cur.customName;
+    const filled = applyRememberedPrice(cur, STATE.pricingCalcOnsiteId);
     close();
     schedulePricingAutosave();
     render();
-    try{ showToast('✓ Selected: ' + (pm ? pm.name : 'material')); }catch(e){}
+    try{ showToast('✓ Selected: ' + (pm ? pm.name : 'material') + (filled ? ' — your price $'+cur.unitPrice+' filled in' : '')); }catch(e){}
     setTimeout(()=>{ const pr = document.querySelector('[data-pricing-action="'+(isMeasure?'set-measure-rate':'set-material-price')+'"][data-line="'+lineId+'"]'); if(pr){ pr.focus(); try{ pr.scrollIntoView({block:'center'}); }catch(e){} } }, 60);
   }
   let _famUp = 0;
@@ -12192,7 +12315,13 @@ function attachHandlers(){
   document.querySelectorAll('[data-quick]').forEach(el=>el.addEventListener('click', ()=>{ wsMirrorWrite(); const [v, sub] = el.dataset.quick.split(':'); STATE.view = v; if(sub) STATE.subtab[v] = sub; STATE.activeSketchProjectId=null; STATE.activeOnsiteId=null; STATE.activeClientId=null; STATE.notifOpen=false; render(); window.scrollTo(0,0); }));
   document.querySelectorAll('[data-subtab]').forEach(el=>el.addEventListener('click', ()=>{ wsMirrorWrite(); setTimeout(pullFromCloud, 300); const [g,k]=el.dataset.subtab.split(':'); STATE.subtab[g]=k; STATE.activeOnsiteId=null; render(); }));
   bindClick('logout', ()=>{ STATE.user=null; STATE.view='home'; render(); });
-  bindClick('toggle-notif', ()=>{ STATE.notifOpen=!STATE.notifOpen; DB.notifications.forEach(n=>n.read=true); render(); });
+  bindClick('toggle-notif', ()=>{
+    STATE.notifOpen = !STATE.notifOpen;
+    if(STATE.notifOpen){ const u = notifMine(); STATE.notifNewSince = u.notifSeenAt || ''; STATE.notifShowOld = false;
+      const newest = (notifSorted()[0]||{}).ts; if(newest && String(newest) > String(u.notifSeenAt||'')){ u.notifSeenAt = newest; notifSaveMine(); } }   // opening the bell = you've seen them
+    render(); });
+  bindClick('notif-clear', ()=>{ const u = notifMine(); const newest = (notifSorted()[0]||{}).ts || nowISO(); u.notifClearedAt = newest; if(String(newest) > String(u.notifSeenAt||'')) u.notifSeenAt = newest; notifSaveMine(); STATE.notifShowOld = false; render(); });
+  bindClick('notif-old', ()=>{ STATE.notifShowOld = !STATE.notifShowOld; render(); });
   const overlay = document.querySelector('[data-action="overlay"]'); if(overlay) overlay.addEventListener('click', ()=>{ STATE.modal=null; render(); });
   bindClick('close-modal', ()=>{ STATE.modal=null; render(); });
 
@@ -12693,7 +12822,7 @@ Office@gsbconstructions.com`);
       // structural changes (add/remove rows, pick a different item) rebuild the page
       if(action==='add-material-line'){ const nid = uid(); pb.materialLines.push({ id:nid, materialId:'', unitPrice:'', qty:'' }); render(); setTimeout(()=>openMatPicker(nid), 30); return; }
       if(action==='remove-material-line'){ pb.materialLines = pb.materialLines.filter(l=>l.id!==lineId); render(); return; }
-      if(action==='set-material'){ const line=pb.materialLines.find(l=>l.id===lineId); if(line){ line.materialId = el.value; } STATE.pcEditLine = null; render(); return; }
+      if(action==='set-material'){ const line=pb.materialLines.find(l=>l.id===lineId); if(line){ line.materialId = el.value; line.unitType = guessUnitType(DB.materials.find(x=>x.id===el.value)); applyRememberedPrice(line, STATE.pricingCalcOnsiteId); } STATE.pcEditLine = null; render(); return; }
       if(action==='add-sub-line'){ pb.subLines.push({ id:uid(), vendorId:'', price:'' }); render(); return; }
       if(action==='remove-sub-line'){ pb.subLines = pb.subLines.filter(l=>l.id!==lineId); render(); return; }
       if(action==='set-sub-vendor'){ const line=pb.subLines.find(l=>l.id===lineId); if(line) line.vendorId = el.value; render(); return; }
@@ -12718,8 +12847,13 @@ Office@gsbconstructions.com`);
       if(action==='set-scope-demo' || action==='set-scope-constr' || action==='set-scope-ep'){
         if(action==='set-scope-demo') f.demo = el.value; if(action==='set-scope-constr') f.constr = el.value; if(action==='set-scope-ep') f.ep = el.value;
         const box = document.getElementById('cv-docs'); if(box) box.innerHTML = customerDocsHTML(f, pb);
+        const sc = document.getElementById('sc-box'); if(sc) sc.innerHTML = scopeCheckHTML(f, pb);
         return;
       }
+      if(action==='scope-add'){ const r = SCOPE_RULES.find(x=>x.id===el.dataset.sc); if(!r) return;
+        f.constr = String(f.constr||'').replace(/\s+$/,''); f.constr = (f.constr ? f.constr+'\n' : '') + r.line;
+        render(); showToast('✓ Added to Construction & Installation'); return; }
+      if(action==='scope-skip'){ pb.scopeDismissed = Array.from(new Set([...(pb.scopeDismissed||[]), el.dataset.sc])); render(); return; }
       if(action==='up-pick'){ pb.upPick = el.value; pb.upQ = { price:'', qty:(pb.upQ||{}).qty||'' }; render(); return; }
       if(action==='up-qprice' || action==='up-qqty'){ pb.upQ = pb.upQ || {}; if(action==='up-qprice') pb.upQ.price = el.value; else pb.upQ.qty = el.value;
         const it = unitPriceList().find(x=>x.id===pb.upPick); const pr = it ? (String(pb.upQ.price||'').trim()!=='' ? upNum(pb.upQ.price) : upNum(it.price)) : 0;
@@ -12757,7 +12891,7 @@ Office@gsbconstructions.com`);
         render(); return;
       }
       // pure number entry — update the data and just refresh the totals shown, so the field never loses focus
-      if(action==='set-material-price'){ const line=pb.materialLines.find(l=>l.id===lineId); if(line) line.unitPrice = el.value; }
+      if(action==='set-material-price'){ const line=pb.materialLines.find(l=>l.id===lineId); if(line){ line.unitPrice = el.value; line.priceAt = nowISO(); if(line.autoPrice){ delete line.autoPrice; delete line.priceFrom; const n = el.closest('.pc-line') && el.closest('.pc-line').querySelector('.pc-pnote'); if(n) n.style.display='none'; } } }
       if(action==='set-qty'){ const line=pb.materialLines.find(l=>l.id===lineId); if(line) line.qty = el.value; }
       if(action==='set-materials-markup'){ pb.materialsMarkupPct = el.value; }
       if(action==='set-labor-rate'){ pb.laborRate = el.value; }
@@ -13643,7 +13777,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.04-c</div>
+<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.04-e</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
