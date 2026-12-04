@@ -431,7 +431,7 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.04-h';
+const APP_VERSION = 'v2026.12.04-i';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -8698,7 +8698,7 @@ function newContractFromEstimate(e){
   const total = totalEstimate(e);
   return { id:uid(), estimateId:e.id, onsiteId:e.onsiteId||null, dateCreated:nowISO(), date:todayStr(), status:'locked', autoBuilt:true,
     jobName:e.jobName||'', clientName:e.clientName, clientPhone:e.clientPhone, clientEmail:e.clientEmail, address:e.address, demo:e.demo, constr:e.constr, ep:e.ep, owner:e.owner||'',
-    pricing:paymentSchedule(total), county:guessCounty(e.address), payLabels:Object.assign({}, payLabelsFor({demo:e.demo})), photoReleaseOptOut:false,
+    pricing:paymentSchedule(total), county:guessCounty(e.address), payLabels:autoPayLabels(e, paymentSchedule(total)), photoReleaseOptOut:false,
     signature:null, signedAt:null, pageInitials:{}, sentRemote:false, sentRemoteAt:null,
     lang: e.lang || 'en', scopeFr: e.scopeFr ? JSON.parse(JSON.stringify(e.scopeFr)) : undefined, noPermits: !!e.noPermits, siteNotes: siteNotesOf(e).map(n=>({en:n.en, fr:n.fr||''})), hourly: hourlyOf(e) || null };
 }
@@ -8790,6 +8790,9 @@ const PAY_WORDING_FR = {
   'due after the doors and molding are installed':'exigible après l\'installation des portes et des moulures', 'due when the job is ready for the final inspection':'exigible lorsque les travaux sont prêts pour l\'inspection finale',
   'due after the final inspection passes':'exigible après la réussite de l\'inspection finale', 'due after demolition is done and the rough inspections pass':'exigible une fois la démolition terminée et les inspections préliminaires réussies',
   'due after the doors, molding and main finishes are installed':'exigible après l\'installation des portes, des moulures et des principales finitions',
+  'due when the work is complete':'exigible à la fin des travaux', 'due after demolition and the rough work are done':'exigible une fois la démolition et les travaux préliminaires terminés',
+  'due after the rough work is done':'exigible une fois les travaux préliminaires terminés', 'due when the main work is installed':'exigible lorsque les principaux travaux sont installés',
+  'due when the finishes are installed':'exigible lorsque les finitions sont installées', 'due at the final walkthrough':'exigible lors de la visite finale',
   'when work starts':'au début des travaux', 'demo done, rough-in ready for inspection':'démolition terminée, installations brutes prêtes pour l\'inspection',
   'rough inspection passed, walls closed up':'inspection préliminaire réussie, murs fermés', 'finish materials delivered, main finishes going in':'matériaux de finition livrés, principales finitions en cours',
   'finishes installed, trim and paint mostly done':'finitions installées, boiseries et peinture presque terminées', 'final inspection passed, punch list complete':'inspection finale réussie, liste des déficiences complétée',
@@ -9025,6 +9028,28 @@ const PAY_TEMPLATES = {
   standard:{ label:'Remodel with demolition',
     p1:'due at signing of this contract', p2:'due when the job starts', p3:'due after demolition is done and the rough inspections pass', p4:'due after the walls are closed up (drywall installed)', p5:'due after the doors, molding and main finishes are installed', p6:'due when the job is ready for the final inspection', p7:'due after the final inspection passes' }
 };
+/* "when is it due" wording that fits THIS job: permits or not, demolition or not, and how many payments it has */
+function autoPayLabels(job, pay){
+  const permits = !(job && job.noPermits), demo = !!(job && job.demo && String(job.demo).trim());
+  const ks = pay ? payKeys(pay) : ['p1','p2','p3','p4','p5','p6','p7'], o = {p1:'',p2:'',p3:'',p4:'',p5:'',p6:'',p7:''};
+  const end = permits ? 'due after the final inspection passes' : 'due when the work is complete';
+  const mid = permits
+    ? [ demo ? 'due after demolition is done and the rough inspections pass' : 'due after the rough inspections pass',
+        'due after the walls are closed up (drywall installed)',
+        demo ? 'due after the doors, molding and main finishes are installed' : 'due after the doors and molding are installed',
+        'due when the job is ready for the final inspection' ]
+    : [ demo ? 'due after demolition and the rough work are done' : 'due after the rough work is done',
+        'due when the main work is installed',
+        'due when the finishes are installed',
+        'due at the final walkthrough' ];
+  ks.forEach((k,i)=>{
+    if(i===0) o[k] = 'due at signing of this contract';
+    else if(i===ks.length-1) o[k] = end;
+    else if(i===1) o[k] = 'due when the job starts';
+    else o[k] = ks.length===5 ? mid[i===2 ? 0 : 1] : mid[i-2];   // 5 payments: rough stage, then walls closed / main work in
+  });
+  return o;
+}
 function payLabelsFor(c){
   if(c && c.payLabels) return c.payLabels;
   if(c && c.status==='signed') return PAY_LEGACY;       // contracts signed before this feature keep what they signed
@@ -9192,7 +9217,7 @@ function paymentSectionHTML(c, editable, lang){
     ${editable ? `<details style="margin:8px 0 10px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:#fff;" data-pay-root="1">
       <summary style="cursor:pointer;font-weight:600;">✏️ Change when each payment is due (to match this job)</summary>
       <div style="margin-top:10px;">${payLabelsEditorHTML(payLabelsFor(c), false, c.pricing)}
-        <div style="display:flex;justify-content:flex-end;margin-top:8px;"><button class="btn small" data-action="save-pay-labels" data-id="${c.id}">Save Payment Timing</button></div></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;"><button class="btn small ghost" data-action="auto-pay-labels" data-id="${c.id}" style="margin-right:6px;">↺ Automatic wording</button><button class="btn small" data-action="save-pay-labels" data-id="${c.id}">Save Payment Timing</button></div></div>
     </details>` : ''}`;
 }
 function payWordingFix(src, pay, lang){
@@ -12679,7 +12704,7 @@ Office@gsbconstructions.com`);
       const fresh = newContractFromEstimate(prev);
       if(prevC){
         Object.assign(prevC, { jobName:fresh.jobName, clientName:fresh.clientName, clientPhone:fresh.clientPhone, clientEmail:fresh.clientEmail, address:fresh.address, demo:fresh.demo, constr:fresh.constr, ep:fresh.ep, owner:fresh.owner,
-          pricing:fresh.pricing, payLabels:Object.assign({}, payLabelsFor({demo:prev.demo})), county: prevC.county || fresh.county, hourly: fresh.hourly || null, noPermits:fresh.noPermits, siteNotes:fresh.siteNotes, pageInitials:{}, updatedAt: ts,
+          pricing:fresh.pricing, payLabels:(prevC.payLabelsCustom && prevC.payLabels) ? prevC.payLabels : fresh.payLabels, county: prevC.county || fresh.county, hourly: fresh.hourly || null, noPermits:fresh.noPermits, siteNotes:fresh.siteNotes, pageInitials:{}, updatedAt: ts,
           scopeFr: prev.scopeFr ? JSON.parse(JSON.stringify(prev.scopeFr)) : prevC.scopeFr, lang: prev.lang || prevC.lang || 'en' });
         await saveRecord('contracts', prevC);
       } else { DB.contracts.push(fresh); await saveRecord('contracts', fresh); }
@@ -13256,9 +13281,16 @@ Office@gsbconstructions.com`);
     STATE.modal = {type:'contract-detail', data:c, sigCanvasId:'sig-contract'}; render();
     showToast('✓ County saved: '+c.county);
   });
+  bindClick('auto-pay-labels', async (el)=>{
+    const c = DB.contracts.find(x=>x.id===el.dataset.id); if(!c || c.status==='signed') return;
+    c.payLabels = autoPayLabels(c, c.pricing); c.payLabelsCustom = false;
+    await saveRecord('contracts', c);
+    STATE.modal = {type:'contract-detail', data:c, sigCanvasId:'sig-contract'}; render();
+    showToast('✓ Payment wording set to fit this job');
+  });
   bindClick('save-pay-labels', async (el)=>{
     const c = DB.contracts.find(x=>x.id===el.dataset.id); if(!c || c.status==='signed') return;
-    c.payLabels = readPayLabels(el.closest('[data-pay-root]'));
+    c.payLabels = readPayLabels(el.closest('[data-pay-root]')); c.payLabelsCustom = true;   // typed by hand: a rebuild keeps it
     await saveRecord('contracts', c);
     STATE.modal = {type:'contract-detail', data:c, sigCanvasId:'sig-contract'}; render();
     showToast('✓ Payment timing saved');
@@ -13866,7 +13898,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.04-h</div>
+<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.04-i</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
