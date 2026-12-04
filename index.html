@@ -431,7 +431,7 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.04-g';
+const APP_VERSION = 'v2026.12.04-h';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -8661,7 +8661,7 @@ function estimateDocHTML(e, opts){
 
     <div class="est-h">${TR(lang,'2. Your Price')}</div>
     <table class="est-price">
-      <tr><td>${TR(lang,'Construction & Installation').replace('&','&amp;')}<div class="est-small">${hourlyOf(e) ? (lang==='fr' ? 'Permis, matériaux et autres coûts de la section 1 — la main-d’œuvre est facturée à l’heure (voir ci-dessous)' : 'Permit, materials and the other costs for the work in Section 1 — labor is billed by the hour (see below)') : np ? (lang==='fr' ? 'Tous les travaux énumérés à la section 1' : 'All work listed in Section 1') : TR(lang,'All work listed in Section 1, including the permit applications')}</div></td><td style="text-align:right;white-space:nowrap;">${money(total)}</td></tr>
+      <tr><td>${hourlyOf(e) ? (lang==='fr' ? 'Construction' : 'Construction') : TR(lang,'Construction & Installation').replace('&','&amp;')}<div class="est-small">${hourlyOf(e) ? (lang==='fr' ? 'Permis, matériaux et autres coûts de la section 1 — la main-d’œuvre est facturée à l’heure (voir ci-dessous)' : 'Permit, materials and the other costs for the work in Section 1 — labor is billed by the hour (see below)') : np ? (lang==='fr' ? 'Tous les travaux énumérés à la section 1' : 'All work listed in Section 1') : TR(lang,'All work listed in Section 1, including the permit applications')}</div></td><td style="text-align:right;white-space:nowrap;">${money(total)}</td></tr>
       <tr class="est-total"><td>${hourlyOf(e) ? (lang==='fr' ? 'Prix fixe' : 'Fixed Price') : TR(lang,'Total Price')}</td><td style="text-align:right;white-space:nowrap;">${money(total)}</td></tr>
       ${hourlyOf(e) ? `<tr><td>${lang==='fr' ? 'Plus : main-d’œuvre à l’heure (facturée à la fin)' : 'Plus: hourly labor (billed when the work is done)'}</td><td style="text-align:right;white-space:nowrap;">${hourlyRateTxt(hourlyOf(e), lang)}</td></tr>` : ''}
     </table>
@@ -13866,7 +13866,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.04-g</div>
+<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.04-h</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
