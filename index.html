@@ -431,7 +431,7 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.04-f';
+const APP_VERSION = 'v2026.12.04-g';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -8675,7 +8675,7 @@ function estimateDocHTML(e, opts){
     <div class="est-box">${parseLiteMarkup(getLegalDoc('estimate-permits'+(lang==='fr'?'-fr':'')).content)}</div>`}
 
     <div class="est-h">${secN(TR(lang,'5. Payments & Next Steps').replace('&','&amp;'), np ? 4 : 5)}</div>
-    <div class="est-box">${parseLiteMarkup(getLegalDoc('estimate-next'+(lang==='fr'?'-fr':'')).content)}</div>
+    <div class="est-box">${parseLiteMarkup(payWordingFix(getLegalDoc('estimate-next'+(lang==='fr'?'-fr':'')).content, paymentSchedule(total), lang))}</div>
 
     <div class="est-h">${secN(TR(lang,'6. Terms'), np ? 5 : 6)}</div>
     <div class="est-terms">${terms}</div>
@@ -9191,22 +9191,32 @@ function paymentSectionHTML(c, editable, lang){
     ${hourlyTermsHTML(c, lang)}
     ${editable ? `<details style="margin:8px 0 10px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:#fff;" data-pay-root="1">
       <summary style="cursor:pointer;font-weight:600;">✏️ Change when each payment is due (to match this job)</summary>
-      <div style="margin-top:10px;">${payLabelsEditorHTML(payLabelsFor(c))}
+      <div style="margin-top:10px;">${payLabelsEditorHTML(payLabelsFor(c), false, c.pricing)}
         <div style="display:flex;justify-content:flex-end;margin-top:8px;"><button class="btn small" data-action="save-pay-labels" data-id="${c.id}">Save Payment Timing</button></div></div>
     </details>` : ''}`;
 }
+function payWordingFix(src, pay, lang){
+  if(!pay) return src; const ks = payKeys(pay); if(ks.length===7) return src;
+  const n = ks.length, dep = payPct(pay, 'p1');
+  const list = ks.map(k=> payNameFor(pay,k,lang)+' '+payPct(pay,k)+'%').join(', ');
+  return String(src||'')
+    .replace(/paid in 7 payments/gi, 'paid in '+n+' payments').replace(/payé en 7 versements/gi, 'payé en '+n+' versements')
+    .replace(/\(10% deposit\)/gi, '('+dep+'% deposit)').replace(/\(dépôt de 10 ?%\)/gi, '(dépôt de '+dep+' %)')
+    .replace(/\(Deposit 10%, First Progress 40%, Second\/Third\/Fourth\/Fifth Progress Payments, Final Payment\)/g, '('+list+')')
+    .replace(/\(dépôt de 10 %, premier paiement d'étape de 40 %, deuxième, troisième, quatrième et cinquième paiements d'étape, paiement final\)/g, '('+list+')');
+}
 function paymentRowsHTML(pay, labels, lang){
   labels = labels || PAY_TEMPLATES.nodemo;
-  return ['p1','p2','p3','p4','p5','p6','p7'].map((k,i)=>{
+  return payKeys(pay).map((k,i)=>{
     let t = (labels[k]!=null ? String(labels[k]).trim() : '');
     if(lang==='fr' && t && PAY_WORDING_FR[t]) t = PAY_WORDING_FR[t];      // wording typed by hand for a job stays as typed
-    return `<tr><td>${i+1}. ${lang==='fr' ? PAY_NAMES_FR[k] : PAY_NAMES[k]} (${PAY_PCT[k]}${lang==='fr'?' ':''}%)${t?' — '+esc(t):''}</td><td style="text-align:right;">${money(pay[k])}</td></tr>`;
+    return `<tr><td>${i+1}. ${payNameFor(pay, k, lang)} (${payPct(pay, k)}${lang==='fr'?' ':''}%)${t?' — '+esc(t):''}</td><td style="text-align:right;">${money(pay[k])}</td></tr>`;
   }).join('');
 }
-function payLabelsEditorHTML(labels, forDetail){
+function payLabelsEditorHTML(labels, forDetail, pay){
   return `<div class="field" style="margin-bottom:8px;"><label>Start from a template</label>
       <select data-pay-template><option value="">— choose to fill in the boxes below —</option>${Object.keys(PAY_TEMPLATES).map(k=>`<option value="${k}">${esc(PAY_TEMPLATES[k].label)}</option>`).join('')}</select></div>
-    ${['p1','p2','p3','p4','p5','p6','p7'].map((k,i)=>`<div class="field" style="margin-bottom:6px;"><label>${i+1}. ${PAY_NAMES[k]} (${PAY_PCT[k]}%) — when is it due?</label><input type="text" data-pay-label="${k}" value="${esc(labels[k]||'')}" placeholder="e.g. when work starts"></div>`).join('')}`;
+    ${(pay ? payKeys(pay) : ['p1','p2','p3','p4','p5','p6','p7']).map((k,i)=>`<div class="field" style="margin-bottom:6px;"><label>${i+1}. ${pay ? payNameFor(pay,k) : PAY_NAMES[k]} (${pay ? payPct(pay,k) : PAY_PCT[k]}%) — when is it due?</label><input type="text" data-pay-label="${k}" value="${esc(labels[k]||'')}" placeholder="e.g. when work starts"></div>`).join('')}`;
 }
 function readPayLabels(root){
   const o = {}; (root||document).querySelectorAll('[data-pay-label]').forEach(i=>{ o[i.dataset.payLabel] = i.value.trim(); }); return o;
@@ -9218,11 +9228,29 @@ function bindPayTemplates(){
     root.querySelectorAll('[data-pay-label]').forEach(i=>{ i.value = t[i.dataset.payLabel] || ''; });
   }));
 }
+/* how many payments, by the size of the job (max 7). Small jobs get fewer, bigger jobs get more. */
+const PAY_PLANS = [
+  { upTo:5000,     pct:{p1:50, p7:50} },                                   // under $5,000: 2 payments
+  { upTo:15000,    pct:{p1:10, p2:50, p7:40} },                            // $5,000 – $14,999: 3 payments
+  { upTo:40000,    pct:{p1:10, p2:40, p3:20, p4:20, p7:10} },              // $15,000 – $39,999: 5 payments
+  { upTo:Infinity, pct:{p1:10, p2:40, p3:15, p4:12, p5:10, p6:8, p7:5} },   // $40,000 and up: 7 payments
+];
+function payPlanFor(total){ total = parseFloat(total)||0; return PAY_PLANS.find(pl=> total < pl.upTo) || PAY_PLANS[PAY_PLANS.length-1]; }
 function paymentSchedule(total){
   total = parseFloat(total)||0;
-  const p1=Math.round(total*0.10), p2=Math.round(total*0.40), p3=Math.round(total*0.15), p4=Math.round(total*0.12), p5=Math.round(total*0.10), p6=Math.round(total*0.08);
-  return { total, p1, p2, p3, p4, p5, p6, p7: total-(p1+p2+p3+p4+p5+p6) };
+  const pct = payPlanFor(total).pct, keys = ['p1','p2','p3','p4','p5','p6','p7'], out = { total };
+  let used = 0; const last = keys.filter(k=>pct[k]).pop();
+  keys.forEach(k=>{ if(!pct[k]){ out[k] = 0; return; } if(k===last){ out[k] = Math.round((total-used)*100)/100; return; } out[k] = Math.round(total*pct[k]/100); used += out[k]; });
+  return out;
 }
+/* the payments that are actually used on a contract (a payment of $0 is not part of it) */
+function payKeys(pay){ const ks = ['p1','p2','p3','p4','p5','p6','p7']; const on = ks.filter(k=> (parseFloat(pay && pay[k])||0) > 0); return on.length ? on : ks; }
+function payPct(pay, k){ const t = parseFloat(pay && pay.total)||0, a = parseFloat(pay && pay[k])||0; if(!t) return PAY_PCT[k]; const full = payKeys(pay).length===7; return full ? PAY_PCT[k] : Math.round(a/t*100); }
+function payNameFor(pay, k, lang){ const ks = payKeys(pay), i = ks.indexOf(k), n = ks.length;
+  if(n===7) return lang==='fr' ? PAY_NAMES_FR[k] : PAY_NAMES[k];
+  if(i===0) return lang==='fr' ? PAY_NAMES_FR.p1 : PAY_NAMES.p1;
+  if(i===n-1) return lang==='fr' ? PAY_NAMES_FR.p7 : PAY_NAMES.p7;
+  return lang==='fr' ? PAY_NAMES_FR[['p2','p3','p4','p5','p6'][i-1]] : PAY_NAMES[['p2','p3','p4','p5','p6'][i-1]]; }
 
 /* ---- Print / Email ---- */
 function printDocument(title, bodyHtml){
@@ -9549,6 +9577,7 @@ function getContractPages(c, lang){
     }
     if(n===1 && !(c && (c.status==='signed' || c.signedAt))) src = addCleanupToContractPage1(src, lang);
     if(c && c.noPermits) src = npContractPage(n, src, lang);
+    if(c && c.pricing) src = payWordingFix(src, c.pricing, lang);
     return { page:n, html: parseLiteMarkup(src) };
   });
 }
@@ -11665,7 +11694,7 @@ function progressBar(project, c){
   try{
     if(c && typeof qbIsOwner==='function' && qbIsOwner() && qbPin() && navigator.onLine){
       qbLoadPlan(c.id);
-      const b = QB.bills && QB.bills[c.id], items = b ? b.items.filter(it=>it.projectKey==='project:'+pr.id) : [];
+      const b = QB.bills && QB.bills[c.id], items = b ? b.items.filter(it=>it.projectKey==='project:'+pr.id && (parseFloat(it.amount)||0) > 0) : [];
       if(items.length && items[0].ready){
         const nextKey = (items.find(it=>it.state==='unbilled')||{}).key;
         const billed = items.filter(it=>it.state!=='unbilled').reduce((t,it)=>t+it.amount,0), total = items.reduce((t,it)=>t+it.amount,0);
@@ -11704,7 +11733,7 @@ function pjNextStep(pr){
 function pjQbSummary(c, pr){
   try{
     const b = QB.bills && QB.bills[c.id]; const pk = 'project:'+pr.id;
-    const items = b ? b.items.filter(it=>it.projectKey===pk) : [];
+    const items = b ? b.items.filter(it=>it.projectKey===pk && (parseFloat(it.amount)||0) > 0) : [];
     const pl = QB.plans && QB.plans[c.id]; const mine = pl ? pl.items.filter(it=>it.key===pk || it.parent===pk) : [];
     const needs = mine.filter(it=>it.status==='new' || it.status==='changed').length;
     const out = [];
@@ -13837,7 +13866,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.04-f</div>
+<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.04-g</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
@@ -13991,7 +14020,7 @@ function qbBillSection(cid, projectKey){
   const b = QB.bills && QB.bills[cid];
   if(!b || !b.items.length) return '';
   const jobs = {};
-  b.items.filter(it=>!projectKey || it.projectKey===projectKey).forEach(it=>{ (jobs[it.jobName] = jobs[it.jobName] || []).push(it); });
+  b.items.filter(it=>(!projectKey || it.projectKey===projectKey) && (parseFloat(it.amount)||0) > 0).forEach(it=>{ (jobs[it.jobName] = jobs[it.jobName] || []).push(it); });
   return Object.keys(jobs).map(job=>{
     const list = jobs[job];
     if(!list[0].ready) return `<div class="subtle" style="font-size:13px;margin-top:12px;">${esc(job)}: sync this job first, then you can bill it here.</div>`;
