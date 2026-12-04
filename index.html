@@ -418,6 +418,9 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 .sc-row.warn{color:#8a3b12;}
 .sc-btns{display:flex;gap:6px;flex-shrink:0;}
 .sc-pointer{width:100%;margin:8px 0 2px;border-color:#D9B45B !important;background:#FFF8E6 !important;}
+.hl-box{margin:10px 0 6px;padding:10px 12px;border:1px solid #D8C9A8;border-left:4px solid #6B4F2A;background:#FBF8F1;border-radius:6px;font-size:13px;line-height:1.55;color:#2A261E;}
+.hl-switch{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:13.5px;}
+.hl-switch.on{border-color:#6B4F2A;background:#FBF8F1;}
 </style>
 </head>
 <body>
@@ -428,7 +431,7 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.04-e';
+const APP_VERSION = 'v2026.12.04-f';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -1530,6 +1533,15 @@ function signCheckOK(kind, x){
   if(kind==='estimate') return estimateContentFingerprint(x)===h || estimateContentFingerprintLegacy(x)===h;
   return changeOrderFingerprint(x)===h || changeOrderFingerprintLegacy(x)===h;
 }
+/* ---- ⏱ hourly labor: a fixed price PLUS labor billed by the hour, once the work is done ---- */
+function hourlyOf(x){ const h = x && x.hourly; if(!h || !h.on) return null; const r = parseFloat(h.rate); return { on:true, rate: r>0 ? r : 100 }; }
+function hourlyRateTxt(h, lang){ return money(h.rate)+(lang==='fr' ? ' de l’heure' : ' per hour'); }
+function hourlyTermsHTML(x, lang){
+  const h = hourlyOf(x); if(!h) return '';
+  if(lang==='fr') return `<div class="hl-box"><b>PLUS : MAIN-D’ŒUVRE À L’HEURE</b><br>Le prix ci-dessus couvre le permis, les matériaux et les autres coûts indiqués. La main-d’œuvre de ce projet n’y est pas incluse : elle est facturée à l’heure, au taux de <b>${hourlyRateTxt(h,'fr')}</b> pour notre équipe (un seul taux pour l’équipe, peu importe le nombre de travailleurs). Les heures sont notées au fur et à mesure des travaux. Le total de la main-d’œuvre est facturé en une seule fois, à la fin des travaux, avec le détail des heures.</div>`;
+  return `<div class="hl-box"><b>PLUS: HOURLY LABOR</b><br>The price above covers the permit, materials and the other costs listed. Labor on this job is <b>not</b> included in that price — it is billed by the hour at <b>${hourlyRateTxt(h,'en')}</b> for our crew (one rate for the crew, not per worker). Hours are recorded as the work is done. The labor total is billed once, when the work is complete, with a breakdown of the hours worked.</div>`;
+}
+function hourlyTotalSuffix(x, lang){ const h = hourlyOf(x); return h ? (lang==='fr' ? ' + main-d’œuvre à '+hourlyRateTxt(h,'fr') : ' + hourly labor at '+hourlyRateTxt(h,'en')) : ''; }
 function contractContentFingerprint(c){
   return simpleContentHash(stableStringify({
     clientName:c.clientName, clientPhone:c.clientPhone, address:c.address,
@@ -1538,6 +1550,7 @@ function contractContentFingerprint(c){
     pl: c.payLabels ? stableStringify(c.payLabels) : undefined, county: c.county || undefined,
     sn: siteNotesOf(c).length ? stableStringify(siteNotesOf(c)) : undefined, np: c.noPermits ? 1 : undefined,
     fr: (c.scopeFr && Object.values(c.scopeFr).some(v=>v && String(v).trim())) ? stableStringify(c.scopeFr) : undefined,
+    hl: hourlyOf(c) ? hourlyOf(c).rate : undefined,
   }));
 }
 function contractContentFingerprintLegacy(c){
@@ -1558,6 +1571,7 @@ function estimateContentFingerprint(e){
     fr: (e.scopeFr && Object.values(e.scopeFr).some(v=>v && String(v).trim())) ? stableStringify(e.scopeFr) : undefined,
     np: e.noPermits ? 1 : undefined,
     sn: siteNotesOf(e).length ? stableStringify(siteNotesOf(e)) : undefined,
+    hl: hourlyOf(e) ? hourlyOf(e).rate : undefined,
   }));
 }
 function estimateContentFingerprintLegacy(e){
@@ -8647,9 +8661,11 @@ function estimateDocHTML(e, opts){
 
     <div class="est-h">${TR(lang,'2. Your Price')}</div>
     <table class="est-price">
-      <tr><td>${TR(lang,'Construction & Installation').replace('&','&amp;')}<div class="est-small">${np ? (lang==='fr' ? 'Tous les travaux énumérés à la section 1' : 'All work listed in Section 1') : TR(lang,'All work listed in Section 1, including the permit applications')}</div></td><td style="text-align:right;white-space:nowrap;">${money(total)}</td></tr>
-      <tr class="est-total"><td>${TR(lang,'Total Price')}</td><td style="text-align:right;white-space:nowrap;">${money(total)}</td></tr>
+      <tr><td>${TR(lang,'Construction & Installation').replace('&','&amp;')}<div class="est-small">${hourlyOf(e) ? (lang==='fr' ? 'Permis, matériaux et autres coûts de la section 1 — la main-d’œuvre est facturée à l’heure (voir ci-dessous)' : 'Permit, materials and the other costs for the work in Section 1 — labor is billed by the hour (see below)') : np ? (lang==='fr' ? 'Tous les travaux énumérés à la section 1' : 'All work listed in Section 1') : TR(lang,'All work listed in Section 1, including the permit applications')}</div></td><td style="text-align:right;white-space:nowrap;">${money(total)}</td></tr>
+      <tr class="est-total"><td>${hourlyOf(e) ? (lang==='fr' ? 'Prix fixe' : 'Fixed Price') : TR(lang,'Total Price')}</td><td style="text-align:right;white-space:nowrap;">${money(total)}</td></tr>
+      ${hourlyOf(e) ? `<tr><td>${lang==='fr' ? 'Plus : main-d’œuvre à l’heure (facturée à la fin)' : 'Plus: hourly labor (billed when the work is done)'}</td><td style="text-align:right;white-space:nowrap;">${hourlyRateTxt(hourlyOf(e), lang)}</td></tr>` : ''}
     </table>
+    ${hourlyTermsHTML(e, lang)}
     <div class="est-small">${np ? esc(NOPERMIT_TXT[lang==='fr'?'fr':'en']) : TR(lang,'Permit fees charged by the city or county are not included — see Section 4.')}</div>
 
     <div class="est-h">${TR(lang,"3. What's Included / Not Included")}</div>
@@ -8684,7 +8700,7 @@ function newContractFromEstimate(e){
     jobName:e.jobName||'', clientName:e.clientName, clientPhone:e.clientPhone, clientEmail:e.clientEmail, address:e.address, demo:e.demo, constr:e.constr, ep:e.ep, owner:e.owner||'',
     pricing:paymentSchedule(total), county:guessCounty(e.address), payLabels:Object.assign({}, payLabelsFor({demo:e.demo})), photoReleaseOptOut:false,
     signature:null, signedAt:null, pageInitials:{}, sentRemote:false, sentRemoteAt:null,
-    lang: e.lang || 'en', scopeFr: e.scopeFr ? JSON.parse(JSON.stringify(e.scopeFr)) : undefined, noPermits: !!e.noPermits, siteNotes: siteNotesOf(e).map(n=>({en:n.en, fr:n.fr||''})) };
+    lang: e.lang || 'en', scopeFr: e.scopeFr ? JSON.parse(JSON.stringify(e.scopeFr)) : undefined, noPermits: !!e.noPermits, siteNotes: siteNotesOf(e).map(n=>({en:n.en, fr:n.fr||''})), hourly: hourlyOf(e) || null };
 }
 function printEstimateAndContract(e, c){
   const cs = legalSlotSettings('construction');
@@ -8907,10 +8923,10 @@ function estimatesListView(){
 const ESTIMATE_EMAIL_SUBJECT = 'Your Project Estimate — Ready to Sign — GSB General Construction Inc';
 const ESTIMATE_EMAIL_SUBJECT_FR = 'Votre estimation de projet — prête à signer — GSB General Construction Inc';
 function estimateEmailBodyFr(e, signLink){
-  return `Bonjour ${e.clientName},\n\nL'estimation de votre projet au ${e.address} est prête à être examinée et signée.\n\nPrix total : ${money(totalEstimate(e))}\nValide jusqu'au : ${fmtDateL(estimateValidUntil(e), 'fr')}\n\nVEUILLEZ LIRE : Cette estimation couvre les travaux énumérés dans le document. Le prix indiqué est le prix final pour ces travaux. Si des ordres de changement sont ajoutés au projet, ou si le prix des matériaux est différent, le prix peut changer. Cette estimation est valide pendant 30 jours seulement à compter de la date qui y est indiquée; après cette date, elle n'est plus valide et les prix peuvent changer.\n\n${e.noPermits ? 'PERMIS : Les permis ne font pas partie de ce projet. GSB ne demandera ni n\'obtiendra aucun permis pour ces travaux.' : `PERMIS : Nous préparons et déposons toutes les demandes de permis — c'est inclus dans le prix. Les frais de permis exigés par la ville ou le comté ne sont pas inclus et sont à la charge du Propriétaire. L'estimation l'explique dans la section « Permis — comment ça fonctionne ».`}\n\nEn signant cette estimation, vous acceptez le prix indiqué et vous êtes d'accord pour passer à la prochaine étape : le contrat de construction, qui contient toutes les conditions et l'échéancier des paiements.\n\nVeuillez ouvrir le lien ci-dessous pour l'examiner et la signer en ligne. Vous pouvez signer avec le doigt ou taper votre nom :\n${signLink}\n\nSi vous avez des questions, appelez-nous au 954-605-4746.\n\nMerci d'avoir choisi GSB General Construction Inc.`;
+  return `Bonjour ${e.clientName},\n\nL'estimation de votre projet au ${e.address} est prête à être examinée et signée.\n\nPrix total : ${money(totalEstimate(e))}${hourlyTotalSuffix(e,'fr')}\nValide jusqu'au : ${fmtDateL(estimateValidUntil(e), 'fr')}\n\nVEUILLEZ LIRE : Cette estimation couvre les travaux énumérés dans le document. Le prix indiqué est le prix final pour ces travaux. Si des ordres de changement sont ajoutés au projet, ou si le prix des matériaux est différent, le prix peut changer. Cette estimation est valide pendant 30 jours seulement à compter de la date qui y est indiquée; après cette date, elle n'est plus valide et les prix peuvent changer.\n\n${e.noPermits ? 'PERMIS : Les permis ne font pas partie de ce projet. GSB ne demandera ni n\'obtiendra aucun permis pour ces travaux.' : `PERMIS : Nous préparons et déposons toutes les demandes de permis — c'est inclus dans le prix. Les frais de permis exigés par la ville ou le comté ne sont pas inclus et sont à la charge du Propriétaire. L'estimation l'explique dans la section « Permis — comment ça fonctionne ».`}\n\nEn signant cette estimation, vous acceptez le prix indiqué et vous êtes d'accord pour passer à la prochaine étape : le contrat de construction, qui contient toutes les conditions et l'échéancier des paiements.\n\nVeuillez ouvrir le lien ci-dessous pour l'examiner et la signer en ligne. Vous pouvez signer avec le doigt ou taper votre nom :\n${signLink}\n\nSi vous avez des questions, appelez-nous au 954-605-4746.\n\nMerci d'avoir choisi GSB General Construction Inc.`;
 }
 function estimateEmailBody(e, signLink){
-  return `Hi ${e.clientName},\n\nYour project estimate for ${e.address} is ready for your review and signature.\n\nTotal Price: ${money(totalEstimate(e))}\nValid until: ${fmtDate(estimateValidUntil(e))}\n\nPLEASE READ: This estimate covers the scope of work listed in the document. The price shown is the finalized price for that scope of work. If change orders are added to the project, or if the price of materials is different, the price may change. This estimate is valid for 30 days from the date listed on it only; after that date it is no longer valid and the pricing may change.\n\n${e.noPermits ? 'PERMITS: Permits are not part of this job. GSB will not apply for or obtain any permits for this work.' : `PERMITS: We prepare and submit all permit applications — that is included in the price. Permit fees charged by the city or county are not included and are the Owner's responsibility. The estimate explains this in the section "Permits — How They Work".`}\n\nIf you sign this estimate, you are agreeing to the price shown and you are okay with moving on to the next step: the construction contract, which has the full terms and the payment schedule.\n\nPlease open the link below to review and sign it online. You can draw your signature with your finger or type your name:\n${signLink}\n\nIf you have any questions, call us at 954-605-4746.\n\nThank you for choosing GSB General Construction Inc.`;
+  return `Hi ${e.clientName},\n\nYour project estimate for ${e.address} is ready for your review and signature.\n\nTotal Price: ${money(totalEstimate(e))}${hourlyTotalSuffix(e,'en')}${hourlyOf(e) ? ' (labor is billed by the hour, once the work is complete)' : ''}\nValid until: ${fmtDate(estimateValidUntil(e))}\n\nPLEASE READ: This estimate covers the scope of work listed in the document. The price shown is the finalized price for that scope of work. If change orders are added to the project, or if the price of materials is different, the price may change. This estimate is valid for 30 days from the date listed on it only; after that date it is no longer valid and the pricing may change.\n\n${e.noPermits ? 'PERMITS: Permits are not part of this job. GSB will not apply for or obtain any permits for this work.' : `PERMITS: We prepare and submit all permit applications — that is included in the price. Permit fees charged by the city or county are not included and are the Owner's responsibility. The estimate explains this in the section "Permits — How They Work".`}\n\nIf you sign this estimate, you are agreeing to the price shown and you are okay with moving on to the next step: the construction contract, which has the full terms and the payment schedule.\n\nPlease open the link below to review and sign it online. You can draw your signature with your finger or type your name:\n${signLink}\n\nIf you have any questions, call us at 954-605-4746.\n\nThank you for choosing GSB General Construction Inc.`;
 }
 function estimatePricingTableHTML(e){
   // Permitting/license/inspections are folded into Construction & Installation so the client sees one price
@@ -9131,13 +9147,48 @@ function contractScopeHTML(c, lang){
   if(!parts.length) return notesSection(TR(lang,'Scope of Work'),'',lang) + siteNotesDocHTML(c, lang, 'summary') + permitNote;
   return `<div class="section-label">${TR(lang,'Scope of Work')}</div>` + parts.map(x=>`<div class="subtle" style="font-weight:600;margin:8px 0 3px;">${TR(lang,x[0])}</div><div class="notes-block">${esc(x[1])}</div>`).join('') + siteNotesDocHTML(c, lang, 'summary') + permitNote;
 }
+function hoursLogOwner(c){ return (c && c.onsiteId && DB.onsite.find(x=>x.id===c.onsiteId)) || null; }
+function hoursLogHTML(c){
+  const h = hourlyOf(c); if(!h || !c) return '';
+  const f = hoursLogOwner(c), log = ((f ? f.hoursLog : c.hoursLog) || []).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const hrs = log.reduce((t,x)=>t+(parseFloat(x.hours)||0),0), amt = Math.round(hrs*h.rate*100)/100;
+  return `<div class="card hl-log" style="margin:12px 0;">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><b>⏱ Hours worked — billed at ${money(h.rate)}/hour when the job is done</b><span>Total: <b>${hrs.toLocaleString('en-US',{maximumFractionDigits:2})} hrs = ${money(amt)}</b></span></div>
+    <div class="subtle" style="margin:2px 0 8px;">Only you see this — it's not on the client's copy. Add the crew's hours each day; when the job is done, bill the total.</div>
+    ${log.length ? `<table class="hist">${log.map(x=>`<tr><td>${fmtDate(x.date)}</td><td>${esc(x.note||'')}</td><td style="text-align:right;">${(parseFloat(x.hours)||0)} hrs</td><td style="text-align:right;">${money((parseFloat(x.hours)||0)*h.rate)}</td><td style="width:30px;text-align:right;"><button type="button" class="up-x" data-action="hours-del" data-cid="${c.id}" data-hid="${x.id}" title="Remove">×</button></td></tr>`).join('')}</table>` : ''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;">
+      <input type="date" id="hl-date-${c.id}" value="${todayStr()}" style="width:150px;">
+      <input type="number" inputmode="decimal" step="0.25" id="hl-hrs-${c.id}" placeholder="Hours" style="width:90px;">
+      <input type="text" id="hl-note-${c.id}" placeholder="What was done (optional)" style="flex:1;min-width:160px;">
+      <button type="button" class="btn small" data-action="hours-add" data-cid="${c.id}">+ Add hours</button>
+    </div>
+    ${hrs ? `<div class="banner-note" style="margin-top:10px;">When the job is done: bill <b>${hrs.toLocaleString('en-US',{maximumFractionDigits:2})} hours × ${money(h.rate)} = ${money(amt)}</b> for labor, on top of the fixed contract price.</div>` : ''}
+  </div>`;
+}
+document.addEventListener('click', (ev)=>{
+  const a = ev.target.closest('[data-action="hours-add"],[data-action="hours-del"]'); if(!a) return;
+  const c = DB.contracts.find(x=>x.id===a.dataset.cid); if(!c) return;
+  const f = hoursLogOwner(c), holder = f || c, key = f ? 'onsite' : 'contracts';
+  holder.hoursLog = holder.hoursLog || [];
+  if(a.dataset.action==='hours-add'){
+    const hrs = parseFloat((document.getElementById('hl-hrs-'+c.id)||{}).value);
+    if(!(hrs>0)){ alert('Type how many hours first.'); return; }
+    holder.hoursLog.push({ id:uid(), date:(document.getElementById('hl-date-'+c.id)||{}).value || todayStr(), hours:hrs, note:((document.getElementById('hl-note-'+c.id)||{}).value||'').trim(), by:(STATE.user||{}).firstName||'' });
+  } else {
+    if(!confirm('Remove these hours?')) return;
+    holder.hoursLog = holder.hoursLog.filter(x=>x.id!==a.dataset.hid);
+  }
+  saveRecord(key, holder); render();
+}, true);   // capture: works inside pop-up windows too
 function paymentSectionHTML(c, editable, lang){
   return `<div class="section-label">${TR(lang,'Payment Schedule')}</div>
     <div class="subtle" style="margin-bottom:6px;">${TR(lang,'Each payment is due when that stage of the job is reached, as listed below.')}</div>
     <table class="hist">
-      <tr><td>${TR(lang,'Total Contract Price')}</td><td style="text-align:right;"><b>${money(c.pricing.total)}</b></td></tr>
+      <tr><td>${hourlyOf(c) ? (lang==='fr' ? 'Prix fixe du contrat' : 'Fixed Contract Price') : TR(lang,'Total Contract Price')}</td><td style="text-align:right;"><b>${money(c.pricing.total)}</b></td></tr>
       ${paymentRowsHTML(c.pricing, payLabelsFor(c), lang)}
+      ${hourlyOf(c) ? `<tr><td>${lang==='fr' ? 'Plus : main-d’œuvre à l’heure — facturée en une fois à la fin des travaux' : 'Plus: hourly labor — billed once, when the work is complete'}</td><td style="text-align:right;"><b>${hourlyRateTxt(hourlyOf(c), lang)}</b></td></tr>` : ''}
     </table>
+    ${hourlyTermsHTML(c, lang)}
     ${editable ? `<details style="margin:8px 0 10px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:#fff;" data-pay-root="1">
       <summary style="cursor:pointer;font-weight:600;">✏️ Change when each payment is due (to match this job)</summary>
       <div style="margin-top:10px;">${payLabelsEditorHTML(payLabelsFor(c))}
@@ -10012,6 +10063,11 @@ function pcEditorHTML(f, pb, totals, subVendors, pureVendors){
     <div class="pc-foot"><span>Materials <span id="pc-materials-base">${money(totals.materialsBase)}</span> + markup</span><span>With markup: <b id="pc-materials-markup">${money(totals.materialsWithMarkup)}</b></span></div>`;
 
   const labor = `
+    <div class="hl-switch ${hourlyOf(f)?'on':''}">
+      <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;"><input type="checkbox" data-pricing-action="set-hourly-on" ${hourlyOf(f)?'checked':''} style="margin-top:3px;width:18px;height:18px;">
+        <span><b>⏱ Charge labor by the hour on this job</b><br><span class="subtle">The price you build here is the <b>fixed part</b> (permit, materials, etc.). Labor is added on top at your hourly rate and billed once, when the job is done. The estimate, contract and email will say so.</span></span></label>
+      ${hourlyOf(f) ? `<div style="display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;"><span>Rate: $</span><input type="number" inputmode="decimal" class="pc-in" data-pricing-action="set-hourly-rate" value="${esc(String(hourlyOf(f).rate))}" style="width:100px;"><span>per hour, for the whole crew</span></div>` : ''}
+    </div>
     <p class="pc-help">Labor always counts toward Construction &amp; Installation.</p>
     <div class="pc-sub">By the hour</div>
     <div class="pc-grid">
@@ -10117,7 +10173,7 @@ function estimateFromWorksheet(f, pb){
   const pv = pbEstimatePreview(pb);
   const em = clientEmailFor(f.clientName,f.phone)||f.email||'';
   return { id:'preview', jobName:(f.jobName||(f.clientName+' — Project')), date:todayStr(), clientName:f.clientName, clientPhone:f.phone, address:f.propertyAddress, clientEmail:em,
-    demo:f.demo, constr:f.constr, ep:f.ep, pricing:pv.pricing, permitDetail:pv.permitDetail, finishes:pv.finishes, laborFlats:pv.laborFlats, noPermits: !!f.noPermits, siteNotes: siteNotesOf(f) };
+    demo:f.demo, constr:f.constr, ep:f.ep, pricing:pv.pricing, permitDetail:pv.permitDetail, finishes:pv.finishes, laborFlats:pv.laborFlats, noPermits: !!f.noPermits, siteNotes: siteNotesOf(f), hourly: hourlyOf(f) || undefined };
 }
 function customerDocsHTML(f, pb){
   const e = estimateFromWorksheet(f, pb);
@@ -11503,6 +11559,7 @@ function contractDetailView(c){
     ${c.status==='signed' ? `
       ${(!isPdfMode && !c.signedOnPaper) ? `<div class="section-label">${TR(lang,'Full Agreement (Sections 1–25) — As Signed')}</div>${contractPagesReadHTML(c, false, lang)}` : ''}
       ${paymentSectionHTML(c, false, lang)}
+      ${hoursLogHTML(c)}
       ${c.signedOnPaper ? `<div class="section-label">Signed on Paper — Photos of the Signed Contract</div>
         <div class="photo-grid">${(paperScansFor(c)).map(f=>planCardHTML(f,false)).join('') || '<span class="subtle">No photos found.</span>'}</div>
         <div class="subtle">Signed on paper ${fmtDateTime(c.signedAt)} — client and project auto-added to Clients. The photos are also under the project's documents.</div>` : `<div class="section-label">Signature — Captured</div>
@@ -11528,6 +11585,7 @@ function contractDetailView(c){
         ${contractPagesReadHTML(c, true, lang)}
       `}
       ${paymentSectionHTML(c, true, lang)}
+      ${hoursLogHTML(c)}
       <div class="field chk" style="margin:4px 0 10px;"><input type="checkbox" data-action="toggle-photo-release" data-id="${c.id}" ${c.photoReleaseOptOut?'checked':''}> Owner opts OUT of photo/marketing release (Section 23)</div>
       <div class="field" style="margin:6px 0 10px;"><label>County where the job is (used for permits in the contract)</label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;"><input id="c-county-edit" list="county-list" value="${esc(contractCounty(c))}" style="flex:1;min-width:200px;">${COUNTY_DATALIST}<button class="btn small" data-action="save-county" data-id="${c.id}">Save County</button></div></div>
@@ -12586,13 +12644,13 @@ Office@gsbconstructions.com`);
         pricing:{permit:val('e-p-permit')||0, demo:0, constr:val('e-p-constr')||0, ep:0},
         finishes:(STATE.modal && STATE.modal.data && STATE.modal.data.finishes) || [], laborFlats:(STATE.modal && STATE.modal.data && STATE.modal.data.laborFlats) || [], permitDetail:(STATE.modal && STATE.modal.data && STATE.modal.data.permitDetail) || '' };
       if(prev.scopeFr){ ['demo','constr','ep','owner'].forEach(k=>{ if(prev[k]!==upd[k] && prev.scopeFr[k]) delete prev.scopeFr[k]; }); }   // a changed scope part gets translated again
-      Object.assign(prev, upd, { updatedAt: ts, noPermits: !!(f0 && f0.noPermits) || !!prev.noPermits, siteNotes: (f0 && siteNotesOf(f0).length) ? siteNotesOf(f0).map(n=>({en:n.en, fr:n.fr||''})) : siteNotesOf(prev) });
+      Object.assign(prev, upd, { updatedAt: ts, hourly: f0 ? (hourlyOf(f0) || null) : (prev.hourly || null), noPermits: !!(f0 && f0.noPermits) || !!prev.noPermits, siteNotes: (f0 && siteNotesOf(f0).length) ? siteNotesOf(f0).map(n=>({en:n.en, fr:n.fr||''})) : siteNotesOf(prev) });
       if(f0){ f0.status='reviewed'; await saveRecord('onsite', f0); }
       await saveRecord('estimates', prev);
       const fresh = newContractFromEstimate(prev);
       if(prevC){
         Object.assign(prevC, { jobName:fresh.jobName, clientName:fresh.clientName, clientPhone:fresh.clientPhone, clientEmail:fresh.clientEmail, address:fresh.address, demo:fresh.demo, constr:fresh.constr, ep:fresh.ep, owner:fresh.owner,
-          pricing:fresh.pricing, payLabels:Object.assign({}, payLabelsFor({demo:prev.demo})), county: prevC.county || fresh.county, noPermits:fresh.noPermits, siteNotes:fresh.siteNotes, pageInitials:{}, updatedAt: ts,
+          pricing:fresh.pricing, payLabels:Object.assign({}, payLabelsFor({demo:prev.demo})), county: prevC.county || fresh.county, hourly: fresh.hourly || null, noPermits:fresh.noPermits, siteNotes:fresh.siteNotes, pageInitials:{}, updatedAt: ts,
           scopeFr: prev.scopeFr ? JSON.parse(JSON.stringify(prev.scopeFr)) : prevC.scopeFr, lang: prev.lang || prevC.lang || 'en' });
         await saveRecord('contracts', prevC);
       } else { DB.contracts.push(fresh); await saveRecord('contracts', fresh); }
@@ -12609,7 +12667,7 @@ Office@gsbconstructions.com`);
       pricing:{permit:val('e-p-permit')||0, demo:0, constr:val('e-p-constr')||0, ep:0},
       finishes:(STATE.modal && STATE.modal.data && STATE.modal.data.finishes) || [], laborFlats:(STATE.modal && STATE.modal.data && STATE.modal.data.laborFlats) || [], permitDetail:(STATE.modal && STATE.modal.data && STATE.modal.data.permitDetail) || '',
       signature:null, signedAt:null, lockAt: computeLockAt(ts), submittedAt: ts };
-    if(onsiteId){ const f0 = DB.onsite.find(x=>x.id===onsiteId); if(f0 && f0.noPermits) est.noPermits = true; if(f0 && siteNotesOf(f0).length) est.siteNotes = siteNotesOf(f0).map(n=>({en:n.en, fr:n.fr||''})); }
+    if(onsiteId){ const f0 = DB.onsite.find(x=>x.id===onsiteId); if(f0 && hourlyOf(f0)) est.hourly = hourlyOf(f0); if(f0 && f0.noPermits) est.noPermits = true; if(f0 && siteNotesOf(f0).length) est.siteNotes = siteNotesOf(f0).map(n=>({en:n.en, fr:n.fr||''})); }
     DB.estimates.push(est);
     if(onsiteId){ const f=DB.onsite.find(x=>x.id===onsiteId); if(f){ f.status='reviewed'; await saveRecord('onsite', f); } }
     await saveRecord('estimates', est);
@@ -12850,6 +12908,8 @@ Office@gsbconstructions.com`);
         const sc = document.getElementById('sc-box'); if(sc) sc.innerHTML = scopeCheckHTML(f, pb);
         return;
       }
+      if(action==='set-hourly-on'){ f.hourly = { on: !!el.checked, rate: (f.hourly && f.hourly.rate) || 100 }; render(); showToast(el.checked ? '⏱ Hourly labor is ON for this job — build the estimate again to update it' : 'Hourly labor is off for this job'); return; }
+      if(action==='set-hourly-rate'){ f.hourly = f.hourly || { on:true }; f.hourly.rate = parseFloat(el.value) || 0; return; }
       if(action==='scope-add'){ const r = SCOPE_RULES.find(x=>x.id===el.dataset.sc); if(!r) return;
         f.constr = String(f.constr||'').replace(/\s+$/,''); f.constr = (f.constr ? f.constr+'\n' : '') + r.line;
         render(); showToast('✓ Added to Construction & Installation'); return; }
@@ -13105,7 +13165,7 @@ Office@gsbconstructions.com`);
       title:'Send Contract to Client', email:c.clientEmail, toName:c.clientName,
       subject: c.lang==='fr' ? 'Votre contrat de construction — prêt à signer — GSB General Construction Inc' : 'Your Construction Contract — Ready to Sign — GSB General Construction Inc',
       link:signLink,
-      body: c.lang==='fr' ? `Bonjour ${c.clientName},\n\nVotre contrat de construction pour le ${c.address} est prêt à être signé.\n\nVeuillez ouvrir le lien ci-dessous pour l'examiner et le signer en ligne. Vous pouvez signer avec le doigt ou taper votre nom :\n${signLink}\n\nPrix total du contrat : ${money(c.pricing.total)}\n\nSi vous avez des questions, appelez-nous au 954-605-4746.\n\nMerci d'avoir choisi GSB General Construction Inc.` : `Hi ${c.clientName},\n\nYour construction contract for ${c.address} is ready for your signature.\n\nPlease open the link below to review and sign it online. You can draw your signature with your finger or type your name:\n${signLink}\n\nTotal Contract Price: ${money(c.pricing.total)}\n\nIf you have any questions, call us at 954-605-4746.\n\nThank you for choosing GSB General Construction Inc.`,
+      body: c.lang==='fr' ? `Bonjour ${c.clientName},\n\nVotre contrat de construction pour le ${c.address} est prêt à être signé.\n\nVeuillez ouvrir le lien ci-dessous pour l'examiner et le signer en ligne. Vous pouvez signer avec le doigt ou taper votre nom :\n${signLink}\n\nPrix total du contrat : ${money(c.pricing.total)}${hourlyTotalSuffix(c,'fr')}\n\nSi vous avez des questions, appelez-nous au 954-605-4746.\n\nMerci d'avoir choisi GSB General Construction Inc.` : `Hi ${c.clientName},\n\nYour construction contract for ${c.address} is ready for your signature.\n\nPlease open the link below to review and sign it online. You can draw your signature with your finger or type your name:\n${signLink}\n\nTotal Contract Price: ${money(c.pricing.total)}${hourlyTotalSuffix(c,'en')}\n\nIf you have any questions, call us at 954-605-4746.\n\nThank you for choosing GSB General Construction Inc.`,
       onEmail:(to)=>{
         let ch=false;
         if(to && to!==c.clientEmail){ c.clientEmail=to; ch=true; }
@@ -13202,7 +13262,7 @@ Office@gsbconstructions.com`);
     openSendLinkDialog({
       title:'Email Signed Contract', email:c.clientEmail, toName:c.clientName,
       subject:'Your Signed Construction Contract — GSB General Construction Inc', link:viewLink,
-      body:`Hi ${c.clientName},\n\nHere's a link to view or print your signed construction contract for the project at ${c.address}:\n${viewLink}\n\nTotal Contract Price: ${money(c.pricing.total)}\n\nThank you for choosing GSB General Construction Inc.\n\nGSB General Construction Inc\n954-605-4746\nOffice@gsbconstructions.com`,
+      body:`Hi ${c.clientName},\n\nHere's a link to view or print your signed construction contract for the project at ${c.address}:\n${viewLink}\n\nTotal Contract Price: ${money(c.pricing.total)}${hourlyTotalSuffix(c,'en')}\n\nThank you for choosing GSB General Construction Inc.\n\nGSB General Construction Inc\n954-605-4746\nOffice@gsbconstructions.com`,
       onEmail:(to)=>{ if(to && to!==c.clientEmail){ c.clientEmail=to; saveRecord('contracts', c); } }
     });
   }));
@@ -13777,7 +13837,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.04-e</div>
+<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.04-f</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
