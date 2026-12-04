@@ -392,6 +392,9 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 .up-manage{display:flex;flex-direction:column;gap:4px;margin:8px 0 4px;}
 .up-mrow{display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 0;border-bottom:1px solid var(--line);}
 .up-mrow span{flex:1;}
+.viewed-note{margin:0 0 10px;padding:9px 12px;border-radius:8px;background:#EAF2FB;border:1px solid #B9D2EE;color:#1d4f86;font-size:13.5px;}
+.viewed-note.not{background:#F5F3EE;border-color:var(--line);color:var(--muted);}
+.tag.viewed{background:#EAF2FB;color:#1d4f86;border-color:#B9D2EE;}
 </style>
 </head>
 <body>
@@ -402,7 +405,7 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.03-f';
+const APP_VERSION = 'v2026.12.04-a';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -1544,6 +1547,32 @@ function estimateContentFingerprintLegacy(e){
     sn: siteNotesOf(e).length ? JSON.stringify(siteNotesOf(e)) : undefined,
   }));
 }
+/* 👀 "client opened it": when a client opens a signing link, remember when (first time, last time, how many times)
+   and tell the office the first time. Opening the link on one of OUR devices (someone logged in to the app) doesn't count. */
+async function publicMarkViewed(col, doc, word){
+  try{
+    if(!doc || !doc.id) return;
+    if(localStorage.getItem('gsb-staff-device')==='1') return;
+    if(doc.signedAt || doc.status==='signed') return;
+    const now = nowISO(), first = !doc.clientViewedAt;
+    const upd = { clientLastViewedAt: now, clientViewCount: (parseInt(doc.clientViewCount,10)||0) + 1 };
+    if(first) upd.clientViewedAt = now;
+    await fbDb.collection(FS_PREFIX+col).doc(String(doc.id)).update(upd);
+    if(first){ const name = doc.clientName || 'Your client';
+      fbDb.collection(FS_PREFIX+'notifications').doc(uid()).set({ id:uid(), msg:`👀 ${name} opened the ${word}${doc.jobName ? ' for '+doc.jobName : ''} (not signed yet).`, ts: now, read:false }).catch(()=>{}); }
+  }catch(e){ /* never get in the client's way */ }
+}
+function viewedNoteHTML(x){
+  if(!x || !x.sentRemote) return '';
+  if(x.signedAt || x.status==='signed') return '';
+  if(!x.clientViewedAt) return `<div class="viewed-note not">👁 Not opened yet by the client</div>`;
+  const n = parseInt(x.clientViewCount,10)||1;
+  return `<div class="viewed-note">👀 <b>Client opened it</b> — first ${fmtDateTime(x.clientViewedAt)}${n>1 ? ` · last ${fmtDateTime(x.clientLastViewedAt)} · opened ${n} times` : ''}</div>`;
+}
+function viewedTagHTML(x){
+  if(!x || !x.sentRemote || x.signedAt || x.status==='signed') return '';
+  return x.clientViewedAt ? `<span class="tag viewed" title="Opened ${esc(fmtDateTime(x.clientLastViewedAt||x.clientViewedAt))}">👀 OPENED</span>` : `<span class="tag" style="opacity:.7" title="The client hasn't opened the link yet">NOT OPENED</span>`;
+}
 async function loadPublicSignPage(token){
   const app = document.getElementById('app');
   app.innerHTML = `<div class="boot-screen"><div class="boot-spinner"></div><div class="name">GSB Field Ops</div><div id="boot-status">Loading your document…</div></div>`;
@@ -1556,14 +1585,14 @@ async function loadPublicSignPage(token){
     try{
       if(directO){
         const d = await fbDb.collection(FS_PREFIX+'change-orders').doc(directO).get();
-        if(d.exists && d.data().remoteSignToken===token){ renderPublicChangeOrderBody(d.data()); return; }
+        if(d.exists && d.data().remoteSignToken===token){ renderPublicChangeOrderBody(d.data()); publicMarkViewed('change-orders', d.data(), 'change order'); return; }
       }
       if(directC){
         const d = await fbDb.collection(FS_PREFIX+'contracts').doc(directC).get();
-        if(d.exists && d.data().remoteSignToken===token){ renderPublicSignBody(d.data()); return; }
+        if(d.exists && d.data().remoteSignToken===token){ renderPublicSignBody(d.data()); publicMarkViewed('contracts', d.data(), 'contract'); return; }
       } else if(directE){
         const d = await fbDb.collection(FS_PREFIX+'estimates').doc(directE).get();
-        if(d.exists && d.data().remoteSignToken===token){ renderPublicEstimateSignBody(d.data()); return; }
+        if(d.exists && d.data().remoteSignToken===token){ renderPublicEstimateSignBody(d.data()); publicMarkViewed('estimates', d.data(), 'estimate'); return; }
       }
     }catch(e){ /* fall back to searching by token below */ }
     // ask for the contract and the estimate at the same time instead of one after the other
@@ -1571,10 +1600,10 @@ async function loadPublicSignPage(token){
       fbDb.collection(FS_PREFIX+'contracts').where('remoteSignToken','==',token).limit(1).get(),
       fbDb.collection(FS_PREFIX+'estimates').where('remoteSignToken','==',token).limit(1).get()
     ]);
-    if(!contractSnap.empty){ renderPublicSignBody(contractSnap.docs[0].data()); return; }
-    if(!estimateSnap.empty){ renderPublicEstimateSignBody(estimateSnap.docs[0].data()); return; }
+    if(!contractSnap.empty){ renderPublicSignBody(contractSnap.docs[0].data()); publicMarkViewed('contracts', contractSnap.docs[0].data(), 'contract'); return; }
+    if(!estimateSnap.empty){ renderPublicEstimateSignBody(estimateSnap.docs[0].data()); publicMarkViewed('estimates', estimateSnap.docs[0].data(), 'estimate'); return; }
     const coSnap = await fbDb.collection(FS_PREFIX+'change-orders').where('remoteSignToken','==',token).limit(1).get();
-    if(!coSnap.empty){ renderPublicChangeOrderBody(coSnap.docs[0].data()); return; }
+    if(!coSnap.empty){ renderPublicChangeOrderBody(coSnap.docs[0].data()); publicMarkViewed('change-orders', coSnap.docs[0].data(), 'change order'); return; }
     app.innerHTML = `<div class="login-wrap"><div class="login-card"><img class="login-logo" src="${LOGO}"><div class="login-title">Link Not Found</div><div class="subtle">This signing link isn't valid, or the document may have been removed. Please contact GSB General Construction at 954-605-4746.</div></div></div>`;
   }catch(err){
     app.innerHTML = `<div class="login-wrap"><div class="login-card"><div class="login-title">Something Went Wrong</div><div class="subtle">Please contact GSB General Construction at 954-605-4746.<br><span class="mono" style="font-size:11px;">${esc(err.message||err)}</span></div></div></div>`;
@@ -7533,6 +7562,7 @@ function normalizeDB(){
   (DB.onsite||[]).forEach(f=>{ if(!f) return; if(!Array.isArray(f.subs)) f.subs = []; if(!Array.isArray(f.flags)) f.flags = []; });
 }
 function render(){
+  try{ if(STATE.user && localStorage.getItem('gsb-staff-device')!=='1') localStorage.setItem('gsb-staff-device','1'); }catch(e){}   // this device is ours: opening a client's signing link here doesn't count as the client opening it
   const app = document.getElementById('app');
   if(STATE.jobsite){ if(!STATE.sk2) renderJobsite(); return; }
   if(!STATE.loaded){ app.innerHTML = `<div class="boot-screen"><div class="boot-spinner"></div><div class="name">GSB Field Ops</div><div id="boot-status">${STATE.bootMsg||'Starting up…'}</div>${jsCanStart() ? `<button class="btn ghost small" style="margin-top:18px;" onclick="jobsiteBoot(true)">📴 On the job site? Skip loading</button>` : ''}</div>`; return; }
@@ -7738,7 +7768,7 @@ function attachLoginHandlers(){
     const first=val('lg-first').trim(), last=val('lg-last').trim(), code=val('lg-code').trim();
     const match = DB.team.find(t=> t.first.toLowerCase()===first.toLowerCase() && t.last.toLowerCase()===last.toLowerCase() && t.code===code);
     if(!match){ document.getElementById('lg-err').textContent = 'Name or code not recognized. Check with your office for your login details.'; return; }
-    STATE.user = match; render();
+    STATE.user = match; try{ localStorage.setItem('gsb-staff-device','1'); }catch(e){} render();
   });
   const createOwnerBtn = document.querySelector('[data-action="create-owner"]');
   if(createOwnerBtn) createOwnerBtn.addEventListener('click', async ()=>{
@@ -8833,7 +8863,7 @@ function estimatesListView(){
   const doneRecent = done.filter(e=>String(cOf(e).signedAt||'') >= weekAgo), doneShown = STATE.showAllDoneEst ? done : doneRecent;
   const sec = (title, inner)=>`<div class="section-label">${title}</div><div class="card" style="padding:8px 20px;">${inner}</div>`;
   return `${dupCleanupHTML()}
-    ${sec('Waiting on the client to sign'+(waiting.length?' ('+waiting.length+')':''), waiting.length ? waiting.map(e=>row(e, (jobHasSigned(e) ? `<span class="tag overdue">OLD COPY — CLIENT SIGNED ANOTHER ONE</span>` : `<span class="tag pending">AWAITING SIGNATURE</span>`))).join('') : `<div class="subtle" style="padding:12px 0;">✓ Nothing waiting.</div>`)}
+    ${sec('Waiting on the client to sign'+(waiting.length?' ('+waiting.length+')':''), waiting.length ? waiting.map(e=>row(e, (jobHasSigned(e) ? `<span class="tag overdue">OLD COPY — CLIENT SIGNED ANOTHER ONE</span>` : `<span class="tag pending">AWAITING SIGNATURE</span> ${viewedTagHTML(e)}`))).join('') : `<div class="subtle" style="padding:12px 0;">✓ Nothing waiting.</div>`)}
     ${contractNext.length ? sec('Estimate signed — contract still to sign ('+contractNext.length+')', contractNext.map(e=>row(e, `<span class="tag reviewed">ESTIMATE SIGNED${e.signedOnPaper?' ON PAPER':''} ${fmtDate(String(e.signedAt).slice(0,10))}</span>`)).join('')) : ''}
     ${done.length ? `<div class="section-label" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span>${STATE.showAllDoneEst ? 'All finished jobs ('+done.length+')' : 'Finished — contract signed in the last 7 days'+(doneRecent.length?' ('+doneRecent.length+')':'')}</span>${done.length > doneRecent.length || STATE.showAllDoneEst ? `<button class="btn ghost small" data-action="toggle-all-done-est">${STATE.showAllDoneEst ? 'Show only the last 7 days' : 'Show all '+done.length+' finished'}</button>` : ''}</div>
       <div class="card" style="padding:4px 20px;background:#FBFAF6;">${doneShown.length ? doneShown.map(e=>row(e, `<span class="tag reviewed">✓ CONTRACT SIGNED${cOf(e).signedAt?' '+fmtDate(String(cOf(e).signedAt).slice(0,10)):''}</span>`)).join('') : `<div class="subtle" style="padding:10px 0;">No contracts signed in the last 7 days.</div>`}
@@ -9260,6 +9290,7 @@ function estimateDetailView(e){
       `<div style="margin-top:16px;display:flex;justify-content:flex-end;"><button class="btn ghost" data-action="view-contract" data-id="${c.id}">View Contract${c.status==='signed'?' ✓ Signed':''}</button></div>`}
     ` : `
       ${c ? `<div class="banner-note" style="margin-top:12px;">The construction contract for this estimate is already built${c.status==='signed'?' and signed':''}. <button class="btn ghost small" data-action="view-contract" data-id="${c.id}">Open Contract</button></div>` : ''}
+      ${viewedNoteHTML(e)}
       ${e.sentRemote ? `<div class="banner-note">✓ Sent for remote signature ${fmtDateTime(e.sentRemoteAt)} to ${esc(e.clientEmail||'client email on file')}. They can open the link from their email and sign on any phone or computer — no account needed. <button class="btn ghost small" style="margin-top:6px;" data-action="copy-estimate-sign-link" data-id="${e.id}">Copy Signing Link</button> <button class="btn ghost small" style="margin-top:6px;" data-action="send-remote-estimate" data-id="${e.id}">Send Again</button></div>` : `
       <div style="display:flex;justify-content:flex-end;margin:12px 0 10px;">
         <button class="btn ghost small" data-action="send-remote-estimate" data-id="${e.id}">Send for Remote Signature</button>
@@ -11259,6 +11290,7 @@ function contractDetailView(c){
         ${p.canEmailClients ? `<button class="btn small" data-action="email-contract" data-id="${c.id}">Send Email</button>` : ''}
       </div>
     ` : `
+      ${viewedNoteHTML(c)}
       ${c.sentRemote ? `<div class="banner-note">✓ Sent for remote signature ${fmtDateTime(c.sentRemoteAt)} to ${esc(c.clientEmail||'client email on file')}. They can open the link from their email and sign on any phone or computer — no account needed. <button class="btn ghost small" style="margin-top:6px;" data-action="copy-sign-link" data-id="${c.id}">Copy Signing Link</button> <button class="btn ghost small" style="margin-top:6px;" data-action="send-remote-contract" data-id="${c.id}">Send Again</button></div>` : `
       <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
         <button class="btn ghost small" data-action="send-remote-contract" data-id="${c.id}">Send for Remote Signature</button>
@@ -13321,6 +13353,7 @@ function changeOrderDetailView(o){
         <button class="btn small" data-action="send-change-order" data-id="${o.id}">Email Copy</button>
       </div>
     ` : `
+      ${viewedNoteHTML(o)}
       ${o.sentRemote ? `<div class="banner-note">✓ Sent for remote signature ${fmtDateTime(o.sentRemoteAt)}. <button class="btn ghost small" style="margin-top:6px;" data-action="copy-co-link" data-id="${o.id}">Copy Signing Link</button> <button class="btn ghost small" style="margin-top:6px;" data-action="send-change-order" data-id="${o.id}">Send Again</button></div>` : `
       <div style="display:flex;justify-content:flex-end;margin:10px 0;"><button class="btn small" data-action="send-change-order" data-id="${o.id}">Send for Remote Signature</button></div>`}
       <div class="section-label">Or sign here in person</div>
@@ -13352,7 +13385,7 @@ function changeOrdersSectionHTML(c, pr, p){
       <div class="list-row" style="padding:8px 0;">
         <div class="main"><b>${moneySigned(o.amount)}</b> <span style="color:var(--muted);font-size:13px"> — ${esc((o.description||'').slice(0,70))}${(o.description||'').length>70?'…':''}</span>
           <div class="meta">${fmtDate(o.date)}${o.status==='signed'?' &nbsp;·&nbsp; Signed '+fmtDate((o.signedAt||'').slice(0,10)):''}</div></div>
-        <div style="display:flex;gap:8px;align-items:center;"><span class="tag ${o.status==='signed'?'reviewed':'pending'}">${o.status==='signed'?'SIGNED':'AWAITING SIGNATURE'}</span>
+        <div style="display:flex;gap:8px;align-items:center;"><span class="tag ${o.status==='signed'?'reviewed':'pending'}">${o.status==='signed'?'SIGNED':'AWAITING SIGNATURE'}</span>${viewedTagHTML(o)}
           <button class="btn ghost small" data-action="view-change-order" data-id="${o.id}">Open</button></div>
       </div>`).join('')}
     ${list.some(o=>o.status==='signed') ? `<div class="meta" style="margin-top:6px;">Current contract total: <b>${money(projectCurrentTotal(pr))}</b> (original ${money(pr.contractAmount)} ${moneySigned(signedTotal)} in change orders)</div>` : ''}
@@ -13510,7 +13543,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.03-f</div>
+<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.04-a</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
