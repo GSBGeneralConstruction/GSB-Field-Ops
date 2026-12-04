@@ -395,6 +395,13 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 .viewed-note{margin:0 0 10px;padding:9px 12px;border-radius:8px;background:#EAF2FB;border:1px solid #B9D2EE;color:#1d4f86;font-size:13.5px;}
 .viewed-note.not{background:#F5F3EE;border-color:var(--line);color:var(--muted);}
 .tag.viewed{background:#EAF2FB;color:#1d4f86;border-color:#B9D2EE;}
+.mpf-q{margin:0 0 12px;}
+.mpf-l{font-weight:700;font-size:14px;margin-bottom:6px;}
+.mpf-opts{display:flex;flex-wrap:wrap;gap:6px;}
+.mpf-opts .btn.small{font-size:13px;padding:8px 12px;}
+.mpf-res{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}
+.mpf-list{display:flex;flex-direction:column;gap:6px;}
+.mpf-item{text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-size:14px;}
 </style>
 </head>
 <body>
@@ -405,7 +412,7 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.04-a';
+const APP_VERSION = 'v2026.12.04-b';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -10244,6 +10251,41 @@ function matDist(a, b){
   }
   return d[a.length][b.length];
 }
+/* ---- material families: "Metal Stud" instead of 20 separate studs. Tap it and pick the gauge, size and length. ---- */
+const _famCache = new Map();
+function matFamilyInfo(m){
+  const ck = m.id+'|'+m.name+'|'+(m.size||'');
+  if(_famCache.has(ck)) return _famCache.get(ck);
+  let n = ' '+String(m.name||'')+' ';
+  const opts = {};
+  const types = []; n = n.replace(/\(([^)]*)\)/g, (_,t)=>{ types.push(t.trim()); return ' '; });
+  const g = n.match(/\b(\d{1,2})\s*(?:ga|gauge)\b/i); if(g){ opts.Gauge = g[1]+'ga'; n = n.replace(g[0], ' '); }
+  const sizes = [];
+  n = n.replace(/#\d+\s*[x×]\s*\d+(?:-\d+\/\d+|\/\d+|\.\d+)?\s*(?:"|”|in\b)?/gi, t=>{ sizes.push(t.trim()); return ' '; });            // screws: #8 x 1-1/4"
+  n = n.replace(/#\d+\b/g, t=>{ sizes.push(t.trim()); return ' '; });
+  n = n.replace(/\b\d+(?:-\d+\/\d+|\/\d+|\.\d+)?\s*(?:"|”|')?\s*[x×]\s*\d+(?:-\d+\/\d+|\/\d+|\.\d+)?(?:\s*(?:"|”|')?\s*[x×]\s*\d+(?:-\d+\/\d+|\/\d+|\.\d+)?)?\s*(?:"|”|'|in\b|ft\b)?/gi, t=>{ sizes.push(t.trim()); return ' '; });   // 4x8, 30" x 80", 1-3/4" x 9-1/2"
+  n = n.replace(/(?:^|\s)(\d+(?:-\d+\/\d+|\/\d+|\.\d+)?\s*(?:"|”|in\b|mm\b|mil\b|oz\b|lb\b|gal\b|amp\b|v\b|w\b))(?=\s|$|[,.;)])/gi, (t,a)=>{ sizes.push(a.trim()); return ' '; });
+  if(sizes.length) opts.Size = sizes.join(' × ');
+  if(types.length) opts.Type = types.join(', ');
+  if(m.size) opts.Length = m.size;
+  let fam = n.replace(/\s+[-—–,]\s*$/,'').replace(/\s{2,}/g,' ').replace(/\s+([,.;])/g,'$1').trim().replace(/[-—–,]+$/,'').trim();
+  if(!fam) fam = m.name;
+  const info = { fam, key:(m.category||'')+'|'+fam.toLowerCase(), opts };
+  _famCache.set(ck, info); return info;
+}
+const MAT_OPT_ORDER = ['Type','Size','Gauge','Length'];
+const MAT_OPT_LABEL = { Type:'Which kind?', Size:'What size?', Gauge:'What gauge?', Length:'How long / what pack?' };
+function matGroupFamilies(items){
+  const groups = new Map();
+  items.forEach(m=>{ const fi = matFamilyInfo(m); if(!groups.has(fi.key)) groups.set(fi.key, {key:fi.key, fam:fi.fam, items:[]}); groups.get(fi.key).items.push(m); });
+  return Array.from(groups.values());
+}
+function matOptSort(a, b){
+  const num = s=>{ const x = String(s).match(/(\d+)(?:-(\d+)\/(\d+))?(?:\/(\d+))?/); if(!x) return NaN; let v = +x[1]; if(x[2]) v += x[2]/x[3]; else if(x[4]) v = x[1]/x[4]; return v; };
+  const na = num(a), nb = num(b);
+  if(!isNaN(na) && !isNaN(nb) && na!==nb) return na-nb;
+  return String(a).localeCompare(String(b), undefined, {numeric:true});
+}
 function openMatPicker(lineId, target, onPick, startQ){
   let line = null, f = null, isMeasure = target==='measure';
   if(typeof onPick !== 'function'){
@@ -10252,7 +10294,7 @@ function openMatPicker(lineId, target, onPick, startQ){
   } else line = { materialId:null };
   const old = document.getElementById('matpicker'); if(old) old.remove();
   const all = matList();
-  let cat = '', q = startQ || '', limit = 80;
+  let cat = '', q = startQ || '', limit = 80, famKey = null, famSel = {};
   const ov = document.createElement('div'); ov.id = 'matpicker';
   ov.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:3vh 12px;overflow:auto;';
   ov.innerHTML = `<div style="background:#fff;border-radius:12px;width:100%;max-width:820px;box-shadow:0 10px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;max-height:94vh;">
@@ -10267,20 +10309,50 @@ function openMatPicker(lineId, target, onPick, startQ){
   document.body.appendChild(ov);
   const $ = id => ov.querySelector('#'+id);
   const hit = m => { const w = matSearchWords(q); return (!cat || (m.category||'')===cat) && (!w.length || matSearchHit(m, w)); };
+  function paintFamily(){
+    let items = all.filter(hit), close = false;
+    if(!items.length && q.trim()){ const w = matSearchWords(q); items = all.filter(m=>(!cat || (m.category||'')===cat) && matSearchHit(m, w, true)); }
+    const g = matGroupFamilies(items).find(x=>x.key===famKey);
+    if(!g){ famKey = null; paint(); return; }
+    const varying = MAT_OPT_ORDER.filter(k=> new Set(g.items.map(m=>matFamilyInfo(m).opts[k]||'—')).size > 1);
+    const left = g.items.filter(m=> varying.every(k=> !famSel[k] || (matFamilyInfo(m).opts[k]||'—')===famSel[k]));
+    left.sort((x,y)=> x.name.localeCompare(y.name, undefined, {numeric:true}) || matOptSort(x.size||'', y.size||''));
+    const rows = varying.map(k=>{
+      // only show choices that still lead to a material, given the other choices already made
+      const pool = g.items.filter(m=> varying.every(k2=> k2===k || !famSel[k2] || (matFamilyInfo(m).opts[k2]||'—')===famSel[k2]));
+      const vals = Array.from(new Set(pool.map(m=>matFamilyInfo(m).opts[k]||'—'))).sort(matOptSort);
+      return `<div class="mpf-q"><div class="mpf-l">${MAT_OPT_LABEL[k]||k}</div><div class="mpf-opts">${vals.map(v=>`<button type="button" class="btn small ${famSel[k]===v?'':'ghost'}" data-mpopt="${esc(k)}" data-v="${esc(v)}">${esc(v==='—'?'standard':v)}</button>`).join('')}</div></div>`;
+    }).join('');
+    $('mp-cats').innerHTML = '';
+    $('mp-list').innerHTML = `<div class="mpf">
+      <div style="display:flex;align-items:center;gap:10px;margin:2px 0 10px;"><button type="button" class="btn ghost small" id="mp-back">← All materials</button>${matThumbHTML(g.items[0], 44)}<b style="font-size:17px;">${esc(g.fam)}</b></div>
+      ${rows}
+      <div class="mpf-res">${left.length===1 ? `<button type="button" class="btn" data-mppick="${left[0].id}" style="width:100%;">✓ Use: ${esc(left[0].name)} ${esc(left[0].size||'')}</button>`
+        : `<div class="subtle" style="margin-bottom:6px;">${left.length} match${left.length===1?'':'es'} — pick above, or tap one:</div><div class="mpf-list">${left.map(m=>`<button type="button" data-mppick="${m.id}" class="mpf-item">${esc(m.name)} <span class="subtle">${esc(m.size||'')}</span></button>`).join('')}</div>`}</div>
+    </div>`;
+  }
   function paint(){
+    if(famKey){ paintFamily(); return; }
     const cats = [''].concat(MAT_CATS);
     $('mp-cats').innerHTML = cats.map(c=>`<button type="button" data-mpcat="${esc(c)}" class="btn small ${c===cat?'':'ghost'}">${c?esc(c):'All'}</button>`).join('');
     let items = all.filter(hit), close = false;
     if(!items.length && q.trim()){ const w = matSearchWords(q); items = all.filter(m=>(!cat || (m.category||'')===cat) && matSearchHit(m, w, true)); close = items.length > 0; }
     items.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
-    const shown = items.slice(0, limit);
+    let groups = matGroupFamilies(items);
+    if(q.trim()) groups = groups.flatMap(g=> g.items.length<=3 ? g.items.map(m=>({key:'one:'+m.id, fam:m.name, items:[m]})) : [g]);   // a search that narrows a group to a few → show them straight away
+    const shownG = groups.slice(0, limit);
+    const shown = shownG.filter(g=>g.items.length===1).map(g=>g.items[0]);
     $('mp-list').innerHTML = items.length===0 ? '<div class="subtle" style="padding:14px 0;">Nothing matches. Try fewer words, or close this and use “+ Create New Material”.</div>' :
-      (close ? `<div class="subtle" style="padding:2px 0 8px;">No exact match — showing close spellings.</div>` : '') + `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;">${shown.map(m=>`
+      (close ? `<div class="subtle" style="padding:2px 0 8px;">No exact match — showing close spellings.</div>` : '') + `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;">${shownG.map(g=> g.items.length>1 ? `
+        <button type="button" data-mpfam="${esc(g.key)}" style="display:flex;gap:10px;align-items:center;text-align:left;padding:8px;border:1px solid ${g.items.some(m=>m.id===line.materialId)?'var(--gold,#8A6D1B)':'var(--line)'};border-radius:9px;background:#fff;cursor:pointer;">
+          ${matThumbHTML(g.items[0], 56)}
+          <span style="min-width:0;flex:1;"><b style="display:block;font-size:13.5px;line-height:1.25;">${esc(g.fam)}</b><span class="subtle" style="font-size:12px;">${g.items.length} options · tap to pick ›</span></span>
+        </button>` : (m=>`
         <button type="button" data-mppick="${m.id}" style="display:flex;gap:10px;align-items:center;text-align:left;padding:8px;border:1px solid ${m.id===line.materialId?'var(--gold,#8A6D1B)':'var(--line)'};border-radius:9px;background:#fff;cursor:pointer;">
           ${matThumbHTML(m, 56)}
           <span style="min-width:0;"><b style="display:block;font-size:13.5px;line-height:1.25;">${esc(m.name)}</b><span class="subtle" style="font-size:12px;">${esc(m.size||'')}${m.category?(m.size?' · ':'')+esc(m.category):''}</span></span>
-        </button>`).join('')}</div>` +
-      (items.length>shown.length ? `<div style="text-align:center;margin-top:10px;"><button type="button" class="btn ghost small" id="mp-more">Show more (${items.length-shown.length} more) — or type to narrow it down</button></div>` : '');
+        </button>`)(g.items[0])).join('')}</div>` +
+      (groups.length>shownG.length ? `<div style="text-align:center;margin-top:10px;"><button type="button" class="btn ghost small" id="mp-more">Show more (${groups.length-shownG.length} more) — or type to narrow it down</button></div>` : '');
   }
   const close = ()=>{ ov.remove(); };
   let _lastPick = 0;
@@ -10300,16 +10372,26 @@ function openMatPicker(lineId, target, onPick, startQ){
     try{ showToast('✓ Selected: ' + (pm ? pm.name : 'material')); }catch(e){}
     setTimeout(()=>{ const pr = document.querySelector('[data-pricing-action="'+(isMeasure?'set-measure-rate':'set-material-price')+'"][data-line="'+lineId+'"]'); if(pr){ pr.focus(); try{ pr.scrollIntoView({block:'center'}); }catch(e){} } }, 60);
   }
+  let _famUp = 0;
+  function famTap(e){
+    const fm = e.target.closest('[data-mpfam]'); if(fm){ famKey = fm.dataset.mpfam; famSel = {}; paint(); try{ $('mp-list').scrollTop = 0; }catch(_){} return true; }
+    if(e.target.closest('#mp-back')){ famKey = null; famSel = {}; paint(); return true; }
+    const op = e.target.closest('[data-mpopt]'); if(op){ const k = op.dataset.mpopt; if(famSel[k]===op.dataset.v) delete famSel[k]; else famSel[k] = op.dataset.v; paint(); return true; }
+    return false;
+  }
+  ov.addEventListener('pointerup', (e)=>{ if(e.target.closest && e.target.closest('[data-mpfam],#mp-back,[data-mpopt]')){ e.preventDefault(); _famUp = Date.now(); famTap(e); } });
   // select on finger/mouse release as well as on click: on a tablet the first tap can only close the keyboard, and the click gets lost
   ov.addEventListener('pointerup', (e)=>{ const p = e.target.closest && e.target.closest('[data-mppick]'); if(p){ e.preventDefault(); choose(p); } });
   ov.addEventListener('click', (e)=>{
     if(e.target === ov || e.target.closest('#mp-close')){ close(); return; }
     const c = e.target.closest('[data-mpcat]'); if(c){ cat = c.dataset.mpcat; limit = 80; paint(); return; }
+    if(Date.now()-_famUp < 600 && e.target.closest('[data-mpfam],#mp-back,[data-mpopt]')) return;   // already handled on finger release
+    if(famTap(e)) return;
     if(e.target.closest('#mp-more')){ limit += 120; paint(); return; }
     const p = e.target.closest('[data-mppick]');
     if(p){ choose(p); }
   });
-  $('mp-q').addEventListener('input', (e)=>{ q = e.target.value; limit = 80; paint(); });
+  $('mp-q').addEventListener('input', (e)=>{ q = e.target.value; limit = 80; famKey = null; famSel = {}; paint(); });
   if(q) $('mp-q').value = q;
   paint();
   setTimeout(()=>{ try{ $('mp-q').focus(); }catch(e){} }, 50);
@@ -13543,7 +13625,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.04-a</div>
+<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.04-b</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
