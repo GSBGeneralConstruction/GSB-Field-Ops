@@ -431,7 +431,7 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.04-i';
+const APP_VERSION = 'v2026.12.04-j';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -9205,8 +9205,17 @@ document.addEventListener('click', (ev)=>{
   }
   saveRecord(key, holder); render();
 }, true);   // capture: works inside pop-up windows too
+function payPlanMismatch(c){
+  if(!c || !c.pricing || c.status==='signed' || c.signedAt) return 0;
+  const want = Object.keys(payPlanFor(c.pricing.total).pct).length;
+  return payKeys(c.pricing).length !== want ? want : 0;
+}
 function paymentSectionHTML(c, editable, lang){
-  return `<div class="section-label">${TR(lang,'Payment Schedule')}</div>
+  const want = editable ? payPlanMismatch(c) : 0;
+  return `${want ? `<div style="border:2px solid #c9a227;background:#fff8e1;border-radius:8px;padding:10px 12px;margin-bottom:10px;">
+      <b>This job is ${money(c.pricing.total)} — it should have ${want} payments, not ${payKeys(c.pricing).length}.</b>
+      <div class="subtle" style="margin:4px 0 8px;">This contract was built before payments were set by job size. Tap to switch it. Nothing else in the contract changes.</div>
+      <button class="btn small" data-action="switch-pay-plan" data-id="${c.id}">Switch to ${want} payments</button></div>` : ''}<div class="section-label">${TR(lang,'Payment Schedule')}</div>
     <div class="subtle" style="margin-bottom:6px;">${TR(lang,'Each payment is due when that stage of the job is reached, as listed below.')}</div>
     <table class="hist">
       <tr><td>${hourlyOf(c) ? (lang==='fr' ? 'Prix fixe du contrat' : 'Fixed Contract Price') : TR(lang,'Total Contract Price')}</td><td style="text-align:right;"><b>${money(c.pricing.total)}</b></td></tr>
@@ -13281,6 +13290,19 @@ Office@gsbconstructions.com`);
     STATE.modal = {type:'contract-detail', data:c, sigCanvasId:'sig-contract'}; render();
     showToast('✓ County saved: '+c.county);
   });
+  bindClick('switch-pay-plan', async (el)=>{
+    const c = DB.contracts.find(x=>x.id===el.dataset.id); if(!c || c.status==='signed' || c.signedAt) return;
+    c.pricing = paymentSchedule(c.pricing.total);
+    if(!c.payLabelsCustom) c.payLabels = autoPayLabels(c, c.pricing);
+    await saveRecord('contracts', c);
+    let msg = '✓ Switched to '+payKeys(c.pricing).length+' payments';
+    if(c.contentHashAtSend){   // already sent: keep the client's signing link working
+      try{ const r = await fixSignCheck('contracts', c); if(r==='signed') msg = '✍️ The client already signed this contract — nothing changed online'; else { STATE.signFixedId = c.id; msg += ' — signing link updated too'; } }
+      catch(err){ msg += ' — now tap 🔄 Fix signing link'; }
+    }
+    STATE.modal = {type:'contract-detail', data:c, sigCanvasId:'sig-contract'}; render();
+    showToast(msg);
+  });
   bindClick('auto-pay-labels', async (el)=>{
     const c = DB.contracts.find(x=>x.id===el.dataset.id); if(!c || c.status==='signed') return;
     c.payLabels = autoPayLabels(c, c.pricing); c.payLabelsCustom = false;
@@ -13898,7 +13920,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.04-i</div>
+<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.04-j</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
