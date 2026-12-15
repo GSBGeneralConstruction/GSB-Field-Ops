@@ -431,7 +431,7 @@ canvas.sketch-canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);touc
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.04-j';
+const APP_VERSION = 'v2026.12.15-c';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -7602,6 +7602,7 @@ function render(){
   try{ if(STATE.user && localStorage.getItem('gsb-staff-device')!=='1') localStorage.setItem('gsb-staff-device','1'); }catch(e){}   // this device is ours: opening a client's signing link here doesn't count as the client opening it
   const app = document.getElementById('app');
   if(STATE.jobsite){ if(!STATE.sk2) renderJobsite(); return; }
+  if(STATE.gateOn) return;   // the device check screen stays up until the code is typed in
   if(!STATE.loaded){ app.innerHTML = `<div class="boot-screen"><div class="boot-spinner"></div><div class="name">GSB Field Ops</div><div id="boot-status">${STATE.bootMsg||'Starting up…'}</div>${jsCanStart() ? `<button class="btn ghost small" style="margin-top:18px;" onclick="jobsiteBoot(true)">📴 On the job site? Skip loading</button>` : ''}</div>`; return; }
   if(!STATE.user){ app.innerHTML = renderLogin(); attachLoginHandlers(); app.dataset.rendered = '1'; return; }
   normalizeDB();
@@ -7617,7 +7618,7 @@ function render(){
         <div class="user-chip">
           ${p.notifications ? `<div class="bell" data-action="toggle-notif">${ICONS.bell}${_unread>0?`<div class="bell-dot">${_unread}</div>`:''}</div>` : ''}
           <div><div style="font-size:12.5px;font-weight:600;">${esc(STATE.user.first)} ${esc(STATE.user.last)}</div><span class="role-badge">${roleLabel(STATE.user.role)}</span></div>
-          <button class="logout-btn" data-action="logout">Log Out</button>
+          <button class="logout-btn" data-action="logout" title="Log out of your name — the next person logs in with their code">Log Out</button>
         </div>
       </div>
       ${_nav.sub}
@@ -7696,20 +7697,57 @@ function logoUrl(){   // the logo is decoded once and reused, instead of re-send
 }
 function navBtn(key,label){ return `<button data-nav="${key}" class="${STATE.view===key?'active':''}">${label}</button>`; }
 
+/* ================= DEVICE CHECK: company email + 6-digit code =================
+   A new device asks for a company email, the app emails a 6-digit code, and the person types it in.
+   No link to click, so it works the same in the iPad app, on a phone or on a laptop. Needed once per device. */
+const COMPANY_EMAIL_DOMAINS = ['gsbconstructions.com'];   // only emails at this company can unlock a device (add more like 'othercompany.com')
+const GATE_CODE_MINUTES = 15, GATE_MAX_TRIES = 5, GATE_RESEND_SECONDS = 30;
+function gateEmailAllowed(email){ const d = String(email||'').split('@')[1]; return !!d && COMPANY_EMAIL_DOMAINS.includes(d.trim().toLowerCase()); }
+function gateHash(code, email, salt){ let h = 2166136261 >>> 0; const t = String(code)+'|'+String(email).toLowerCase()+'|'+salt; for(let i=0;i<t.length;i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
+function gateNewCode(){ const a = new Uint32Array(1); (window.crypto||window.msCrypto).getRandomValues(a); return String(a[0] % 1000000).padStart(6,'0'); }
+function gateLoad(){ try{ return JSON.parse(localStorage.getItem('gsb-gate-pending')||'null'); }catch(e){ return null; } }
+function gateSave(g){ try{ g ? localStorage.setItem('gsb-gate-pending', JSON.stringify(g)) : localStorage.removeItem('gsb-gate-pending'); }catch(e){} }
+async function gateEmailSettings(){
+  await ensureAuth();
+  const snap = await collectionFor('legalDocSettings').doc('emailjs').get();
+  const c = snap.exists ? snap.data() : null;
+  if(!(c && c.serviceId && c.templateId && c.publicKey)) throw new Error('Email sending is not set up yet (Contracts page → email setup). Ask the owner to finish it.');
+  return c;
+}
+async function gateSendCode(email){
+  const c = await gateEmailSettings();
+  const code = gateNewCode(), salt = Math.random().toString(36).slice(2);
+  const text = 'Your GSB Field Ops code is:\n\n'+code+'\n\nType this code into the app to unlock this device. It works for '+GATE_CODE_MINUTES+' minutes.\n\nIf you did not ask for this code, you can ignore this email — nobody can get in without it.';
+  const html = emailLayoutHTML(text).replace(new RegExp('(<p style=")([^"]*)(">'+code+'</p>)'), '$1$2font-size:30px;letter-spacing:8px;font-weight:bold;color:#1d1d1d;$3');   // the code shows big
+  const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ service_id:c.serviceId, template_id:c.templateId, user_id:c.publicKey,
+      template_params:{ to_email:email, to_name:'', subject:'Your GSB Field Ops code: '+code, message:text, message_html:html,
+        reply_to:'Office@gsbconstructions.com', from_name:'GSB General Construction Inc' } })
+  });
+  if(!r.ok){ throw new Error((await r.text().catch(()=>'')) || ('Error '+r.status)); }
+  gateSave({ email, salt, hash: gateHash(code, email, salt), exp: Date.now()+GATE_CODE_MINUTES*60000, tries:0, sentAt: Date.now() });
+}
 function renderCompanyGate(){
-  const g = STATE.companyGate;
+  const g = gateLoad(), pending = g && g.exp > Date.now();
   return `
     <div class="login-wrap">
       <div class="login-card">
         <img class="login-logo" src="${LOGO}">
         <div class="login-title">Verify This Device</div>
-        <div class="subtle" style="margin-bottom:14px;">Enter your GSB company email. We'll send a one-time link to confirm this device belongs to GSB — this is only needed once per device.</div>
-        ${g && g.sent ? `
-          <div class="banner-note">Check <b>${esc(g.email)}</b> and tap the link we sent. Come back to this tab afterward — nothing else needed here.</div>
-          <button class="btn ghost" style="margin-top:12px;width:100%;" data-action="resend-gate-link">Use a Different Email</button>
+        ${pending ? `
+          <div class="subtle" style="margin-bottom:14px;">We emailed a 6-digit code to <b>${esc(g.email)}</b>. Open that email, then type the code here.</div>
+          <div class="field"><label>6-Digit Code</label><input id="gate-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" style="font-size:24px;letter-spacing:8px;text-align:center;"></div>
+          <button class="login-btn" data-action="gate-check-code">Unlock This Device</button>
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <button class="btn ghost" style="flex:1;" data-action="gate-resend">Send a New Code</button>
+            <button class="btn ghost" style="flex:1;" data-action="gate-other-email">Different Email</button>
+          </div>
+          <div class="subtle" style="margin-top:10px;font-size:12px;">Don't see it? Check the spam / junk folder. The code works for ${GATE_CODE_MINUTES} minutes.</div>
         ` : `
-          <div class="field"><label>Company Email</label><input id="gate-email" type="email" placeholder="you@gsbconstructions.com"></div>
-          <button class="login-btn" data-action="send-gate-link">Send Verification Link</button>
+          <div class="subtle" style="margin-bottom:14px;">Enter your company email. We'll email you a 6-digit code to type in here. You only do this once on each device.</div>
+          <div class="field"><label>Company Email</label><input id="gate-email" type="email" autocomplete="email" placeholder="you@${COMPANY_EMAIL_DOMAINS[0]}" value="${esc((g && g.email)||'')}"></div>
+          <button class="login-btn" data-action="send-gate-code">Email Me a Code</button>
         `}
         <div id="gate-err" class="login-err"></div>
       </div>
@@ -7717,30 +7755,60 @@ function renderCompanyGate(){
   `;
 }
 function showGateScreen(){
+  STATE.gateOn = true;
   document.getElementById('app').innerHTML = renderCompanyGate();
   attachCompanyGateHandlers();
+  const f = document.getElementById('gate-code') || document.getElementById('gate-email'); if(f) setTimeout(()=>{ try{ f.focus(); }catch(e){} }, 50);
 }
 function attachCompanyGateHandlers(){
-  const sendBtn = document.querySelector('[data-action="send-gate-link"]');
-  if(sendBtn) sendBtn.addEventListener('click', async ()=>{
-    const email = (val('gate-email')||'').trim();
-    if(!email || !email.includes('@')){ document.getElementById('gate-err').textContent = 'Enter a valid email address.'; return; }
-    sendBtn.disabled = true; sendBtn.textContent = 'Sending…';
-    try{
-      const actionCodeSettings = { url: window.location.href.split('?')[0], handleCodeInApp: true, linkDomain: 'auth.gsbconstructions.com', iOS: { bundleId: 'io.github.gsbgeneralconstruction' } };
-      await fbAuth.sendSignInLinkToEmail(email, actionCodeSettings);
-      localStorage.setItem('gsb-gate-email', email);
-      STATE.companyGate = { sent:true, email };
-      showGateScreen();
-    }catch(err){
-      document.getElementById('gate-err').textContent = 'Could not send the link: ' + (err.message||err);
-      sendBtn.disabled = false; sendBtn.textContent = 'Send Verification Link';
-    }
+  const err = t => { const e = document.getElementById('gate-err'); if(e) e.textContent = t; };
+  const send = async (btn, email, label)=>{
+    if(!navigator.onLine){ err('No internet. Connect to Wi-Fi once to verify this device.'); return; }
+    if(!email || !email.includes('@')){ err('Enter a valid email address.'); return; }
+    if(!gateEmailAllowed(email)){ err('That email is not a '+COMPANY_EMAIL_DOMAINS.join(' / ')+' company email. Use your company email.'); return; }
+    btn.disabled = true; btn.textContent = 'Sending…';
+    try{ await gateSendCode(email); showGateScreen(); }
+    catch(e){ err('Could not send the code: '+(e.message||e)); btn.disabled = false; btn.textContent = label; }
+  };
+  const sendBtn = document.querySelector('[data-action="send-gate-code"]');
+  if(sendBtn){
+    sendBtn.addEventListener('click', ()=> send(sendBtn, (val('gate-email')||'').trim().toLowerCase(), 'Email Me a Code'));
+    const em = document.getElementById('gate-email'); if(em) em.addEventListener('keydown', e=>{ if(e.key==='Enter') sendBtn.click(); });
+  }
+  const checkBtn = document.querySelector('[data-action="gate-check-code"]');
+  if(checkBtn){
+    let lastWrong = '';
+    const check = ()=>{
+      const g = gateLoad(); const code = (val('gate-code')||'').replace(/\D/g,'');
+      if(!g || g.exp <= Date.now()){ gateSave(g ? Object.assign(g,{exp:0}) : null); err(g && (g.tries||0) >= GATE_MAX_TRIES ? 'Too many wrong tries. Send a new code.' : 'That code expired. Send a new code.'); setTimeout(showGateScreen, 1500); return; }
+      if(code.length !== 6){ err('Type all 6 digits.'); return; }
+      if(gateHash(code, g.email, g.salt) !== g.hash){
+        if(code === lastWrong) return;   // same wrong code typed + Enter/tap: count it once
+        lastWrong = code; g.tries = (g.tries||0)+1;
+        if(g.tries >= GATE_MAX_TRIES){ g.exp = 0; gateSave(g); err('Too many wrong tries. Send a new code.'); setTimeout(showGateScreen, 1500); return; }
+        gateSave(g); err('That code is not right. '+(GATE_MAX_TRIES-g.tries)+' tries left.'); return;
+      }
+      localStorage.setItem('gsb-company-verified', 'true');
+      try{ localStorage.setItem('gsb-company-email', g.email); }catch(e){}
+      gateSave(null); STATE.gateOn = false;
+      document.getElementById('app').innerHTML = '<div class="loading">✓ Device verified — loading…</div>';
+      loadAll();
+    };
+    checkBtn.addEventListener('click', check);
+    const ci = document.getElementById('gate-code');
+    if(ci){ ci.addEventListener('keydown', e=>{ if(e.key==='Enter') check(); }); ci.addEventListener('input', ()=>{ if(ci.value.replace(/\D/g,'').length===6) check(); }); }
+  }
+  const resend = document.querySelector('[data-action="gate-resend"]');
+  if(resend) resend.addEventListener('click', ()=>{
+    const g = gateLoad(); if(!g) return showGateScreen();
+    const wait = Math.ceil(((g.sentAt||0) + GATE_RESEND_SECONDS*1000 - Date.now())/1000);
+    if(wait > 0){ err('Wait '+wait+' seconds, then try again.'); return; }
+    send(resend, g.email, 'Send a New Code');
   });
-  const resendBtn = document.querySelector('[data-action="resend-gate-link"]');
-  if(resendBtn) resendBtn.addEventListener('click', ()=>{ STATE.companyGate = null; showGateScreen(); });
+  const other = document.querySelector('[data-action="gate-other-email"]');
+  if(other) other.addEventListener('click', ()=>{ gateSave(null); showGateScreen(); });
 }
-const COMPANY_GATE_ENABLED = false; // temporarily off for iPad UI testing — flip back to true once you're done, quota resets daily
+const COMPANY_GATE_ENABLED = true;   // each new device must verify a company email with a 6-digit code once
 async function bootSequence(){
   const signToken = new URLSearchParams(window.location.search).get('sign');
   if(signToken){ await loadPublicSignPage(signToken); return; }
@@ -7779,7 +7847,7 @@ function renderLogin(){
         <div class="field"><label>Choose a Code</label><input id="co-code" type="password" placeholder="4-digit code" maxlength="6"></div>
         <button class="login-btn" data-action="create-owner">Create Owner Account</button>
         <div id="lg-err" class="login-err"></div>
-        ${COMPANY_GATE_ENABLED ? `<div class="subtle" style="text-align:center;margin-top:16px;"><a href="#" data-action="logout-company" style="color:var(--muted);">Wrong company? Log out of GSB</a></div>` : ''}
+        ${COMPANY_GATE_ENABLED ? `<button class="btn ghost" style="width:100%;margin-top:10px;" data-action="logout-company">🔒 Log Out (company email)</button>` : ''}
       </div>
     </div>`;
   }
@@ -7794,7 +7862,7 @@ function renderLogin(){
         <button class="login-btn" data-action="do-login">Log In</button>
         <div id="lg-err" class="login-err"></div>
         <button class="btn ghost" style="width:100%;margin-top:12px;" onclick="jobsiteBoot(true)">📴 I'm on the job site (no signal)</button>
-        ${COMPANY_GATE_ENABLED ? `<div class="subtle" style="text-align:center;margin-top:16px;"><a href="#" data-action="logout-company" style="color:var(--muted);">Not your device? Log out of GSB</a></div>` : ''}
+        ${COMPANY_GATE_ENABLED ? `<button class="btn ghost" style="width:100%;margin-top:10px;" data-action="logout-company">🔒 Log Out (company email)</button>` : ''}
       </div>
     </div>
   `;
@@ -7821,9 +7889,9 @@ function attachLoginHandlers(){
   const companyLogoutLink = document.querySelector('[data-action="logout-company"]');
   if(companyLogoutLink) companyLogoutLink.addEventListener('click', (e)=>{
     e.preventDefault();
-    if(!confirm('Log this device out of GSB entirely? Anyone using this device will need to re-verify with a company email before logging in again.')) return;
+    if(!confirm('Log out of the company email on this device?\n\nTo get back in, you will need a new code sent to the company email.')) return;
     localStorage.removeItem('gsb-company-verified');
-    localStorage.removeItem('gsb-gate-email');
+    localStorage.removeItem('gsb-gate-email'); localStorage.removeItem('gsb-company-email'); gateSave(null);
     fbAuth.signOut().finally(()=> location.reload());
   });
 }
@@ -13920,7 +13988,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.04-j</div>
+<div id="app-version" style="position:fixed;right:8px;bottom:4px;font:10px/1 Inter,sans-serif;color:#9a9486;opacity:.8;pointer-events:none;z-index:5;">v2026.12.15-c</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
