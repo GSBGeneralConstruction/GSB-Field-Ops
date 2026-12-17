@@ -595,6 +595,11 @@ body.ui .wr-label{font:600 14px Inter,sans-serif;text-transform:none;letter-spac
 .jr-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0 12px;} .jr-big{border:1px solid var(--line);border-left:5px solid var(--good);border-radius:8px;padding:10px 14px;background:var(--white);display:flex;flex-direction:column;} .jr-big + .jr-big{border-left-color:var(--ink);} .jr-big.bad{border-left-color:var(--warn);} .jr-big b{font:600 24px 'IBM Plex Mono',monospace;} .jr-big.bad b{color:var(--warn);} .jr-big small,.jr-big span{font-size:13.5px;color:var(--muted);}
 .jr-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 28px;} .jr-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;} .jr-line b{font:500 14.5px 'IBM Plex Mono',monospace;white-space:nowrap;} .jr-line.tot{font-weight:700;} .jr-line.tot b{font-weight:700;} .jr-warn{margin:0 0 8px;} .jr-more{margin:12px 0 0;} .jr-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;}
 .jr-sum,.jr-cells{display:flex;flex-wrap:wrap;gap:6px 26px;} .jr-sum{margin:0 0 10px;} .jr-sum span,.jr-cells span{display:flex;flex-direction:column;font:500 14.5px 'IBM Plex Mono',monospace;} .jr-sum small,.jr-cells small{font:600 12.5px Inter,sans-serif;color:var(--muted);} .jr-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;width:100%;text-align:left;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;} .jr-name{display:flex;flex-direction:column;min-width:0;} .jr-name small,.jr-flag{font-size:13px;color:var(--muted);} .jr-cells,.jr-flag{flex:1 0 100%;}
+.qt{margin:14px 0 4px;padding:12px 0 0;border-top:1px solid var(--line);} .qt-req,.qt-quote{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0 0;background:var(--white);} .qt-quote{border-left:5px solid var(--good);} .qt-cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 10px;}
+.qt-q-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 12px;flex-wrap:wrap;} .qt-q-top > span:first-child{display:flex;flex-direction:column;min-width:0;} .qt-q-top small{font-size:13px;color:var(--muted);overflow-wrap:anywhere;} .qt-price{font:600 20px 'IBM Plex Mono',monospace;} .qt-sum{font-size:14px;margin:6px 0 0;}
+.qt-mail{white-space:pre-wrap;font-size:14px;background:var(--wash);border-radius:6px;padding:10px;margin:0 0 8px;max-height:320px;overflow:auto;overflow-wrap:anywhere;} .qt-cmp-head{font-weight:700;font-size:14px;margin:14px 0 0;} .qt-err{color:var(--warn);font-weight:600;margin:8px 0;min-height:1em;}
+.qt-back{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;} .qt-box{background:var(--white);color:var(--ink);border-radius:14px;max-width:640px;width:100%;padding:22px 24px;} .qt-box textarea{width:100%;}
+.qt-subs{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;max-height:260px;overflow:auto;} .qt-subs .chk,.qt-box > .chk{min-height:44px;display:flex;align-items:center;gap:8px;} .qt-subs .chk.off{opacity:.6;} .qt-subs small{color:var(--muted);}
 .pmt-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line);} .pmt-main{flex:1 1 220px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0;overflow-wrap:anywhere;} .pmt-main > span:not(.tag){font-size:14px;color:var(--muted);}
 .pmt-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;} .pmt-seg{display:inline-flex;border:1px solid var(--edge);border-radius:8px;overflow:hidden;} .pmt-seg button{min-height:44px;padding:0 12px;border:0;border-right:1px solid var(--edge);background:var(--white);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer;} .pmt-seg button:last-child{border-right:0;}
 .pmt-seg button.on{background:var(--brown);color:var(--white);} .pmt-seg button.on.submitted{background:var(--amber);} .pmt-seg button.on.approved{background:var(--good);} .wd-foot .pmt-del{margin-right:auto;color:var(--warn);}
@@ -632,7 +637,7 @@ body.ui .wr-label{font:600 14px Inter,sans-serif;text-transform:none;letter-spac
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.17-h';
+const APP_VERSION = 'v2026.12.17-i';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -1054,7 +1059,7 @@ En signant ci-dessous, les deux parties reconnaissent avoir lu et compris les co
 function roleByKey(key){ return DB.roles.find(r=>r.key===key) || {key, label:key, perms:{}}; }
 function roleLabel(key){ return roleByKey(key).label; }
 
-let DB = { vendors:[], onsite:[], estimates:[], clients:[], contracts:[], notifications:[], team:[], roles:[], calendarEvents:[], legalDocs:[], legalDocSettings:[], materials:[], changeOrders:[], onsiteDrafts:[], cloudFiles:[] };
+let DB = { vendors:[], onsite:[], estimates:[], clients:[], contracts:[], notifications:[], team:[], roles:[], calendarEvents:[], legalDocs:[], legalDocSettings:[], materials:[], changeOrders:[], onsiteDrafts:[], cloudFiles:[], quoteRequests:[] };
 let STATE = { user:null, view:'home', subtab:{onsite:'new', projects:'current', vendors:'all'}, activeOnsiteId:null, activeClientId:null,
               modal:null, notifOpen:false, loaded:false, sigCtx:null, sigDrawing:false, newOnsitePhotos:[], newOnsiteBeforePhotos:[], newPermitPhoto:null, newGenericPhoto:null, newGenericPhotos:[], newPlanFiles:[], newDraftId:null, sketchClipboard:null, todayFilter:null, bootMsg:'Starting up…', sketchEditor:null, newOnsiteFloorPlan:null, pricingCalcOnsiteId:null };
 
@@ -1093,7 +1098,7 @@ function showToast(msg){
 function safeToRerender(){
   const a = document.activeElement;
   const typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
-  return !typing && !STATE.modal && !document.querySelector('.sketch-overlay') && !document.getElementById('send-link-overlay') && !document.getElementById('matpicker') && !(STATE.view==='onsite' && STATE.subtab.onsite==='new' && document.getElementById('os-clientName'));
+  return !typing && !STATE.modal && !document.querySelector('.sketch-overlay') && !document.getElementById('send-link-overlay') && !document.getElementById('qt-modal') && !document.getElementById('matpicker') && !(STATE.view==='onsite' && STATE.subtab.onsite==='new' && document.getElementById('os-clientName'));
 }
 function startLiveUpdates(){
   if(window._liveStarted || !fbDb) return; window._liveStarted = true;
@@ -1714,8 +1719,8 @@ document.addEventListener('click', async (e)=>{
 });
 
 /* ================= STORAGE ================= */
-const KEYS = {vendors:'vendors', onsite:'onsite-estimates', estimates:'estimates', clients:'clients', contracts:'contracts', notifications:'notifications', team:'team', roles:'roles', calendarEvents:'calendar-events', legalDocs:'legal-docs', legalDocSettings:'legal-doc-settings', materials:'materials', changeOrders:'change-orders', onsiteDrafts:'onsite-drafts', cloudFiles:'cloud-files'};
-const RECORD_ID_FIELD = {vendors:'id', onsite:'id', estimates:'id', clients:'id', contracts:'id', notifications:'id', team:'id', roles:'key', calendarEvents:'id', legalDocs:'id', legalDocSettings:'id', materials:'id', changeOrders:'id', onsiteDrafts:'id', cloudFiles:'id'};
+const KEYS = {vendors:'vendors', onsite:'onsite-estimates', estimates:'estimates', clients:'clients', contracts:'contracts', notifications:'notifications', team:'team', roles:'roles', calendarEvents:'calendar-events', legalDocs:'legal-docs', legalDocSettings:'legal-doc-settings', materials:'materials', changeOrders:'change-orders', onsiteDrafts:'onsite-drafts', cloudFiles:'cloud-files', quoteRequests:'quote-requests'};
+const RECORD_ID_FIELD = {vendors:'id', onsite:'id', estimates:'id', clients:'id', contracts:'id', notifications:'id', team:'id', roles:'key', calendarEvents:'id', legalDocs:'id', legalDocSettings:'id', materials:'id', changeOrders:'id', onsiteDrafts:'id', cloudFiles:'id', quoteRequests:'id'};
 const FS_PREFIX = 'gsb-data-';
 const ORIG_FS_PREFIX = FS_PREFIX;
 // // each key now gets its OWN Firestore collection (e.g. gsb-data-clients) — one document per record, not one shared blob
@@ -10627,6 +10632,7 @@ function pcEditorHTML(f, pb, totals, subVendors, pureVendors){
   const subs = `
     <div class="pc-row" style="justify-content:space-between;"><p class="pc-help" style="margin:0;">Who's doing part of the job, and what they charge us.</p>${mk('set-subs-markup', pb.subsMarkupPct, 'Markup')}</div>
     ${sl.map(l=>pcPartyLineHTML(l, subVendors, 'sub')).join('') || `<p class="pc-help">No subcontractors added yet.</p>`}
+    ${qtPanelHTML(f)}
     <div class="pc-add"><button class="btn ghost small" data-pricing-action="add-sub-line">+ Add Subcontractor</button></div>
     <div class="pc-foot"><span>Subs <span id="pc-subs-base">${money(totals.subsBase)}</span> + markup</span><span>With markup: <b id="pc-subs-markup">${money(totals.subsWithMarkup)}</b></span></div>`;
 
@@ -13205,6 +13211,167 @@ document.addEventListener('change', async (ev)=>{
     jrPaint(); }
 });
 
+/* ================= SUB QUOTES (ask subs for a price, read their replies) =================
+   Owner only. "Ask subs for a price" emails the scope from the office (EmailJS, like the other emails) with a Q-number in the subject.
+   The Google piece (gcalApi, read-only inbox) finds the replies and has AI read the price. A price is only used after Accept + confirm.
+   Requests are records in gsb-data-quote-requests (quoteRequests). Seeing replies needs the QuickBooks sync PIN, checked on the server. */
+const QT = { list:null, mail:null, err:'', at:0, busy:false, link:'' };
+const QT_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+async function qtCall(action, extra){
+  if(!navigator.onLine) throw new Error('No internet right now.');
+  await ensureAuth();
+  const tok = await fbAuth.currentUser.getIdToken();
+  const res = await fetch(GCAL_FN, { method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+tok}, body: JSON.stringify({ data:Object.assign({ action, pin:qbPin() }, extra||{}) }) });
+  const j = await res.json().catch(()=>({}));
+  if(j.error || !res.ok){ const m = (j.error && j.error.message) || ''; if(/PIN/i.test(m)) qbSetPin(''); throw new Error(/unknown request/i.test(m) ? 'Sub quotes need their server update first.' : m || 'Sub quotes aren\'t turned on yet.'); }
+  return j.result;
+}
+function qtReqs(onsiteId){ return (DB.quoteRequests||[]).filter(r=>r && !r.deleted && (!onsiteId || r.onsiteId===onsiteId)).sort((a,b)=>String(b.sentAt||'').localeCompare(String(a.sentAt||''))); }
+function qtNewCode(){ let c; do{ c = 'Q-'+Array.from({length:5},()=>QT_CODE_CHARS[Math.floor(Math.random()*QT_CODE_CHARS.length)]).join(''); }while((DB.quoteRequests||[]).some(r=>r.code===c)); return c; }
+function qtScopeText(f){
+  const sec = (t, v)=>{ const x = String(v||'').trim(); return x ? t+':\n'+x.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>/^[-•*]/.test(l) ? l : '- '+l).join('\n') : ''; };
+  return [sec('Demolition', f.demo), sec('Construction & installation', f.constr), sec('Electrical & plumbing', f.ep), sec('Rough measurements', f.measure)].filter(Boolean).join('\n\n');
+}
+function qtFor(reqId){ return (QT.list||[]).filter(q=>(q.requestIds||[]).includes(reqId)); }
+function qtState(r){ return r.status==='accepted' ? 'accepted' : r.status==='rejected' ? 'rejected' : qtFor(r.id).length ? 'replied' : 'sent'; }
+const QT_TAG = { sent:['pending','Sent, waiting for reply'], replied:['reviewed','Replied, needs your OK'], accepted:['reviewed','Accepted'], rejected:['overdue','Rejected'] };
+function qtFriendly(e){ return /fetch|load failed|network/i.test(e.message||'') ? 'Can\'t reach the quotes server right now.' : (e.message||'Error'); }
+function qtPaint(){ if(safeToRerender()) render(); else STATE.pendingRender = true; }
+async function qtLoad(check){
+  if(!qbIsOwner() || !qbPin() || QT.busy || !navigator.onLine) return;
+  if(!check && Date.now()-QT.at < 60000) return;
+  const ids = qtReqs().map(r=>r.id); if(!ids.length && !check){ QT.at = Date.now(); return; }
+  QT.busy = true; if(check) qtPaint();
+  try{ const r = await qtCall(check ? 'quotesCheck' : 'quotes', { requestIds: ids }); QT.list = r.quotes||[]; QT.mail = r.mail; QT.err = ''; qtNotify(); }
+  catch(e){ QT.err = qtFriendly(e); }
+  QT.busy = false; QT.at = Date.now(); qtPaint();
+}
+/* a bell notification the first time a reply shows up (remembered on the request, so other devices don't repeat it) */
+function qtNotify(){
+  qtReqs().forEach(r=>{
+    const fresh = qtFor(r.id).filter(q=>!(r.seen||[]).includes(q.id)); if(!fresh.length) return;
+    r.seen = (r.seen||[]).concat(fresh.map(q=>q.id)); saveRecord('quoteRequests', r);
+    fresh.forEach(q=>pushNotification(`📨 Quote from ${r.vendorName||q.fromName||q.from}${q.ai && q.ai.found ? ': '+money(q.ai.total) : ''} for ${r.address||'a job'}. It needs your OK in the pricing calculator.`));
+  });
+}
+setInterval(()=>{ try{ if(STATE.user && qtReqs().some(r=>r.status==='sent')) qtLoad(false); }catch(e){} }, 5*60*1000);
+
+function qtQuoteHTML(r, q, cmp){
+  const a = q.ai, done = r.status!=='sent', price = a && a.found ? money(a.total) : 'Price not found';
+  const unsure = !a ? 'The AI couldn\'t read this one'+(q.aiError ? ' ('+q.aiError+')' : '')+'. Open the email and type the price yourself.' : a.confidence!=='high' && a.why ? 'Check this: '+a.why : '';
+  return `<div class="qt-quote ${cmp?'cmp':''}">
+    <div class="qt-q-top"><span><b>Quote from ${esc(r.vendorName||q.fromName||q.from)}</b><small>${esc(fmtDateTime(q.date))}${q.byCode?'':' · matched by their email address'}</small></span><b class="qt-price">${esc(price)}</b></div>
+    ${a && a.summary ? `<div class="qt-sum">${esc(a.summary)}</div>` : ''}${a && a.conditions ? `<div class="qt-sum"><b>Conditions:</b> ${esc(a.conditions)}</div>` : ''}
+    ${unsure ? `<div class="banner-note jr-warn">⚠ ${esc(unsure)}</div>` : ''}
+    ${a && a.items && a.items.length > 1 ? `<details class="jr-more"><summary>Their line items</summary>${a.items.map(i=>`<div class="jr-line"><span>${esc(i.desc)}</span><b>${i.amount!=null?money(i.amount):''}</b></div>`).join('')}</details>` : ''}
+    <details class="jr-more"><summary>Their email${(q.files||[]).length ? ' and '+q.files.length+' attachment'+(q.files.length===1?'':'s') : ''}</summary><div class="qt-mail">${esc(q.text||'(no text)')}</div>
+      <div class="wd-row">${(q.files||[]).map(fl=>`<button type="button" class="btn ghost small" data-qt="file" data-id="${esc(fl.id)}" ${fl.stored?'':'disabled'}>📎 ${esc(fl.name)}</button>`).join('')}
+      <a class="btn ghost small" href="https://mail.google.com/mail/u/?authuser=office@gsbconstructions.com#all/${encodeURIComponent(q.threadId||'')}" target="_blank" rel="noopener">Open in Gmail</a></div></details>
+    ${done ? '' : `<div class="wd-row"><button type="button" class="btn small" data-qt="accept" data-req="${r.id}" data-q="${esc(q.id)}">Accept…</button><button type="button" class="btn ghost small" data-qt="reject" data-req="${r.id}">Reject</button></div>`}
+  </div>`;
+}
+/* inside the calculator's Subcontractors section */
+function qtPanelHTML(f){
+  if(!qbIsOwner()) return '';
+  const reqs = qtReqs(f.id); if(reqs.length) qtLoad(false);
+  let top = '';
+  if(!qbPin()) top = `<div class="banner-note">To see the subs' replies here, enter your QuickBooks sync PIN once on this device: open any client under People, Clients, and type it in the QuickBooks box.</div>`;
+  else if(QT.link) top = `<div class="banner-note">Sign in as <b>office@gsbconstructions.com</b>, tick the box to let the app read your email, and press Allow.<div class="wd-row"><a class="btn small" href="${esc(QT.link)}" target="_blank" rel="noopener">Open Google sign-in</a><button type="button" class="btn ghost small" data-qt="done">I'm done, check again</button></div></div>`;
+  else if(QT.mail && !QT.mail.connected) top = `<div class="banner-note">${QT.mail.needsReconnect ? '<b>The inbox got disconnected.</b> ' : ''}Connect the office inbox once so the subs' replies show up here by themselves. The app can only read, never send, change or delete an email.<div class="wd-row"><button type="button" class="btn small" data-qt="connect">Connect the inbox</button></div></div>`;
+  const batches = {}; reqs.forEach(r=>{ (batches[r.batchId||r.id] = batches[r.batchId||r.id] || []).push(r); });
+  const list = Object.values(batches).map(group=>{
+    const cmp = group.length > 1, rows = group.map(r=>({ r, qs:qtFor(r.id) })).sort((a,b)=>{ const p = x=>{ const q = x.qs.find(q=>q.ai && q.ai.found); return q ? q.ai.total : Infinity; }; return p(a)-p(b); });
+    return `<div class="qt-batch">${cmp ? `<div class="qt-cmp-head">Same scope sent to ${group.length} subs, lowest price first · ${esc(fmtDateTime(group[0].sentAt))}</div>` : ''}
+      <div class="${cmp?'qt-cmp':''}">${rows.map(({r, qs})=>{ const st = QT_TAG[qtState(r)];
+        return `<div class="qt-req"><div class="qt-q-top"><span><b>${esc(r.vendorName)}</b><small>${esc(r.code)} · sent ${esc(fmtDateTime(r.sentAt))} to ${esc(r.vendorEmail)}</small></span><span class="tag ${st[0]}">${st[1]}${r.status==='accepted' && r.acceptedQuote ? ' · '+money(r.acceptedQuote.price) : ''}</span></div>
+          ${qs.map(q=>qtQuoteHTML(r, q, cmp)).join('')}${r.status==='rejected' ? `<button type="button" class="btn ghost small" data-qt="reopen" data-req="${r.id}">Undo reject</button>` : ''}
+          <details class="jr-more"><summary>What we sent</summary><div class="qt-mail">${esc(r.body||r.scope||'')}</div></details></div>`; }).join('')}</div></div>`;
+  }).join('');
+  return `<div class="qt">${top}
+    <div class="wd-row" style="align-items:center;"><button type="button" class="btn small" data-qt="ask" data-ws="${f.id}">📨 Ask subs for a price</button>${reqs.length && qbPin() ? `<button type="button" class="btn ghost small" data-qt="check" ${QT.busy?'disabled':''}>${QT.busy ? 'Checking the inbox…' : 'Check for replies now'}</button>` : ''}</div>
+    ${QT.err ? `<div class="banner-note jr-warn">${esc(QT.err)}</div>` : ''}${list}</div>`;
+}
+function qtModal(html){
+  let m = document.getElementById('qt-modal');
+  if(!html){ if(m) m.remove(); return; }
+  if(!m){ m = document.createElement('div'); m.id = 'qt-modal'; document.body.appendChild(m); }
+  m.innerHTML = `<div class="qt-back"><div class="qt-box">${html}</div></div>`;
+}
+function qtAskHTML(f){
+  const subs = DB.vendors.filter(v=>v.type==='subcontractor'||v.type==='both').sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const client = (DB.clients||[]).find(c=>(c.projects||[]).some(p=>p.onsiteId===f.id));
+  return `<div class="modal-head"><h2 class="page-title" style="margin:0">Ask subs for a price</h2><button class="close-x" data-qt="close" aria-label="Close">×</button></div>
+    <div class="subtle">Each sub gets their own email from the office, with a quote number in the subject. They just reply with their price, like they always do.</div>
+    <div class="section-label">Send to</div>
+    <div class="qt-subs">${subs.length ? subs.map(v=>{ const ok = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v.email||'').trim());
+      return `<label class="chk ${ok?'':'off'}"><input type="checkbox" data-qt-sub="${v.id}" ${ok?'':'disabled'}> ${esc(v.name)}${v.company?' · '+esc(v.company):''}${v.category?` <small>${esc(v.category)}</small>`:''}${ok?'':' <small>(no email saved)</small>'}</label>`; }).join('') : '<div class="subtle">No subcontractors yet. Add them under Vendors, with their email.</div>'}</div>
+    <div class="field"><label for="qt-addr">Job address</label><input id="qt-addr" value="${esc(f.propertyAddress||(client&&client.propertyAddress)||'')}"></div>
+    <div class="field"><label for="qt-scope">Scope of work (from the worksheet; change it for this sub's part)</label><textarea id="qt-scope" rows="9">${esc(qtScopeText(f))}</textarea></div>
+    <label class="chk"><input type="checkbox" id="qt-contact"> Include the client's name and phone (${esc(f.clientName||(client&&client.name)||'no name')}${(f.phone||(client&&client.primaryPhone)) ? ', '+esc(f.phone||client.primaryPhone) : ''})</label>
+    <div class="subtle" style="margin:8px 0 0;">Our prices and markup are never in the email. Photos and the sketch can't be attached yet.</div>
+    <div class="qt-err" id="qt-err"></div>
+    <div class="wd-row" style="justify-content:flex-end;"><button type="button" class="btn ghost" data-qt="close">Cancel</button><button type="button" class="btn" data-qt="send" data-ws="${f.id}">Send</button></div>`;
+}
+function qtEmail(r, user){
+  return `Hi ${String(r.vendorName||'').split(' ')[0] || 'there'},\n\nGSB General Construction is asking for your price on the work below.\n\nJob address: ${r.address||'—'}\n`
+    + (r.contact ? `Client: ${r.contact}\n` : '') + `\nScope of work:\n${r.scope}\n\nPlease reply to this email with your price or quote. A PDF or a photo of your quote is fine. Please keep "${r.code}" in the subject so it reaches the right job.\n\nThank you,\n${user}\nGSB General Construction Inc.`;
+}
+async function qtSend(f, btn){
+  const ids = [...document.querySelectorAll('[data-qt-sub]:checked')].map(x=>x.dataset.qtSub), err = t=>{ const e = document.getElementById('qt-err'); if(e) e.textContent = t; };
+  const scope = (document.getElementById('qt-scope').value||'').trim(), address = (document.getElementById('qt-addr').value||'').trim();
+  if(!ids.length) return err('Pick at least one sub.'); if(!scope) return err('Write the scope first.');
+  if(!emailSendConfigured()) return err('Email sending isn\'t set up on this device. Set it up on the Contracts page first.');
+  const client = (DB.clients||[]).find(c=>(c.projects||[]).some(p=>p.onsiteId===f.id));
+  const contact = document.getElementById('qt-contact').checked ? [f.clientName||(client&&client.name), f.phone||(client&&client.primaryPhone)].filter(Boolean).join(', ') : '';
+  const user = STATE.user ? (STATE.user.first+' '+(STATE.user.last||'')).trim() : 'GSB', batchId = uid(), sent = [], failed = [];
+  btn.disabled = true; btn.textContent = 'Sending…';
+  for(const id of ids){
+    const v = DB.vendors.find(x=>x.id===id); if(!v) continue;
+    const r = { id:uid(), code:qtNewCode(), batchId, onsiteId:f.id, vendorId:v.id, vendorName:v.name||v.company||'', vendorEmail:String(v.email).trim().toLowerCase(), address, scope, contact, status:'sent', seen:[], sentBy:user };
+    r.subject = `GSB Quote Request #${r.code} – ${address||f.clientName||'New job'}`; r.body = qtEmail(r, user);
+    try{ await sendEmailDirect({ to:r.vendorEmail, toName:r.vendorName, subject:r.subject, text:r.body }); r.sentAt = nowISO(); (DB.quoteRequests = DB.quoteRequests||[]).push(r); await saveRecord('quoteRequests', r); sent.push(r.vendorName); }
+    catch(e){ failed.push(r.vendorName+' ('+(e.message==='not-configured' ? 'email not set up' : e.message)+')'); }
+  }
+  if(failed.length){ btn.disabled = false; btn.textContent = 'Send'; ids.filter(id=>sent.includes((DB.vendors.find(x=>x.id===id)||{}).name)).forEach(id=>{ const c = document.querySelector(`[data-qt-sub="${id}"]`); if(c){ c.checked = false; c.disabled = true; } });
+    return err((sent.length ? 'Sent to '+sent.join(', ')+'. ' : '')+'Not sent to: '+failed.join(', ')+'.'); }
+  qtModal(''); showToast('✓ Sent to '+sent.join(', ')); render();
+}
+function qtAcceptHTML(r, q){
+  const a = q.ai;
+  return `<div class="modal-head"><h2 class="page-title" style="margin:0">Accept ${esc(r.vendorName)}'s price?</h2><button class="close-x" data-qt="close" aria-label="Close">×</button></div>
+    <div class="subtle">${a && a.found ? 'The AI read <b>'+money(a.total)+'</b> from their reply. Check it against their quote before you accept.' : 'The AI couldn\'t find a price. Type it from their quote.'}</div>
+    <div class="field" style="margin-top:12px;"><label for="qt-price">What they charge us ($)</label><input id="qt-price" type="number" inputmode="decimal" step="0.01" min="0" value="${a && a.found ? a.total : ''}"></div>
+    <div class="subtle">It's added to the Subcontractors list in this calculator. Your markup is added on top, like any sub.</div><div class="qt-err" id="qt-err"></div>
+    <div class="wd-row" style="justify-content:flex-end;"><button type="button" class="btn ghost" data-qt="close">Cancel</button><button type="button" class="btn" data-qt="accept-ok" data-req="${r.id}" data-q="${esc(q.id)}">Accept and add it</button></div>`;
+}
+function qtAccept(r, q){
+  const v = parseFloat((document.getElementById('qt-price')||{}).value);
+  if(!(v > 0)){ const e = document.getElementById('qt-err'); if(e) e.textContent = 'Type their price first.'; return; }
+  const f = DB.onsite.find(x=>x.id===r.onsiteId); if(!f) return;
+  const pb = f.pricingBreakdown || (f.pricingBreakdown = defaultPricingBreakdown()); pb.subLines = pb.subLines||[];
+  const price = Math.round(v*100)/100, blank = pb.subLines.find(l=>l.vendorId===r.vendorId && !String(l.price||'').trim());
+  if(blank){ blank.price = String(price); blank.quoteReq = r.id; } else pb.subLines.push({ id:uid(), vendorId:r.vendorId, price:String(price), quoteReq:r.id });
+  r.status = 'accepted'; r.acceptedQuote = { id:q.id, price, aiPrice: q.ai && q.ai.found ? q.ai.total : null, at:nowISO(), by: STATE.user ? STATE.user.first : '' }; saveRecord('quoteRequests', r);
+  if(STATE.pricingCalcOnsiteId===f.id){ STATE.pcSecOpen = Object.assign(STATE.pcSecOpen||{}, { subs:true }); savePricingNow(false); } else saveRecord('onsite', f);
+  qtModal(''); showToast('✓ '+money(price)+' from '+r.vendorName+' added to the subs'); render();
+}
+document.addEventListener('click', async (ev)=>{
+  const el = ev.target.closest && ev.target.closest('[data-qt]'); if(!el || !qbIsOwner()) return;
+  const a = el.dataset.qt, r = el.dataset.req && (DB.quoteRequests||[]).find(x=>x.id===el.dataset.req), q = el.dataset.q && (QT.list||[]).find(x=>x.id===el.dataset.q);
+  if(a==='close'){ ev.preventDefault(); return qtModal(''); }
+  if(a==='ask'){ const f = DB.onsite.find(x=>x.id===el.dataset.ws); if(f) qtModal(qtAskHTML(f)); return; }
+  if(a==='send'){ const f = DB.onsite.find(x=>x.id===el.dataset.ws); if(f) return qtSend(f, el); }
+  if(a==='check') return qtLoad(true);
+  if(a==='connect'){ el.disabled = true; try{ QT.link = (await qtCall('mailLink')).url; }catch(e){ QT.err = qtFriendly(e); } return render(); }
+  if(a==='done'){ QT.link = ''; QT.at = 0; return qtLoad(true); }
+  if(a==='accept' && r && q) return qtModal(qtAcceptHTML(r, q));
+  if(a==='accept-ok' && r && q) return qtAccept(r, q);
+  if(a==='reject' && r){ r.status = 'rejected'; r.decidedAt = nowISO(); saveRecord('quoteRequests', r); return render(); }
+  if(a==='reopen' && r){ r.status = 'sent'; delete r.decidedAt; saveRecord('quoteRequests', r); return render(); }
+  if(a==='file'){ const w = window.open('', '_blank'); try{ const d = await qtCall('quoteFile', { fileId: el.dataset.id }), bin = atob(d.b64), u8 = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([u8], {type:d.type})); if(w) w.location = url; else window.open(url, '_blank'); }catch(e){ if(w) w.close(); showToast(qtFriendly(e)); } }
+});
+
 /* ================= WORK SCHEDULE =================
    One record per work day, in the calendarEvents collection with work:true: {id, work, clientId, projectId, date, kind, start, minutes, note, updatedAt}.
    Removing a day saves removed:true (never a hard delete), so it goes through the outbox like any other change and the server can take
@@ -14981,7 +15148,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version">v2026.12.17-h</div>
+<div id="app-version">v2026.12.17-i</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
