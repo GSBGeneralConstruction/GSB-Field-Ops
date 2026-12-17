@@ -583,6 +583,22 @@ body.ui .pc-sub,body.ui .pc-bar .l,body.ui .pc-grand span{font:600 14px Inter,sa
 body.ui .pc-bar a{min-height:40px;display:flex;align-items:center;font-size:14px;} body.ui .pc-side{top:calc(var(--bar-h,0px) + 14px);}
 body.ui .wr-label{font:600 14px Inter,sans-serif;text-transform:none;letter-spacing:0;} body.ui .pj-row-main b{font-size:16px;} body.ui .pj-row-main small{font-size:13.5px;} body.ui .pj-row-head{min-height:60px;} body.ui .pj-dot{width:44px;height:44px;} body.ui .pj-steps::before,body.ui .pj-steps::after{top:20px;} body.ui .pj-pay-dot{color:#fff;} body.ui .pj-pay.todo .pj-pay-dot{background:var(--edge);} body.ui .pj-step small{font-size:12.5px;}
 
+/* work schedule */
+.wd-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;} .wd-row .field{flex:1 1 170px;margin:0 !important;} .wd-row.wd-range{align-items:flex-end;margin:14px 0 4px;} .wd-start{margin:8px 0 18px;}
+.wd-chips{display:flex;flex-wrap:wrap;gap:8px;} .wd-chips button{min-height:44px;padding:0 15px;border:1px solid var(--edge);border-radius:8px;background:var(--white);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;} .wd-chips button.on{background:var(--brown);border-color:var(--brown);color:var(--white);}
+.wd-cal{max-width:560px;margin:16px 0 0;} .wd-cal-head,.wd-week-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;} .wd-cal-head{justify-content:space-between;} .wd-cal-head b,.wd-week-head b{font:600 17px Oswald,sans-serif;} .wd-cal-head .btn{min-width:48px;font-size:20px;line-height:1;}
+.wd-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;} .wd-grid em{font:600 12px Inter,sans-serif;text-align:center;color:var(--muted);padding:4px 0;}
+.wd-grid button{min-height:52px;padding:4px 0;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+.wd-grid button b{font:500 16px 'IBM Plex Mono',monospace;} .wd-grid button small{font:600 11px Inter,sans-serif;min-height:13px;} .wd-grid button.past{background:var(--wash);color:var(--faint);} .wd-grid button.today{border:2px solid var(--focus);} .wd-grid button.on{background:var(--good);border-color:var(--good);color:var(--white);}
+.wd-grid i,.wd-key i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--amber-line);background:linear-gradient(90deg,var(--amber-line) 50%,transparent 50%);} .wd-grid i.full,.wd-key i.full{background:var(--warn);border-color:var(--warn);} .wd-key i.me{border-radius:3px;background:var(--good);border-color:var(--good);}
+.wd-key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-size:13px;color:var(--muted);} .wd-key span{display:inline-flex;align-items:center;gap:6px;}
+.wd-day{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);} .wd-day > div{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:15px;min-width:0;} .wd-day > div b{flex-basis:100%;} .wd-day.past{color:var(--muted);} .wd-note{font-weight:600;} .wd-g{font-size:13px;color:var(--muted);} .wd-g.ok{color:var(--good);font-weight:600;}
+.wd-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:18px;} .wd-foot [data-wd="remove"]{margin-right:auto;color:var(--warn);} .wd-hits{max-height:46vh;overflow:auto;} .wd-hits .banner-note{margin:0 0 8px;}
+.wd-up-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;} .wd-up-head .home-section-title{margin:0;} .wd-up-day{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);} .wd-up-day:first-child{padding-top:0;} .wd-up-day:last-child{border:0;padding-bottom:0;} .wd-up-date{flex:0 0 108px;font:600 16px Oswald,sans-serif;padding-top:10px;} .wd-up-date small{display:block;font:500 13px Inter,sans-serif;color:var(--muted);} .wd-up-list{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;}
+.wd-item{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;width:100%;min-height:44px;box-sizing:border-box;padding:9px 12px;border:1px solid var(--line);border-left:5px solid var(--good);border-radius:8px;background:var(--white);color:var(--ink);font:14px/1.4 Inter,sans-serif;text-align:left;overflow-wrap:anywhere;} button.wd-item{cursor:pointer;} .wd-item.ins{border-left-color:var(--amber-line);} .wd-item b{font-weight:600;font-size:15px;} .wd-when{font:500 13px 'IBM Plex Mono',monospace;flex-basis:100%;} .wd-kind{color:var(--muted);} .wd-addr{flex-basis:100%;color:var(--muted);font-size:13px;}
+.wd-week-head{flex-wrap:wrap;margin:6px 0 12px;} .wd-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;} .wd-col{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:8px;min-height:150px;} .wd-col.today{border:2px solid var(--focus);} .wd-col-head{font:600 14px Inter,sans-serif;display:flex;align-items:baseline;gap:6px;} .wd-col-head b{font:500 18px 'IBM Plex Mono',monospace;} .wd-col-head small{color:var(--focus);font-weight:600;} .wd-col-list{display:flex;flex-direction:column;gap:8px;min-width:0;} .wd-free{font-size:13px;color:var(--muted);} .wd-col .wd-item{padding:8px;font-size:13px;} .wd-col .wd-item b{font-size:14px;flex-basis:100%;}
+@media (max-width:1000px){ .wd-week{grid-template-columns:1fr;} .wd-col{min-height:0;flex-direction:row;align-items:flex-start;padding:10px 12px;} .wd-col-list{flex:1;} .wd-col-head{flex:0 0 72px;padding-top:8px;flex-wrap:wrap;} .wd-free{padding-top:9px;} }
+@media (max-width:600px){ .wd-up-day{flex-direction:column;gap:8px;} .wd-up-date{flex:none;padding:0;display:flex;gap:8px;align-items:baseline;} .wd-foot .btn{flex:1 1 auto;} }
 @media (min-width:761px) and (max-width:1120px){ body.ui .brand-text .t2{display:none;} body.ui .topbar .nav{order:0;flex-basis:auto;} }
 @media (max-width:900px){ body.ui .brand-text{display:none;} body.ui .brand-text .t2{display:none;} }
 @media (max-width:760px){
@@ -608,7 +624,7 @@ body.ui .wr-label{font:600 14px Inter,sans-serif;text-transform:none;letter-spac
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.17-d';
+const APP_VERSION = 'v2026.12.17-e';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -1075,7 +1091,7 @@ function startLiveUpdates(){
   if(window._liveStarted || !fbDb) return; window._liveStarted = true;
   STATE.pendingRender = false;
   setInterval(()=>{ if(STATE.pendingRender && STATE.user && safeToRerender()){ STATE.pendingRender=false; render(); } }, 2500);
-  ['notifications','contracts','estimates','clients','onsite','changeOrders','onsiteDrafts'].forEach(k=>{
+  ['notifications','contracts','estimates','clients','onsite','changeOrders','onsiteDrafts','calendarEvents'].forEach(k=>{
     let first = true;
     fbDb.collection(FS_PREFIX+KEYS[k]).onSnapshot(snap=>{
       if(first){ first = false; return; }          // the first snapshot is just what we already loaded
@@ -2876,7 +2892,7 @@ async function pullFromCloud(manual){
   try{
     const pend = new Set((await OB.all()).map(x=>x.key));
     let draftsChanged = false, otherChanged = false;
-    for(const k of ['onsiteDrafts','onsite','estimates','clients','contracts','changeOrders']){
+    for(const k of ['onsiteDrafts','onsite','estimates','clients','contracts','changeOrders','calendarEvents']){
       const tPull = Date.now();
       let remote; try{ remote = await restList(FS_PREFIX+KEYS[k]); }catch(e){ if(k==='onsiteDrafts') STATE.pullStatus = 'Could not read drafts from the cloud: '+(e.message||e); continue; }
       if(k==='onsiteDrafts') STATE.pullStatus = remote.length+' draft'+(remote.length===1?'':'s')+' found in the cloud';
@@ -7914,7 +7930,7 @@ function render(){
   if(STATE.gateOn) return;   // the device check screen stays up until the code is typed in
   if(!STATE.loaded){ app.innerHTML = `<div class="boot-screen"><div class="boot-spinner"></div><div class="name">GSB Field Ops</div><div id="boot-status">${STATE.bootMsg||'Starting up…'}</div>${jsCanStart() ? `<button class="btn ghost small" style="margin-top:18px;" onclick="jobsiteBoot(true)">📴 On the job site? Skip loading</button>` : ''}</div>`; return; }
   if(!STATE.user){ app.innerHTML = renderLogin(); attachLoginHandlers(); app.dataset.rendered = '1'; obPlace(); return; }
-  normalizeDB();
+  normalizeDB(); wdFollowLink();
   const p = perms();
   try{
   const _nav = navBarsHTML();
@@ -7968,15 +7984,15 @@ function navGroups(){
   const groups = [
     {key:'home',   label:'Home',              pages:[['home','Home',true]]},
     {key:'sales',  label:'Sales & Contracts', pages:[['onsite','On-Site & Contracts',true],['materials','Materials',!!p.onsiteReview],['legaldocs','Contract Templates',!!p.manageContractTemplates]]},
-    {key:'jobs',   label:'Jobs',              pages:[['today','Today',true],['calendar','Calendar',!!p.calendar],['projects','Projects',!!p.projects],['sketches','Sketches',!!(p.onsiteSubmit||p.onsiteReview)]]},
+    {key:'jobs',   label:'Jobs',              pages:[['schedule','Schedule',!!p.calendar],['today','Today',!p.calendar],['projects','Projects',!!p.projects],['sketches','Sketches',!!(p.onsiteSubmit||p.onsiteReview)]]},
     {key:'people', label:'People',            pages:[['clients','Clients',!!p.clients],['vendors','Vendors',!!p.vendors],['team','Team',!!(p.manageTeam||p.manageRoles)],['reviews','Reviews',true]]},
   ];
   groups.forEach(g=>{ g.pages = g.pages.filter(x=>x[2]); });
   return groups.filter(g=>g.pages.length);
 }
-const NAV_VIEW_ALIAS = {roles:'team'};   // pages opened from inside another page light up that page's tab
+const NAV_VIEW_ALIAS = { calendar:'schedule', today:'schedule',roles:'team'};   // pages opened from inside another page light up that page's tab
 function navCurrent(groups){
-  const v = NAV_VIEW_ALIAS[STATE.view] || STATE.view;
+  const v = groups.some(g=>g.pages.some(x=>x[0]===STATE.view)) ? STATE.view : (NAV_VIEW_ALIAS[STATE.view] || STATE.view);
   for(const g of groups){ if(g.pages.some(x=>x[0]===v)) return {group:g, page:v}; }
   return {group:null, page:v};
 }
@@ -8219,6 +8235,7 @@ function renderView(){
   if(STATE.view==='materials') return renderMaterialsPage();
   if(STATE.view==='sketches') return renderSketchesPage();
   if(STATE.view==='roles') return renderRoles();
+  if(STATE.view==='schedule') return renderSchedule();
   if(STATE.view==='calendar') return renderCalendar();
   if(STATE.view==='today') return renderToday();
   if(STATE.view==='reviews') return renderReviews();
@@ -8315,6 +8332,7 @@ function renderHome(){
     materials:{ic:ICONS.box,      t:'Materials',           d:'Your reusable materials catalog for pricing jobs.'},
     legaldocs:{ic:ICONS.template, t:'Contract Templates',  d:'Edit the wording of your legal documents.'},
     today:    {ic:ICONS.today,    t:'Today',               d:'What\'s on your plate today.'},
+    schedule: {ic:ICONS.calendar, t:'Schedule',            d:'Every job, week by week.'},
     calendar: {ic:ICONS.calendar, t:'Calendar',            d:'Inspections, appointments, and job dates.'},
     projects: {ic:ICONS.hammer,   t:'Projects',            d:'Current and completed jobs, permits, and inspections.'},
     sketches: {ic:ICONS.sketch,   t:'Sketches',            d:'Jump into a job\'s floor plan sketch.'},
@@ -8344,8 +8362,10 @@ function renderHome(){
     ${(()=>{ const pages = new Set(navGroups().flatMap(g=>g.pages.map(x=>x[0]))), q = [];
       if(pages.has('onsite') && p.onsiteSubmit) q.push(`<button class="quick-btn main" data-quick="onsite:new"><span class="qi">${ICONS.onsite}</span><span><b>Start a worksheet</b><span class="qs">On-site walkthrough for a job</span></span></button>`);
       if(pages.has('onsite') && p.onsiteReview) q.push(`<button class="quick-btn" data-quick="onsite:review"><span class="qi">${ICONS.contracts}</span><span><b>Review queue${pendingCount ? ' ('+pendingCount+')' : ''}</b><span class="qs">${pendingCount ? pendingCount+' worksheet'+(pendingCount===1?'':'s')+' waiting' : 'Worksheets to price'}</span></span></button>`);
+      if(pages.has('schedule')) q.push(`<button class="quick-btn" data-quick="schedule"><span class="qi">${ICONS.calendar}</span><span><b>Schedule</b><span class="qs">Every job, week by week</span></span></button>`);
       if(pages.has('today')) q.push(`<button class="quick-btn" data-quick="today"><span class="qi">${ICONS.today}</span><span><b>Today</b><span class="qs">What's on your plate</span></span></button>`);
       return q.length ? `<div class="quick-row">${q.join('')}</div>` : ''; })()}
+    ${upcomingWorkHTML()}
     ${sections}
   `;
 }
@@ -12322,6 +12342,7 @@ function projectCardHTML(c, pr, opts){
       ${(next || qbS.next || (cs.overdue && !pr.checkupLetterSent)) ? `<div class="pj-next">${[next, qbS.next ? '💵 '+qbS.next : '', (cs.overdue && !pr.checkupLetterSent) ? '⚠ Check-up letter is due' : ''].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</div>` : ''}
       ${opts.showClient && typeof qbProjectBlock==='function' ? qbProjectBlock(c, pr, opts) : ''}
       <div class="pj-secs">
+        ${p.calendar ? pjSec(pr, 'sched', '📅 Work schedule', wdMeta(pr), workScheduleHTML(c, pr), false) : ''}
         ${pjSec(pr, 'docs', '📄 Documents', docsMeta, docsInner, false)}
         ${qbFull ? pjSec(pr, 'qb', '💵 QuickBooks &amp; payments', qbS.meta, qbFull, false) : ''}
         ${pr.contractId ? pjSec(pr, 'co', '✍️ Change orders', coMeta, changeOrdersSectionHTML(c, pr, p).replace(/^\s*<div class="section-label"[^>]*>Change Orders<\/div>/, ''), false) : ''}
@@ -12736,13 +12757,13 @@ function renderReviews(){
 /* ================= CALENDAR ================= */
 function renderCalendar(){
   const p = perms();
-  const events = [...DB.calendarEvents].sort((a,b)=> (a.date+a.time).localeCompare(b.date+b.time));
+  const events = DB.calendarEvents.filter(e=>!e.work).sort((a,b)=> (a.date+a.time).localeCompare(b.date+b.time));
   const upcoming = events.filter(e=> e.date >= todayStr());
   const past = events.filter(e=> e.date < todayStr());
   return `
     <div class="section-head"><div><h1 class="page-title">Calendar</h1><div class="subtle" style="margin-bottom:0">Inspections, appointments, and job dates.</div></div>
       ${p.calendarManage ? `<button class="btn" data-action="add-calendar-event">+ Add Event</button>` : ''}</div>
-    <div class="banner-note">This calendar lives inside the app for now. Once we're on the real backend build, it'll sync both ways with Google Calendar and your Wix booking form, so a time taken here blocks it on your website too.</div>
+    <div class="banner-note">This is the old calendar, kept so nothing is lost. Job days now go on the project's Work schedule, and those are the ones that show in Google Calendar.</div>
     <div class="section-label">Upcoming</div>
     <div class="card" style="padding:8px 20px;">
       ${upcoming.length===0 ? emptyState('Nothing scheduled yet','') : upcoming.map(e=>calendarEventRow(e,p)).join('')}
@@ -12762,7 +12783,7 @@ function renderToday(){
   const viewingTeam = DB.team.find(t=>t.id===filterId);
   const viewingLabel = filterId===STATE.user.id ? 'My Tasks' : (viewingTeam ? `${viewingTeam.first} ${viewingTeam.last}'s Tasks` : 'My Tasks');
 
-  const mine = DB.calendarEvents.filter(e => (e.assignedTo||'') === filterId);
+  const mine = DB.calendarEvents.filter(e => !e.work && (e.assignedTo||'') === filterId);
   const dueToday = mine.filter(e => e.date === todayStr() && !e.done).sort((a,b)=> (a.time||'').localeCompare(b.time||''));
   const overdue = mine.filter(e => e.date < todayStr() && !e.done).sort((a,b)=> (a.date+a.time).localeCompare(b.date+b.time));
   const doneToday = mine.filter(e => e.date === todayStr() && e.done);
@@ -12855,6 +12876,8 @@ function renderModal(){
   if(m.type==='vendor-agreement-picker') inner = vendorAgreementPicker(m.data);
   if(m.type==='agreement-doc') inner = agreementDocView(m.data, m.docType);
   if(m.type==='calendar-event-form') inner = calendarEventForm(m.data);
+  if(m.type==='work-day') inner = workDayForm(m.data);
+  if(m.type==='wd-conflict') inner = wdConflictView(m.data);
   return `<div class="modal-overlay" data-action="overlay"><div class="modal" onclick="event.stopPropagation()">${inner}</div></div>`;
 }
 function permitForm(cid,pid){
@@ -12902,6 +12925,269 @@ function warrantyForm(cid,pid){
     <div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn ghost" data-action="close-modal">Cancel</button><button class="btn" data-action="save-warranty" data-cid="${cid}" data-pid="${pid}">Save</button></div>`;
 }
 
+/* ================= WORK SCHEDULE =================
+   One record per work day, in the calendarEvents collection with work:true: {id, work, clientId, projectId, date, kind, start, minutes, note, updatedAt}.
+   Removing a day saves removed:true (never a hard delete), so it goes through the outbox like any other change and the server can take
+   the event out of Google. The server (google-bridge) copies these days to Google by itself; the app never talks to Google. */
+const WD_KINDS = {
+  full:  {t:'Full day',    start:'08:00', min:510},
+  am:    {t:'Morning',     start:'08:00', min:240},
+  pm:    {t:'Afternoon',   start:'12:30', min:240},
+  hours: {t:'A few hours', start:'08:00', min:120},
+  visit: {t:'Short visit', start:'09:00', min:30},
+};
+const WD_DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }      // the date here in Florida (todayStr is London time, a day ahead in the evening)
+function ymdAdd(s, n){ const d = new Date(s+'T12:00:00'); d.setDate(d.getDate()+n); return ymd(d); }
+function wdDow(s){ return new Date(s+'T12:00:00').getDay(); }
+function wdDateLabel(s){ const d = new Date(s+'T12:00:00'); return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}); }
+function wdMins(t){ const m = /^(\d{1,2}):(\d{2})/.exec(t||''); return m ? (+m[1])*60+(+m[2]) : 0; }
+function wdClock(mins){ const m = ((mins%1440)+1440)%1440, h = Math.floor(m/60); return (h%12||12)+':'+String(m%60).padStart(2,'0')+(h<12?' AM':' PM'); }
+function wdTimes(w){ const s = wdMins(w.start); return wdClock(s)+' – '+wdClock(s+w.minutes); }
+function wdLenText(w){
+  if(w.kind==='full' || w.kind==='am' || w.kind==='pm') return WD_KINDS[w.kind].t;
+  if(w.minutes < 60 || w.kind==='visit') return w.minutes+' min';
+  const h = w.minutes/60; return h+' hour'+(h===1?'':'s');
+}
+function wdJob(pid){ for(const c of DB.clients){ const pr = (c.projects||[]).find(x=>x.id===pid); if(pr) return {c, pr}; } return null; }
+function wdJobName(pr){ return pr.projectName || pr.description || '(Unnamed Project)'; }
+function wdAddress(c, pr){
+  const k = pr.contractId && DB.contracts.find(x=>x.id===pr.contractId), e = pr.estimateId && DB.estimates.find(x=>x.id===pr.estimateId), f = pr.onsiteId && DB.onsite.find(x=>x.id===pr.onsiteId);
+  return (k && k.address) || (e && e.address) || (f && f.propertyAddress) || c.propertyAddress || '';
+}
+function wdSort(a, b){ return (a.date+a.start).localeCompare(b.date+b.start); }
+function wdLive(){ const jobs = new Set(); DB.clients.forEach(c=>(c.projects||[]).forEach(pr=>jobs.add(pr.id))); return DB.calendarEvents.filter(e=>e.work && !e.removed && jobs.has(e.projectId)).sort(wdSort); }
+function wdFor(pid){ return wdLive().filter(w=>w.projectId===pid); }
+/* how much of a day something takes: full = 1, half = 0.5, anything else by the hour (8 hours = a day) */
+function wdLoad(w){ return w.kind==='full' ? 1 : (w.kind==='am' || w.kind==='pm') ? 0.5 : Math.min(1, w.minutes/480); }
+/* what is already booked when this day would be too much: the day is full, it would go over a full day, or the hours overlap */
+function wdConflicts(w){
+  const others = wdLive().filter(x=>x.date===w.date && x.id!==w.id); if(!others.length) return [];
+  const load = others.reduce((t,x)=>t+wdLoad(x), 0), s = wdMins(w.start), e = s+w.minutes;
+  const overlap = others.filter(x=>wdMins(x.start) < e && s < wdMins(x.start)+x.minutes);
+  return (load >= 0.999 || load+wdLoad(w) > 1.001) ? others : overlap;
+}
+function wdPick(){ return STATE.wdPick || (STATE.wdPick = {kind:'full', hours:120, visit:30}); }
+function wdNew(c, pr, date){
+  const pk = wdPick(), k = WD_KINDS[pk.kind];
+  return { id:uid(), work:true, clientId:c.id, projectId:pr.id, date, kind:pk.kind, start:(pr.startTime && pk.kind!=='pm') ? pr.startTime : k.start, minutes: pk.kind==='hours' ? pk.hours : pk.kind==='visit' ? pk.visit : k.min, note:'' };
+}
+function wdSave(days){
+  days.forEach(d=>{
+    const j = wdJob(d.projectId);
+    Object.assign(d, { work:true, removed:!!d.removed, time:d.start, title:[j ? j.c.name : '', j ? wdJobName(j.pr) : '', d.note].filter(Boolean).join(' – '), clientName: j ? j.c.name : (d.clientName||''),
+      assignedTo:'', assignedToName:'', done:false, doneAt:null, updatedAt:nowISO(), updatedBy: STATE.user ? (STATE.user.first+' '+STATE.user.last) : '' });
+    const i = DB.calendarEvents.findIndex(x=>x.id===d.id);
+    if(i>=0) DB.calendarEvents[i] = d; else DB.calendarEvents.push(d);
+    saveRecord('calendarEvents', d);
+  });
+  [5000, 15000, 40000].forEach(t=>setTimeout(()=>gcalRefresh(true), t));
+}
+/* save now, or ask first when a day is already full */
+function wdBook(days, back){
+  const hits = days.map(d=>({d, has:wdConflicts(d)})).filter(x=>x.has.length);
+  if(hits.length){ STATE.modal = {type:'wd-conflict', data:{days, hits, back:back||null}}; render(); return; }
+  wdSave(days); STATE.modal = null; render(); if(days.length>1) showToast('✓ '+days.length+' days are on the schedule');      // one day: it turns green, no message needed
+}
+
+/* ---- Google Calendar status (the copying itself happens on the server) ---- */
+const GCAL_FN = 'https://us-central1-gsb-app-80aec.cloudfunctions.net/gcalApi';
+const GC = { st:null, err:'', at:0, busy:false, link:'' };
+async function gcalCall(action){
+  if(!navigator.onLine) throw new Error('No internet right now.');
+  await ensureAuth();
+  const tok = await fbAuth.currentUser.getIdToken();
+  const res = await fetch(GCAL_FN, { method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+tok}, body: JSON.stringify({ data:{ action } }) });
+  const j = await res.json().catch(()=>({}));
+  if(j.error || !res.ok) throw new Error((j.error && j.error.message) || 'Google Calendar isn\'t turned on yet.');
+  return j.result;
+}
+async function gcalRefresh(force){
+  if(GC.busy || !navigator.onLine || !STATE.user || (!force && Date.now()-GC.at < 60000)) return;
+  if(force && GC.st && !GC.st.connected && Date.now()-GC.at < 4000) return;
+  GC.busy = true; GC.at = Date.now(); const was = JSON.stringify([GC.st, GC.err]);
+  try{ GC.st = await gcalCall('status'); GC.err = ''; }catch(e){ GC.err = /fetch|load failed|network/i.test(e.message||'') ? 'Google Calendar isn\'t reachable right now.' : (e.message||'Google Calendar error'); }
+  GC.busy = false;
+  if(was !== JSON.stringify([GC.st, GC.err]) && document.querySelector('[data-gcal-view]')){ if(safeToRerender()) render(); else STATE.pendingRender = true; }
+}
+function wdGoogleNote(w){
+  if(!GC.st || !GC.st.connected) return '';
+  if((GC.st.days||{})[w.id] === w.updatedAt) return `<span class="wd-g ok">✓ In Google Calendar</span>`;
+  return `<span class="wd-g">${navigator.onLine ? 'Going to Google Calendar…' : 'Goes to Google when you\'re back online'}</span>`;
+}
+function gcalBoxHTML(){
+  if(!STATE.user || STATE.user.role!=='owner') return '';
+  const s = GC.st, total = wdLive().length, inG = s && s.days ? wdLive().filter(w=>s.days[w.id]===w.updatedAt).length : 0;
+  let body;
+  if(!navigator.onLine) body = `<div class="subtle">No internet right now. Your days are saved here and go to Google when you're back online.</div>`;
+  else if(GC.link) body = `<div class="subtle" style="margin-bottom:10px;">Sign in as <b>office@gsbconstructions.com</b> and press Allow. Then come back here.</div>
+      <div class="wd-row"><a class="btn" href="${esc(GC.link)}" target="_blank" rel="noopener">Open Google sign-in</a><button class="btn ghost" data-wd="g-done">I'm done, check again</button></div>`;
+  else if(!s) body = `<div class="subtle">${GC.err ? esc(GC.err) : 'Checking Google Calendar…'}</div>${GC.err ? `<button class="btn ghost small" style="margin-top:8px;" data-wd="g-check">Try again</button>` : ''}`;
+  else if(!s.connected) body = `<div class="subtle" style="margin-bottom:10px;">${s.needsReconnect ? '<b>Google Calendar got disconnected.</b> Connect it again and everything catches up.' : 'Not connected yet. Connect it once and every work day shows up in a "GSB Jobs" calendar.'}</div><button class="btn" data-wd="g-connect">Connect Google Calendar</button>`;
+  else body = `<div class="wd-row"><span class="wd-g ok" style="font-size:14px;">✓ Connected to the "GSB Jobs" calendar. ${inG} of ${total} day${total===1?'':'s'} in Google.</span><button class="btn ghost small" data-wd="g-sync">Sync now</button></div>
+      ${(s.problem || GC.err) ? `<div class="banner-note" style="margin:10px 0 0;">${esc(s.problem || GC.err)}</div>` : ''}
+      <div class="subtle" style="margin:8px 0 0;font-size:13px;">Change days here, not in Google. Changes made in Google don't come back to the app.</div>`;
+  return `<div class="section-label">Google Calendar</div><div class="card">${body}</div>`;
+}
+
+/* ---- "Work schedule" on a project ---- */
+function wdMeta(pr){
+  const days = wdFor(pr.id), t = ymd(new Date()), nx = days.find(d=>d.date>=t);
+  return days.length ? days.length+' day'+(days.length===1?'':'s')+(nx ? ' · next '+wdDateLabel(nx.date) : ' · all past') : pr.startDate ? 'Starts '+wdDateLabel(pr.startDate)+', no days picked yet' : 'No days picked yet';
+}
+function wdChips(sel, act){
+  return `<div class="wd-chips" role="group">${Object.keys(WD_KINDS).map(k=>`<button type="button" data-wd="${act}" data-v="${k}" aria-pressed="${sel===k}" class="${sel===k?'on':''}">${WD_KINDS[k].t}</button>`).join('')}</div>`;
+}
+function wdLenSelect(id, kind, min){
+  const opts = kind==='hours' ? Array.from({length:23},(_,i)=>60+i*30) : [15,20,30,45,60,90,120]; if(!opts.includes(min)) opts.push(min);
+  return `<select id="${id}" data-kind="${kind}" aria-label="How long">${opts.sort((a,b)=>a-b).map(m=>`<option value="${m}" ${m===min?'selected':''}>${kind==='hours' ? (m/60)+' hour'+(m===60?'':'s') : m+' minutes'}</option>`).join('')}</select>`;
+}
+function wdMonthHTML(pr){
+  const days = wdFor(pr.id), today = ymd(new Date());
+  const first = (STATE.wdMonth && STATE.wdMonth[pr.id]) || ((days.find(d=>d.date>=today)||{}).date || (pr.startDate && pr.startDate>=today ? pr.startDate : today)).slice(0,7);
+  const start = first+'-01', title = new Date(start+'T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const n = new Date(+first.slice(0,4), +first.slice(5,7), 0).getDate(), other = {}; wdLive().forEach(w=>{ if(w.projectId!==pr.id) (other[w.date] = other[w.date] || []).push(w); });
+  const cells = [];
+  for(let i=0;i<wdDow(start);i++) cells.push('<span></span>');
+  for(let i=1;i<=n;i++){
+    const d = first+'-'+String(i).padStart(2,'0'), mine = days.filter(x=>x.date===d), o = other[d]||[], full = o.reduce((t,x)=>t+wdLoad(x),0) >= 0.999;
+    const say = wdDateLabel(d)+(mine.length ? ', working: '+mine.map(wdLenText).join(', ') : '')+(o.length ? ', '+(full?'full':'partly booked')+' with '+o.map(x=>(wdJob(x.projectId)||{c:{name:'another job'}}).c.name).join(', ') : '');
+    cells.push(`<button type="button" data-wd="tap" data-pid="${pr.id}" data-d="${d}" class="${mine.length?'on':''}${d===today?' today':''}${d<today?' past':''}" aria-label="${esc(say)}" title="${esc(say)}"><b>${i}</b><small>${mine.length ? esc(mine[0].kind==='full'?'Full':mine[0].kind==='am'?'AM':mine[0].kind==='pm'?'PM':mine[0].minutes>=60&&mine[0].kind==='hours'?(mine[0].minutes/60)+'h':mine[0].minutes+'m') : o.length ? `<i class="${full?'full':''}"></i>` : ''}</small></button>`);
+  }
+  return `<div class="wd-cal"><div class="wd-cal-head"><button type="button" class="btn ghost small" data-wd="month" data-pid="${pr.id}" data-v="-1" data-m="${first}" aria-label="Previous month">‹</button><b>${title}</b><button type="button" class="btn ghost small" data-wd="month" data-pid="${pr.id}" data-v="1" data-m="${first}" aria-label="Next month">›</button></div>
+    <div class="wd-grid">${WD_DAYS.map(d=>`<em>${d}</em>`).join('')}${cells.join('')}</div>
+    <div class="wd-key"><span><i class="me"></i>This job</span><span><i></i>Another job, part of the day</span><span><i class="full"></i>Already full</span></div></div>`;
+}
+function workScheduleHTML(c, pr){
+  const p = perms(), edit = !!p.calendarManage, days = wdFor(pr.id), today = ymd(new Date()), pk = wdPick(), rg = (STATE.wdRange && STATE.wdRange[pr.id]) || {};
+  gcalRefresh();
+  const row = w=>`<div class="wd-day${w.date<today?' past':''}"><div><b>${wdDateLabel(w.date)}</b><span>${esc(wdLenText(w))}, ${wdTimes(w)}</span>${w.note?`<span class="wd-note">${esc(w.note)}</span>`:''}${wdGoogleNote(w)}</div>${edit?`<button type="button" class="btn ghost small" data-wd="edit" data-id="${w.id}">Change</button>`:''}</div>`;
+  const past = days.filter(d=>d.date<today), next = days.filter(d=>d.date>=today);
+  return `<div class="wd" data-gcal-view>
+    <div class="wd-row wd-start"><div class="field"><label for="wd-sd-${pr.id}">Start date</label><input type="date" id="wd-sd-${pr.id}" data-wd-start="startDate" data-pid="${pr.id}" value="${esc(pr.startDate||'')}" ${edit?'':'disabled'}></div>
+      <div class="field"><label for="wd-st-${pr.id}">Start time</label><input type="time" id="wd-st-${pr.id}" data-wd-start="startTime" data-pid="${pr.id}" value="${esc(pr.startTime||'')}" ${edit?'':'disabled'}></div></div>
+    ${edit ? `<div class="section-label">Pick the work days</div>
+    <div class="subtle" style="margin:0 0 8px;">Choose how long, then tap the days. Tap a day again to change or remove it.</div>
+    ${wdChips(pk.kind,'kind')}
+    ${pk.kind==='hours' ? `<div class="wd-row" style="margin-top:8px;">${wdLenSelect('wd-pick-len','hours',pk.hours)}</div>` : pk.kind==='visit' ? `<div class="wd-row" style="margin-top:8px;">${wdLenSelect('wd-pick-len','visit',pk.visit)}</div>` : ''}` : ''}
+    ${wdMonthHTML(pr)}
+    ${edit ? `<div class="wd-row wd-range"><div class="field"><label for="wd-from-${pr.id}">Every weekday from</label><input type="date" id="wd-from-${pr.id}" data-wd-range="from" data-pid="${pr.id}" value="${esc(rg.from||'')}"></div>
+      <div class="field"><label for="wd-to-${pr.id}">to</label><input type="date" id="wd-to-${pr.id}" data-wd-range="to" data-pid="${pr.id}" value="${esc(rg.to||'')}"></div><button type="button" class="btn ghost" data-wd="range" data-pid="${pr.id}">Add these days</button></div>` : ''}
+    ${next.length ? `<div class="section-label">Coming up</div>${next.map(row).join('')}` : ''}
+    ${past.length ? `<div class="section-label">Past days</div>${past.map(row).join('')}` : ''}
+  </div>`;
+}
+function workDayForm(d){
+  const j = wdJob(d.projectId), len = d.kind==='hours' || d.kind==='visit';
+  return `<div class="modal-head"><div><h2 class="page-title" style="margin:0">Work day</h2><div class="subtle" style="margin:2px 0 0">${j ? esc(j.c.name+' – '+wdJobName(j.pr)) : ''}</div></div><button class="close-x" data-action="close-modal">×</button></div>
+    <div class="form-grid"><div class="field"><label for="wd-date">Date</label><input type="date" id="wd-date" value="${esc(d.date)}"></div><div class="field"><label for="wd-start">Start time</label><input type="time" id="wd-start" value="${esc(d.start)}"></div></div>
+    <div class="field"><label>How long</label>${wdChips(d.kind,'form-kind')}${len ? `<div style="margin-top:8px;">${wdLenSelect('wd-len', d.kind, d.minutes)}</div>` : ''}</div>
+    <div class="field"><label for="wd-note">Note (optional)</label><input id="wd-note" maxlength="120" placeholder="e.g. demo, drywall, inspection" value="${esc(d.note)}"></div>
+    <div class="wd-foot"><button type="button" class="btn ghost" data-wd="remove" data-id="${d.id}">Remove this day</button><button type="button" class="btn" data-wd="form-save">Save day</button></div>`;
+}
+function wdFormRead(d){ d.date = val('wd-date'); d.start = val('wd-start'); d.note = val('wd-note').trim(); const l = document.getElementById('wd-len'); if(l) d.minutes = parseInt(l.value,10); return d; }
+function wdConflictView(x){
+  const free = x.days.length - x.hits.length;
+  return `<div class="modal-head"><h2 class="page-title" style="margin:0">${x.hits.length===1 ? 'That day is already booked' : x.hits.length+' of those days are already booked'}</h2><button class="close-x" data-action="close-modal">×</button></div>
+    <div class="wd-hits">${x.hits.map(h=>`<div class="banner-note"><b>${wdDateLabel(h.d.date)}</b>${h.has.map(w=>{ const j = wdJob(w.projectId); return `<div>${esc(j ? j.c.name+' – '+wdJobName(j.pr) : 'Another job')}: ${esc(wdLenText(w))}, ${wdTimes(w)}</div>`; }).join('')}</div>`).join('')}</div>
+    <div class="wd-foot"><button type="button" class="btn ghost" data-wd="c-back">Go back</button>${free ? `<button type="button" class="btn ghost" data-wd="c-skip">Skip ${x.hits.length===1?'that day':'those days'}, add ${free}</button>` : ''}<button type="button" class="btn" data-wd="c-anyway">Book anyway</button></div>`;
+}
+
+/* ---- upcoming work (home) and the week view (Schedule) ---- */
+function wdItems(from, to){      // work days, inspections, start dates and anything still open on the old calendar
+  const out = wdLive().filter(w=>w.date>=from && w.date<=to).map(w=>{ const j = wdJob(w.projectId); return {date:w.date, t:wdMins(w.start), time:wdTimes(w), len:wdLenText(w), who:j.c.name, job:wdJobName(j.pr), note:w.note, addr:wdAddress(j.c, j.pr), pid:j.pr.id}; });
+  DB.clients.forEach(c=>(c.projects||[]).forEach(pr=>{
+    (pr.inspections||[]).forEach(i=>{ if(i.date>=from && i.date<=to) out.push({date:i.date, t:wdMins(i.time), time:i.time ? wdClock(wdMins(i.time)) : '', len:'Inspection', who:c.name, job:wdJobName(pr), note:i.note||'', addr:wdAddress(c, pr), pid:pr.id, cls:'ins'}); });
+    if(pr.startDate && pr.startDate>=from && pr.startDate<=to && !pr.completed && !wdFor(pr.id).length) out.push({date:pr.startDate, t:wdMins(pr.startTime), time:pr.startTime ? wdClock(wdMins(pr.startTime)) : '', len:'Job starts', who:c.name, job:wdJobName(pr), note:'work days not picked yet', addr:wdAddress(c, pr), pid:pr.id, cls:'ins'});
+  }));
+  DB.calendarEvents.forEach(e=>{ if(!e.work && !e.done && e.date>=from && e.date<=to) out.push({date:e.date, t:wdMins(e.time), time:e.time ? wdClock(wdMins(e.time)) : '', len:'Event', who:e.title, job:e.clientName||'', note:e.note||'', addr:'', pid:'', cls:'ins'}); });
+  return out.sort((a,b)=>a.date.localeCompare(b.date) || a.t-b.t);
+}
+function wdItemHTML(i, addr){
+  const inner = `<span class="wd-when">${esc(i.time||i.len)}</span><b>${esc(i.who)}</b>${i.job?`<span>${esc(i.job)}</span>`:''}${i.time?`<span class="wd-kind">${esc(i.len)}</span>`:''}${i.note?`<span class="wd-note">${esc(i.note)}</span>`:''}${addr && i.addr?`<span class="wd-addr">${esc(i.addr)}</span>`:''}`;
+  return i.pid && perms().projects ? `<button type="button" class="wd-item ${i.cls||''}" data-wd="open" data-pid="${i.pid}">${inner}</button>` : `<div class="wd-item ${i.cls||''}">${inner}</div>`;
+}
+function wdDayName(d){ const t = ymd(new Date()); return d===t ? 'Today' : d===ymdAdd(t,1) ? 'Tomorrow' : wdDateLabel(d); }
+function upcomingWorkHTML(){
+  if(!perms().calendar) return '';
+  const t = ymd(new Date()), items = wdItems(t, ymdAdd(t,13)), by = {}; items.forEach(i=>(by[i.date] = by[i.date] || []).push(i));
+  return `<div class="home-section wd-up"><div class="wd-up-head"><div class="home-section-title">Upcoming work</div><button type="button" class="btn ghost small" data-nav="schedule">Week view</button></div>
+    ${items.length ? `<div class="card">${Object.keys(by).map(d=>`<div class="wd-up-day"><div class="wd-up-date">${wdDayName(d)}${d<=ymdAdd(t,1)?`<small>${wdDateLabel(d)}</small>`:''}</div><div class="wd-up-list">${by[d].map(i=>wdItemHTML(i, true)).join('')}</div></div>`).join('')}</div>`
+      : `<div class="card"><div class="subtle" style="margin:0;">Nothing booked for the next two weeks. Open a project and use "Work schedule" to pick its days.</div></div>`}</div>`;
+}
+function renderSchedule(){
+  const t = ymd(new Date()), from = STATE.wdWeek || ymdAdd(t, -wdDow(t)), to = ymdAdd(from, 6), items = wdItems(from, to);
+  gcalRefresh();
+  const old = DB.calendarEvents.filter(e=>!e.work).length;
+  return `<div data-gcal-view><h1 class="page-title">Schedule</h1><div class="subtle">Every job, one week at a time. Tap a job to open it.</div>
+    <div class="wd-week-head"><button class="btn ghost small" data-wd="week" data-v="-7" aria-label="Previous week">‹ Before</button><b>${wdDateLabel(from).replace(/^\w+, /,'')} – ${wdDateLabel(to).replace(/^\w+, /,'')}</b><button class="btn ghost small" data-wd="week" data-v="7" aria-label="Next week">After ›</button>${from!==ymdAdd(t,-wdDow(t))?`<button class="btn ghost small" data-wd="week" data-v="0">This week</button>`:''}</div>
+    <div class="wd-week">${Array.from({length:7},(_,i)=>ymdAdd(from,i)).map(d=>{ const l = items.filter(i=>i.date===d); return `<div class="wd-col${d===t?' today':''}${l.length?'':' none'}"><div class="wd-col-head">${WD_DAYS[wdDow(d)]} <b>${+d.slice(8)}</b>${d===t?'<small>Today</small>':''}</div><div class="wd-col-list">${l.length ? l.map(i=>wdItemHTML(i)).join('') : '<div class="wd-free">Nothing booked</div>'}</div></div>`; }).join('')}</div>
+    ${gcalBoxHTML()}
+    <div class="section-label">Other events and tasks</div><div class="card"><div class="subtle" style="margin:0 0 10px;">Everything from the old Calendar and Today pages is still here${old ? ' ('+old+')' : ''}.</div><div class="wd-row"><button class="btn ghost small" data-nav="calendar">Old calendar</button><button class="btn ghost small" data-nav="today">Old task list</button></div></div></div>`;
+}
+/* open a project on its Work schedule (from Home, the week view, or a link in a Google event: ?job=<project id>) */
+function wdOpenJob(pid){
+  const j = wdJob(pid); if(!j || !perms().projects){ showToast('That job isn\'t in the app anymore, or your login can\'t open it.'); return; }
+  wsMirrorWrite();
+  STATE.view = 'projects'; STATE.subtab.projects = j.pr.completed ? 'completed' : 'current'; STATE.pjSearch = ''; STATE.modal = null; STATE.activeOnsiteId = null; STATE.activeClientId = null; STATE.pricingCalcOnsiteId = null; STATE.activeSketchProjectId = null;
+  STATE.pjRowOpen = {[pid]:true}; (STATE.pjOpen || (STATE.pjOpen = {}))[pid+':sched'] = true;
+  render();
+  setTimeout(()=>{ const el = document.querySelector('[data-pjkey="'+pid+':sched"]'); if(el) window.scrollTo(0, Math.max(0, el.closest('.pj-row').getBoundingClientRect().top + window.scrollY - 130)); }, 60);
+}
+let _wdLink = new URLSearchParams(window.location.search).get('sign') ? null : new URLSearchParams(window.location.search).get('job');
+function wdFollowLink(){
+  if(!_wdLink || !STATE.user || !STATE.loaded) return; const pid = _wdLink; _wdLink = null;
+  try{ history.replaceState(null, '', window.location.pathname); }catch(e){}
+  setTimeout(()=>wdOpenJob(pid), 0);
+}
+/* capture phase: the modal box stops clicks from reaching the page */
+document.addEventListener('click', async (ev)=>{
+  const el = ev.target.closest && ev.target.closest('[data-wd]'); if(!el || !STATE.user) return;
+  const a = el.dataset.wd, pid = el.dataset.pid, m = STATE.modal;
+  if(a==='open') return wdOpenJob(pid);
+  if(a==='week'){ const t = ymd(new Date()), cur = STATE.wdWeek || ymdAdd(t,-wdDow(t)); STATE.wdWeek = +el.dataset.v ? ymdAdd(cur, +el.dataset.v) : null; return render(); }
+  if(a==='month'){ const d = new Date(el.dataset.m+'-15T12:00:00'); d.setMonth(d.getMonth()+(+el.dataset.v)); (STATE.wdMonth || (STATE.wdMonth = {}))[pid] = ymd(d).slice(0,7); return render(); }
+  if(a==='g-check' || a==='g-done'){ GC.link = ''; GC.st = null; GC.err = ''; render(); return gcalRefresh(true); }
+  if(a==='g-connect' || a==='g-sync'){
+    if(STATE.user.role!=='owner') return; el.disabled = true; el.textContent = a==='g-sync' ? 'Syncing…' : 'One moment…';
+    try{ const r = await gcalCall(a==='g-sync' ? 'sync' : 'connectLink'); if(a==='g-sync'){ GC.st = r; GC.err = ''; } else GC.link = r.url; }catch(e){ GC.err = e.message||'Google Calendar error'; showToast(GC.err); }
+    return render();
+  }
+  if(!perms().calendarManage) return;                 // looking is fine, changing is not
+  if(a==='kind'){ wdPick().kind = el.dataset.v; return render(); }
+  if(a==='tap'){
+    const j = wdJob(pid), d = el.dataset.d; if(!j) return;
+    (STATE.wdMonth || (STATE.wdMonth = {}))[pid] = d.slice(0,7);
+    const has = wdFor(pid).find(x=>x.date===d);
+    if(has){ STATE.modal = {type:'work-day', data:{...has}}; return render(); }
+    return wdBook([wdNew(j.c, j.pr, d)]);
+  }
+  if(a==='edit'){ const w = DB.calendarEvents.find(x=>x.id===el.dataset.id); if(w){ STATE.modal = {type:'work-day', data:{...w}}; render(); } return; }
+  if(a==='range'){
+    const j = wdJob(pid), f = val('wd-from-'+pid), t = val('wd-to-'+pid); if(!j) return;
+    if(!f || !t){ alert('Pick both dates first.'); return; } if(t < f){ alert('The second date has to be after the first one.'); return; }
+    if(ymdAdd(f,186) < t){ alert('That is more than 6 months. Pick a shorter stretch.'); return; }
+    const have = new Set(wdFor(pid).map(x=>x.date)), days = []; for(let d=f; d<=t; d=ymdAdd(d,1)){ const w = wdDow(d); if(w>0 && w<6 && !have.has(d)) days.push(wdNew(j.c, j.pr, d)); }
+    if(!days.length){ alert('Those days are already on this job, or they are all weekend days.'); return; }
+    if(STATE.wdRange) delete STATE.wdRange[pid]; (STATE.wdMonth || (STATE.wdMonth = {}))[pid] = days[0].date.slice(0,7);
+    return wdBook(days);
+  }
+  if(!m) return;
+  if(a==='form-kind'){ const d = wdFormRead(m.data), k = el.dataset.v; if(d.kind!==k){ const same = {full:1,am:1,hours:1}; if(!(same[d.kind] && same[k])) d.start = WD_KINDS[k].start; d.kind = k; d.minutes = WD_KINDS[k].min; } return render(); }
+  if(a==='form-save'){ const d = wdFormRead(m.data); if(!d.date || !d.start){ alert('Pick a date and a start time.'); return; } (STATE.wdMonth || (STATE.wdMonth = {}))[d.projectId] = d.date.slice(0,7); return wdBook([d], d); }
+  if(a==='remove'){ const w = DB.calendarEvents.find(x=>x.id===el.dataset.id); if(!w) return; wdSave([{...w, removed:true}]); STATE.modal = null; render(); showToast('✓ '+wdDateLabel(w.date)+' was taken off the schedule'); return; }
+  if(m.type!=='wd-conflict') return;
+  const x = m.data, go = list=>{ wdSave(list); STATE.modal = null; render(); if(list.length>1) showToast('✓ '+list.length+' days are on the schedule'); };
+  if(a==='c-back'){ STATE.modal = x.back ? {type:'work-day', data:x.back} : null; return render(); }
+  if(a==='c-skip'){ const bad = new Set(x.hits.map(h=>h.d.id)); return go(x.days.filter(d=>!bad.has(d.id))); }
+  if(a==='c-anyway') return go(x.days);
+}, true);
+document.addEventListener('change', (ev)=>{
+  const el = ev.target; if(!el || !el.dataset || !STATE.user) return;
+  if(el.id==='wd-pick-len'){ wdPick()[el.dataset.kind] = parseInt(el.value,10); return; }
+  if(el.dataset.wdRange){ const r = STATE.wdRange || (STATE.wdRange = {}); (r[el.dataset.pid] = r[el.dataset.pid] || {})[el.dataset.wdRange] = el.value; return; }
+  if(el.dataset.wdStart && perms().calendarManage){ const j = wdJob(el.dataset.pid); if(!j || (j.pr[el.dataset.wdStart]||'')===el.value) return; j.pr[el.dataset.wdStart] = el.value; saveRecord('clients', j.c); STATE.pendingRender = true; }
+});
 /* ================= EVENTS ================= */
 function attachHandlers(){
   document.querySelectorAll('[data-nav]').forEach(el=>el.addEventListener('click', ()=>{ wsMirrorWrite(); const _changed = STATE.view!==el.dataset.nav; STATE.view=el.dataset.nav; STATE.activeSketchProjectId=null; STATE.activeOnsiteId=null; STATE.activeClientId=null; STATE.notifOpen=false; render(); if(_changed) window.scrollTo(0,0); }));
@@ -14426,7 +14712,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version">v2026.12.17-d</div>
+<div id="app-version">v2026.12.17-e</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
