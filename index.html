@@ -591,6 +591,11 @@ body.ui .wr-label{font:600 14px Inter,sans-serif;text-transform:none;letter-spac
 .wd-grid button{min-height:52px;padding:4px 0;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
 .wd-grid button b{font:500 16px 'IBM Plex Mono',monospace;} .wd-grid button small{font:600 11px Inter,sans-serif;min-height:13px;} .wd-grid button.past{background:var(--wash);color:var(--faint);} .wd-grid button.today{border:2px solid var(--focus);} .wd-grid button.on{background:var(--good);border-color:var(--good);color:var(--white);}
 .wd-grid i,.wd-key i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--amber-line);background:linear-gradient(90deg,var(--amber-line) 50%,transparent 50%);} .wd-grid i.full,.wd-key i.full{background:var(--warn);border-color:var(--warn);} .wd-key i.me{border-radius:3px;background:var(--good);border-color:var(--good);}
+.wd-grid i.insp,.wd-key i.insp{width:9px;height:9px;border-radius:2px;border-color:var(--ink);background:var(--ink);margin-left:3px;} .wd-key i.insp{margin-left:0;}
+.pmt-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line);} .pmt-main{flex:1 1 220px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0;overflow-wrap:anywhere;} .pmt-main > span:not(.tag){font-size:14px;color:var(--muted);}
+.pmt-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;} .pmt-seg{display:inline-flex;border:1px solid var(--edge);border-radius:8px;overflow:hidden;} .pmt-seg button{min-height:44px;padding:0 12px;border:0;border-right:1px solid var(--edge);background:var(--white);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer;} .pmt-seg button:last-child{border-right:0;}
+.pmt-seg button.on{background:var(--brown);color:var(--white);} .pmt-seg button.on.submitted{background:var(--amber);} .pmt-seg button.on.approved{background:var(--good);} .wd-foot .pmt-del{margin-right:auto;color:var(--warn);}
+.pmt-city{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--white);font-size:14.5px;line-height:1.5;} .pmt-city > b{font:600 17px Oswald,sans-serif;} .pmt-city em{font:600 13px Inter,sans-serif;color:var(--muted);display:inline-block;min-width:92px;} .pmt-city small{display:block;margin-top:10px;font-size:13px;color:var(--muted);} .pmt-city > div:not(.wd-row){display:flex;gap:0 10px;margin-top:4px;} .pmt-city em{flex:none;} .pmt a.btn{text-decoration:none;} .pmt .section-label{margin-top:18px;} .pmt{padding-top:8px;}
 .wd-key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-size:13px;color:var(--muted);} .wd-key span{display:inline-flex;align-items:center;gap:6px;}
 .wd-day{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);} .wd-day > div{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:15px;min-width:0;} .wd-day > div b{flex-basis:100%;} .wd-day.past{color:var(--muted);} .wd-note{font-weight:600;} .wd-g{font-size:13px;color:var(--muted);} .wd-g.ok{color:var(--good);font-weight:600;}
 .wd-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:18px;} .wd-foot [data-wd="remove"]{margin-right:auto;color:var(--warn);} .wd-hits{max-height:46vh;overflow:auto;} .wd-hits .banner-note{margin:0 0 8px;}
@@ -624,7 +629,7 @@ body.ui .wr-label{font:600 14px Inter,sans-serif;text-transform:none;letter-spac
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.17-e';
+const APP_VERSION = 'v2026.12.17-f';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -12199,12 +12204,12 @@ function renderClients(){
 function progressBar(project, c){
   const pr = project, p = perms();
   const ct = pr.contractId && DB.contracts.find(x=>x.id===pr.contractId);
-  const noPermit = pr.permitStatus==='not_required' || (ct && ct.noPermits);
+  const picked = pmtList(pr), noPermit = !picked.length && (pr.permitStatus==='not_required' || (ct && ct.noPermits));
   const permitDone = pr.permitStatus==='approved' || noPermit;
   const steps = [
     {key:'estimate', label:'Estimate', sub: pr.estimateSigned ? 'Signed' : 'To sign', done: !!pr.estimateSigned},
     {key:'contract', label:'Contract', sub: pr.contractSigned ? 'Signed' : 'To sign', done: !!pr.contractSigned},
-    {key:'permit', label:'Permits', sub: noPermit ? 'Not needed' : pr.permitStatus==='approved' ? 'Approved' : pr.permitStatus==='sent' ? 'Applied' : 'Not applied', done: permitDone, half: pr.permitStatus==='sent'},
+    {key:'permit', label:'Permits', sub: noPermit ? 'Not needed' : pr.permitStatus==='approved' ? 'Approved' : picked.some(x=>x.status==='approved') ? picked.filter(x=>x.status==='approved').length+' of '+picked.length+' approved' : pr.permitStatus==='sent' ? 'Applied' : 'Not applied', done: permitDone, half: pr.permitStatus==='sent'},
     {key:'building', label:'Building', sub: pr.constructionInProgress || pr.completed ? 'Started' : 'Not started', done: !!(pr.constructionInProgress || pr.completed)},
     {key:'done', label:'Done', sub: pr.completed ? fmtDate(pr.completedDate) : '', done: !!pr.completed},
   ];
@@ -12254,6 +12259,7 @@ function pjNextStep(pr){
   if(pr.completed) return '';
   if(!pr.estimateSigned) return 'Next: get the estimate signed';
   if(!pr.contractSigned) return 'Next: get the contract signed';
+  if(pmtNext(pr)) return pmtNext(pr);
   if(pr.permitStatus==='sent') return 'Waiting on the permit';
   if(pr.permitStatus && !['approved','not_required','sent'].includes(pr.permitStatus)) return 'Next: apply for the permit';
   if(!pr.constructionInProgress) return 'Next: start construction';
@@ -12325,9 +12331,8 @@ function projectCardHTML(c, pr, opts){
         ${pr.warrantyNotes.map(w=>`<div class="notes-block" style="margin-bottom:6px;">${fmtDate(w.date)} — ${esc(w.note)}</div>`).join('')}` : ''}
       ${pr.completed && p.stageToggle ? `<button class="btn ghost small" style="margin-top:10px;" data-action="add-warranty" data-cid="${c.id}" data-pid="${pr.id}">+ Log Warranty / Follow-Up Visit</button>` : ''}
 `;
-  const moreMeta = (()=>{ const nB = (pr.beforePhotos||[]).length, nA = (pr.afterPhotos||[]).length, nP = (pr.permits||[]).length, ins = pr.inspections||[];
-    const nx = ins.map(i=>i.date).filter(d=>d && d >= todayStr()).sort()[0];
-    return [nB+nA ? (nB+nA)+' photo'+(nB+nA===1?'':'s') : '', nP ? nP+' permit'+(nP===1?'':'s') : '', ins.length ? ins.length+' inspection'+(ins.length===1?'':'s')+(nx ? ' (next '+fmtDate(nx)+')' : '') : ''].filter(Boolean).join(' · ') || 'Nothing added yet'; })();
+  const moreMeta = (()=>{ const nB = (pr.beforePhotos||[]).length, nA = (pr.afterPhotos||[]).length;
+    return nB+nA ? (nB+nA)+' photo'+(nB+nA===1?'':'s') : 'Before and after photos, floor plans'; })();
   return `
     <div class="project-card pj2">
       <div class="list-row" style="border:none;padding-bottom:0;">
@@ -12339,15 +12344,16 @@ function projectCardHTML(c, pr, opts){
         ${p.stageToggle ? `<button class="btn ghost small" data-action="rename-project" data-cid="${c.id}" data-pid="${pr.id}">Rename</button>` : ''}
       </div>
       ${progressBar(pr, c)}
-      ${(next || qbS.next || (cs.overdue && !pr.checkupLetterSent)) ? `<div class="pj-next">${[next, qbS.next ? '💵 '+qbS.next : '', (cs.overdue && !pr.checkupLetterSent) ? '⚠ Check-up letter is due' : ''].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</div>` : ''}
+      ${(next || qbS.next || (cs.overdue && !pr.checkupLetterSent) || pmtFails(pr).length) ? `<div class="pj-next">${[next, pmtFails(pr).length ? '⚠ Failed inspection'+(pmtFails(pr).map(i=>pmtInsName(pr,i)).filter(Boolean).length ? ': '+pmtFails(pr).map(i=>pmtInsName(pr,i)).filter(Boolean).join(', ') : '') : '', qbS.next ? '💵 '+qbS.next : '', (cs.overdue && !pr.checkupLetterSent) ? '⚠ Check-up letter is due' : ''].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</div>` : ''}
       ${opts.showClient && typeof qbProjectBlock==='function' ? qbProjectBlock(c, pr, opts) : ''}
       <div class="pj-secs">
         ${p.calendar ? pjSec(pr, 'sched', '📅 Work schedule', wdMeta(pr), workScheduleHTML(c, pr), false) : ''}
+        ${pjSec(pr, 'permits', '📋 Permits &amp; inspections', pmtMeta(pr), permitsSectionHTML(c, pr), false)}
         ${pjSec(pr, 'docs', '📄 Documents', docsMeta, docsInner, false)}
         ${qbFull ? pjSec(pr, 'qb', '💵 QuickBooks &amp; payments', qbS.meta, qbFull, false) : ''}
         ${pr.contractId ? pjSec(pr, 'co', '✍️ Change orders', coMeta, changeOrdersSectionHTML(c, pr, p).replace(/^\s*<div class="section-label"[^>]*>Change Orders<\/div>/, ''), false) : ''}
         ${pjSec(pr, 'status', '🛠 Job status &amp; follow-up', statusMeta, statusInner, false)}
-        ${pjSec(pr, 'more', '📁 Floor plans, photos, permits &amp; inspections', moreMeta, `      <div class="section-label" style="margin-top:6px;">Floor Plans — Old &amp; New</div>
+        ${pjSec(pr, 'more', '📁 Floor plans &amp; photos', moreMeta, `      <div class="section-label" style="margin-top:6px;">Floor Plans — Old &amp; New</div>
       ${planFilesSectionHTML(projectPlanFiles(pr), {editable:true, attrs:`data-owner="project" data-cid="${c.id}" data-pid="${pr.id}"`})}
       <div class="section-label" style="margin-top:16px;">Before Photos</div>
       ${(pr.beforePhotos && pr.beforePhotos.length) ? `<div class="photo-grid">${pr.beforePhotos.map(pm=>stagePhotoCardHTML(pm, `data-cid="${c.id}" data-pid="${pr.id}" data-field="beforePhotos"`)).join('')}</div>` : `<span class="subtle">No before photos yet</span>`}
@@ -12356,18 +12362,6 @@ function projectCardHTML(c, pr, opts){
       <div class="section-label" style="margin-top:16px;">After Photos</div>
       ${(pr.afterPhotos && pr.afterPhotos.length) ? `<div class="photo-grid">${pr.afterPhotos.map(pm=>stagePhotoCardHTML(pm, `data-cid="${c.id}" data-pid="${pr.id}" data-field="afterPhotos"`)).join('')}</div>` : `<span class="subtle">No after photos yet</span>`}
       <button class="btn ghost small" style="margin-top:10px;" data-action="add-project-photo" data-cid="${c.id}" data-pid="${pr.id}" data-field="afterPhotos">+ Add After Photos</button>
-
-      <div class="section-label" style="margin-top:16px;">Permits on File</div>
-      ${(pr.permits && pr.permits.length) ? `<div class="photo-grid">${pr.permits.map(pm=>`
-        <div class="photo-card"><img src="${pm.dataUrl}"><div class="cap-wrap" style="font-size:12.5px;">${esc(pm.caption)||'<span style=\"color:var(--muted)\">No description</span>'}<div class="subtle" style="margin-top:3px;">${fmtDate(pm.dateAdded)}</div></div></div>
-      `).join('')}</div>` : `<span class="subtle">No permit photos yet</span>`}
-      <button class="btn ghost small" style="margin-top:10px;" data-action="add-permit" data-cid="${c.id}" data-pid="${pr.id}">+ Add Permit Photo</button>
-
-      <div class="section-label" style="margin-top:16px;">Inspections</div>
-      ${(pr.inspections && pr.inspections.length) ? pr.inspections.map(ins=>`
-        <div class="notes-block" style="margin-bottom:6px;">${fmtDate(ins.date)} at ${esc(ins.time)}${ins.note ? ' — '+esc(ins.note) : ''}</div>
-      `).join('') : `<span class="subtle">No inspections scheduled</span>`}
-      ${p.stageToggle ? `<button class="btn ghost small" style="margin-top:10px;" data-action="add-inspection" data-cid="${c.id}" data-pid="${pr.id}">+ Add Inspection Date</button>` : ''}
 `, false)}
       </div>
     </div>`;
@@ -12426,6 +12420,7 @@ document.addEventListener('click', (ev)=>{
   const c = DB.clients.find(x=>x.id===el.dataset.cid), pr = c && c.projects.find(x=>x.id===el.dataset.pid); if(!pr) return;
   if(ps){ pr.permitStatus = ps.dataset.v; STATE.pjPermitPick = null; saveRecord('clients', c); render(); showToast('✓ Permit: '+({not_required:'not needed',sent:'applied',approved:'approved'}[ps.dataset.v])); return; }
   const step = st.dataset.step;
+  if(step==='permit' && pmtList(pr).length) return pmtOpen(pr.id);      // permits are picked: each one has its own status
   if(step==='permit'){ STATE.pjPermitPick = STATE.pjPermitPick===pr.id ? null : pr.id; render(); return; }
   if(step==='building'){
     if(pr.completed) return;
@@ -12442,7 +12437,7 @@ document.addEventListener('click', (ev)=>{
 function pjStage(pr){
   if(pr.completed) return ['Done', 'reviewed'];
   if(pr.constructionInProgress) return ['Building', 'category'];
-  if(pr.contractSigned) return [pr.permitStatus==='sent' ? 'Waiting on permit' : 'Ready to start', 'pending'];
+  if(pr.contractSigned) return [pr.permitStatus==='sent' ? 'Waiting on permit' : pr.permitStatus==='needed' ? 'Permits to apply for' : 'Ready to start', 'pending'];
   if(pr.estimateSigned) return ['Contract to sign', 'pending'];
   return ['Estimate to sign', 'pending'];
 }
@@ -12867,7 +12862,9 @@ function renderModal(){
   if(m.type==='warranty-form') inner = warrantyForm(m.cid, m.pid);
   if(m.type==='permit-form') inner = permitForm(m.cid, m.pid);
   if(m.type==='project-photo-form') inner = projectPhotoForm(m.cid, m.pid, m.field, m.oid);
-  if(m.type==='inspection-form') inner = inspectionForm(m.cid, m.pid);
+  if(m.type==='inspection-form') inner = inspectionForm(m);
+  if(m.type==='pmt-edit') inner = pmtEditForm(m);
+  if(m.type==='noc-form') inner = nocForm(m);
   if(m.type==='rename-form') inner = renameForm(m.cid, m.pid, m.currentName);
   if(m.type==='team-form') inner = teamForm();
   if(m.type==='team-edit-form') inner = editTeamForm(m.data);
@@ -12903,16 +12900,6 @@ function projectPhotoForm(cid,pid,field,oid){
     <div id="photo-status" class="subtle" style="margin-top:6px;"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;"><button class="btn ghost" data-action="close-modal">Cancel</button><button class="btn" data-action="save-project-photo" data-cid="${cid||''}" data-pid="${pid||''}" data-oid="${oid||''}" data-field="${field}">Save Photos</button></div>`;
 }
-function inspectionForm(cid,pid){
-  return `<div class="modal-head"><h2 class="page-title" style="margin:0">Add Inspection Date</h2><button class="close-x" data-action="close-modal">×</button></div>
-    <div class="form-grid">
-      <div class="field"><label>Date</label><input type="date" id="ins-date" value="${todayStr()}"></div>
-      <div class="field"><label>Time</label><input type="time" id="ins-time"></div>
-    </div>
-    <div class="field"><label>Note</label><input id="ins-note" placeholder="e.g. Framing inspection with the county"></div>
-    <div class="banner-note">This is logged in the app now. Once we're on the real build, this will also auto-add to your synced Google Calendar / Wix booking calendar.</div>
-    <div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn ghost" data-action="close-modal">Cancel</button><button class="btn" data-action="save-inspection" data-cid="${cid}" data-pid="${pid}">Save Inspection</button></div>`;
-}
 function renameForm(cid,pid,currentName){
   return `<div class="modal-head"><h2 class="page-title" style="margin:0">Rename Project</h2><button class="close-x" data-action="close-modal">×</button></div>
     <div class="field"><label>Project Name</label><input id="rn-name" value="${esc(currentName)}"></div>
@@ -12924,6 +12911,180 @@ function warrantyForm(cid,pid){
     <div class="field"><label>Note</label><textarea id="w-note" placeholder="What was addressed..."></textarea></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn ghost" data-action="close-modal">Cancel</button><button class="btn" data-action="save-warranty" data-cid="${cid}" data-pid="${pid}">Save</button></div>`;
 }
+
+/* ================= PERMITS =================
+   On the project (client record): permitList [{id, type, name, status needed/submitted/approved, number, submittedAt, approvedAt, by, subName, note}],
+   permitCity (only when picked by hand), noc {date, number}. Inspections stay in pr.inspections, now with permitId, permit (its name then) and result.
+   Once permits are picked, pr.permitStatus (the progress bar) follows them: see pmtSync. Nothing here is ever sent to a city.
+   City facts were read on the cities' own pages on PMT_CHECKED: update both together. */
+const PMT_CHECKED = '2026-12-17';
+const PMT_TYPES = { building:'Building', electrical:'Electrical', plumbing:'Plumbing', mechanical:'Mechanical (A/C)', roofing:'Roofing', windows:'Windows & doors', demo:'Demolition' };
+const PMT_ST = { needed:['Needed','category'], submitted:['Submitted','pending'], approved:['Approved','reviewed'] };
+const BROWARD_FORM = 'Broward County Uniform Building Permit Application (revised 01-08-2026)';
+const PMT_CITIES = {
+  davie:{ n:'Davie', re:'davie', url:'https://esuite.davie-fl.gov/eSuite.Permits/WelcomePage.aspx', phone:'954-797-1111', form:BROWARD_FORM,
+    apply:'Online in the town\'s eSuite portal, with a contractor account. The portal page also says contractors email applications to buildingdept@davie-fl.gov, so call first to ask which one they want.', insp:'In the same portal.' },
+  fortlauderdale:{ n:'Fort Lauderdale', re:'(?:fort|ft\\.?)\\s+lauderdale', url:'https://aca3.accela.com/FTL', phone:'954-828-6520', form:BROWARD_FORM,
+    apply:'Online only, in LauderBuild. GSB has to be registered with the city first.', insp:'In LauderBuild.' },
+  pompano:{ n:'Pompano Beach', re:'pompano(?:\\s+(?:beach|bch))?', url:'https://www.pompanobeachfl.gov/government/building-inspections/apply-for-a-new-permit', form:BROWARD_FORM,
+    apply:'Online, from the city\'s "Apply for a new permit" page.', insp:'In the city\'s Click2Gov portal.', inspUrl:'https://c2g.pompanobeachfl.gov/Click2GovBP/index.html' },
+  hillsboro:{ n:'Hillsboro Beach', re:'hillsboro\\s+(?:beach|bch)', url:'https://www.townofhillsborobeach.com/288/Online-Permit-Submittal', phone:'954-427-4011', form:BROWARD_FORM,
+    apply:'Online, in the town\'s Community Core portal. New contractors register there first.', insp:'Email building@townofhillsborobeach.com or call 954-766-2766 before 3 PM for the next business day.', inspUrl:'https://www.townofhillsborobeach.com/287/Inspection-Scheduling' },
+  hollywood:{ n:'Hollywood', re:'hollywood', url:'https://www.broward.org/epermits', phone:'954-921-3335', form:BROWARD_FORM,
+    apply:'Online, through Broward County\'s ePermits OneStop.', insp:'On the city\'s own permit page.', inspUrl:'https://apps.hollywoodfl.org/building/PermitStatus.aspx' },
+  plantation:{ n:'Plantation', re:'plantation', url:'https://aca.plantation.org/CitizenAccess', phone:'954-797-2765', form:BROWARD_FORM,
+    apply:'Online, in the city\'s Citizen Access portal. Licensed contractors only.', insp:'In the same portal. You need the permit number and the 3-digit inspection code from the permit card.' },
+  coralsprings:{ n:'Coral Springs', re:'coral\\s+springs', url:'https://etrakit.coralsprings.gov/eTRAKiT/', phone:'954-344-1025', form:BROWARD_FORM,
+    apply:'Online, in eTRAKiT. Paper plans get scanned for a fee.', insp:'In the same portal.' },
+  boca:{ n:'Boca Raton', re:'boca(?:\\s+raton)?', url:'https://www.myboca.us/1417/Permit-Process-Information', form:'Boca Raton Universal Permit Application (not the Broward form)',
+    apply:'Online, in two steps: apply in eHub, then upload the plans in ePlans. This page links to both.', insp:'In eHub, text "Schedule" to 833-821-0601, or call 561-393-7914.', inspUrl:'https://www.myboca.us/1416/Inspections' },
+  broward:{ n:'Broward County (not inside a city)', re:'unincorporated(?:\\s+broward)?(?:\\s+county)?', url:'https://www.broward.org/epermits', form:BROWARD_FORM,
+    apply:'Online, on the county\'s ePermits site. Questions: building@broward.org.', insp:'On the same site, once the permit is issued.' },
+};
+/* the city in an address: a city name followed by FL, a ZIP or the end, so "Hollywood Blvd" or "Davie Rd" doesn't count */
+function pmtCityFrom(addr){
+  const a = String(addr||'').replace(/\b(usa|united states)\b\.?/ig,'').replace(/,?\s*broward county\b/ig,''); let best = '', at = -1;
+  Object.keys(PMT_CITIES).forEach(k=>{ const re = new RegExp('(?:^|[\\s,])(?:'+PMT_CITIES[k].re+')\\s*,?\\s*(?:(?:fl|fla|florida)\\b|\\d{5}|$)','ig'); let m; while((m = re.exec(a.trim()))){ if(m.index > at){ at = m.index; best = k; } if(!m[0]) break; } });
+  return best;
+}
+function pmtList(pr){ return Array.isArray(pr.permitList) ? pr.permitList : []; }
+function pmtName(x){ return x.type==='other' ? (x.name||'Other') : (PMT_TYPES[x.type]||x.type); }
+function pmtSync(pr){ const l = pmtList(pr); pr.permitStatus = !l.length ? 'not_required' : l.every(x=>x.status==='approved') ? 'approved' : l.some(x=>x.status==='submitted') ? 'sent' : 'needed'; }
+function pmtInsName(pr, i){ const x = pmtList(pr).find(y=>y.id===i.permitId); return x ? pmtName(x) : (i.permit||''); }
+/* failed and not booked again since (for the same permit) */
+function pmtFails(pr){ const l = pr.inspections||[]; return l.filter((i,n)=>i.result==='failed' && !l.some((j,m)=>j!==i && (j.permitId||'')===(i.permitId||'') && ((j.date||'')>(i.date||'') || ((j.date||'')===(i.date||'') && m>n)))); }
+function pmtNoc(c, pr){        // Florida Statute 713.135: over $5,000, except replacing A/C under $15,000
+  const ct = pr.contractId && DB.contracts.find(x=>x.id===pr.contractId), amt = projectCurrentTotal(pr), l = pmtList(pr);
+  if(!l.length) return false; if(ct && hourlyOf(ct)) return true;
+  return amt > 5000 && !(amt < 15000 && l.every(x=>x.type==='mechanical'));
+}
+function pmtMeta(pr){
+  const l = pmtList(pr), ins = pr.inspections||[], t = ymd(new Date()), ok = l.filter(x=>x.status==='approved').length, nx = ins.filter(i=>!i.result && i.date>=t).map(i=>i.date).sort()[0], bad = pmtFails(pr).length, nP = (pr.permits||[]).length;
+  return [l.length ? ok+' of '+l.length+' approved' : 'None picked yet', bad ? '⚠ '+bad+' failed inspection'+(bad===1?'':'s') : '', nx ? 'inspection '+wdDateLabel(nx) : '', nP ? nP+' photo'+(nP===1?'':'s') : ''].filter(Boolean).join(' · ');
+}
+function pmtNext(pr){
+  const l = pmtList(pr), names = s=>l.filter(x=>x.status===s).map(pmtName).join(', ');
+  return names('needed') ? 'Next: apply for permits ('+names('needed')+')' : names('submitted') ? 'Waiting on permits ('+names('submitted')+')' : '';
+}
+function permitsSectionHTML(c, pr){
+  const edit = !!perms().stageToggle, l = pmtList(pr), at = `data-cid="${c.id}" data-pid="${pr.id}"`, t = ymd(new Date());
+  const ct = pr.contractId && DB.contracts.find(x=>x.id===pr.contractId), found = pmtCityFrom(wdAddress(c, pr)), key = PMT_CITIES[pr.permitCity] ? pr.permitCity : found, city = PMT_CITIES[key];
+  const has = k=>l.some(x=>x.type===k);
+  const chips = edit ? `<div class="section-label">Which permits does this job need?</div>
+    ${ct && ct.noPermits ? `<div class="banner-note" style="margin:0 0 10px;">The contract for this job says permits are not included.</div>` : ''}
+    <div class="wd-chips" role="group" aria-label="Permits needed">${Object.keys(PMT_TYPES).map(k=>`<button type="button" data-pmt="type" data-v="${k}" ${at} aria-pressed="${has(k)}" class="${has(k)?'on':''}">${has(k)?'✓ ':''}${esc(PMT_TYPES[k])}</button>`).join('')}<button type="button" data-pmt="other" ${at}>+ Other</button></div>` : '';
+  const row = x=>{
+    const info = [x.number ? 'Permit # '+x.number : x.status==='approved' ? 'No permit # yet' : '', x.status==='approved' && x.approvedAt ? 'Approved '+fmtDate(x.approvedAt) : x.status!=='needed' && x.submittedAt ? 'Submitted '+fmtDate(x.submittedAt) : '', x.by==='sub' ? 'Pulled by '+(x.subName||'the sub') : ''].filter(Boolean).join(' · ');
+    return `<div class="pmt-row"><div class="pmt-main"><b>${esc(pmtName(x))}</b>${edit ? '' : ` <span class="tag ${PMT_ST[x.status][1]}">${PMT_ST[x.status][0]}</span>`}${info ? `<span>${esc(info)}</span>` : ''}${x.note ? `<span class="wd-note">${esc(x.note)}</span>` : ''}</div>
+      ${edit ? `<div class="pmt-act"><div class="pmt-seg" role="group" aria-label="${esc(pmtName(x))} status">${Object.keys(PMT_ST).map(s=>`<button type="button" data-pmt="status" data-v="${s}" data-id="${x.id}" ${at} aria-pressed="${x.status===s}" class="${x.status===s?'on '+s:''}">${PMT_ST[s][0]}</button>`).join('')}</div><button type="button" class="btn ghost small" data-pmt="edit" data-id="${x.id}" ${at}>Details</button></div>` : ''}</div>`; };
+  const cityBox = `<div class="section-label">Where to apply</div>
+    ${edit ? `<div class="field" style="max-width:420px;margin:0 0 10px;"><label for="pmt-city-${pr.id}">City</label><select id="pmt-city-${pr.id}" data-pmt-city ${at}><option value="">${found ? 'From the address: '+esc(PMT_CITIES[found].n) : 'Pick the city'}</option>${Object.keys(PMT_CITIES).map(k=>`<option value="${k}" ${pr.permitCity===k?'selected':''}>${esc(PMT_CITIES[k].n)}</option>`).join('')}</select></div>` : ''}
+    ${city ? `<div class="pmt-city"><b>${esc(city.n)}</b><div><em>Apply</em>${esc(city.apply)}</div><div><em>Inspections</em>${esc(city.insp)}</div><div><em>Form</em>${esc(city.form)}</div>
+      <div class="wd-row" style="margin-top:10px;"><a class="btn small" href="${esc(city.url)}" target="_blank" rel="noopener">Open permit site</a>${city.inspUrl ? `<a class="btn ghost small" href="${esc(city.inspUrl)}" target="_blank" rel="noopener">Inspections page</a>` : ''}${city.phone ? `<a class="btn ghost small" href="tel:${city.phone.replace(/\D/g,'')}">Call ${city.phone}</a>` : ''}</div>
+      <small>From the city's website on ${fmtDate(PMT_CHECKED)}. ${!pr.permitCity ? 'A mailing address can name one city and sit in another, so make sure this is the right one.' : ''}</small></div>`
+      : `<div class="subtle" style="margin:0;">${wdAddress(c, pr) ? 'This address isn\'t in one of the cities set up here.' : 'This job has no address yet.'}${edit ? ' Pick the city above if you know it.' : ''}</div>`}`;
+  const noc = pr.noc && pr.noc.date, insOpen = (pr.inspections||[]).length;
+  const nocBox = (pmtNoc(c, pr) || noc) ? `<div class="section-label">Notice of Commencement</div>${noc ? `<div class="pmt-row"><div class="pmt-main"><b>✓ Recorded ${fmtDate(pr.noc.date)}</b>${pr.noc.number ? `<span>Recording # ${esc(pr.noc.number)}</span>` : ''}</div>${edit ? `<button type="button" class="btn ghost small" data-pmt="noc" ${at}>Change</button>` : ''}</div>`
+    : `<div class="banner-note" style="margin:0;"><b>${insOpen ? '⚠ Not marked as recorded, and an inspection is already booked.' : 'Not marked as recorded yet.'}</b> Florida requires it on most contracts over $5,000. Record it with the county and give the city a copy before the first inspection.${edit ? `<div style="margin-top:10px;"><button type="button" class="btn small" data-pmt="noc" ${at}>Mark as recorded</button></div>` : ''}</div>`}` : '';
+  const ins = (pr.inspections||[]).slice().sort((a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||''))), fails = pmtFails(pr);
+  const insRow = i=>{ const day = DB.calendarEvents.find(x=>x.id==='ins-'+i.id && !x.removed), nm = pmtInsName(pr, i);
+    return `<div class="pmt-row"><div class="pmt-main"><b>${i.date ? wdDateLabel(i.date) : 'No date'}${i.time ? ', '+wdClock(wdMins(i.time)) : ''}</b>${i.result ? ` <span class="tag ${i.result==='passed'?'reviewed':'overdue'}">${i.result==='passed'?'Passed':'Failed'}</span>` : ''}${nm ? `<span>${esc(nm)}</span>` : ''}${i.note ? `<span class="wd-note">${esc(i.note)}</span>` : ''}${day && !i.result ? wdGoogleNote(day) : ''}</div>
+      ${edit ? `<div class="pmt-act">${!i.result && i.date && i.date<=t ? `<button type="button" class="btn small" data-pmt="res" data-v="passed" data-id="${i.id}" ${at}>Passed</button><button type="button" class="btn ghost small" data-pmt="res" data-v="failed" data-id="${i.id}" ${at}>Failed</button>` : ''}${fails.includes(i) ? `<button type="button" class="btn small" data-pmt="again" data-id="${i.id}" ${at}>Book it again</button>` : ''}<button type="button" class="btn ghost small" data-pmt="ins" data-id="${i.id}" ${at}>Change</button></div>` : ''}</div>`; };
+  return `<div class="pmt" data-gcal-view>${chips}
+    ${l.length ? `<div class="section-label">Permits for this job</div>${l.map(row).join('')}` : edit ? '' : `<div class="subtle">No permits picked yet.</div>`}
+    ${cityBox}${nocBox}
+    <div class="section-label">Inspections</div>
+    ${ins.length ? ins.map(insRow).join('') : `<span class="subtle">No inspections scheduled</span>`}
+    ${edit ? `<div style="margin-top:10px;"><button type="button" class="btn ghost small" data-pmt="ins" ${at}>+ Add Inspection Date</button></div>` : ''}
+    <div class="section-label">Permits on File</div>
+    ${(pr.permits && pr.permits.length) ? `<div class="photo-grid">${pr.permits.map(pm=>`
+        <div class="photo-card"><img src="${pm.dataUrl}"><div class="cap-wrap" style="font-size:12.5px;">${esc(pm.caption)||'<span style="color:var(--muted)">No description</span>'}<div class="subtle" style="margin-top:3px;">${fmtDate(pm.dateAdded)}</div></div></div>`).join('')}</div>` : `<span class="subtle">No permit photos yet</span>`}
+    <div style="margin-top:10px;"><button class="btn ghost small" data-action="add-permit" ${at}>+ Add Permit Photo</button></div></div>`;
+}
+function pmtEditForm(m){
+  const x = m.data;
+  return `<div class="modal-head"><h2 class="page-title" style="margin:0">${x.id ? esc(pmtName(x))+' permit' : 'Add another permit'}</h2><button class="close-x" data-action="close-modal">×</button></div>
+    ${x.type==='other' ? `<div class="field"><label for="pmt-name">What is this permit for?</label><input id="pmt-name" maxlength="60" placeholder="e.g. Fence, pool, fire alarm" value="${esc(x.name||'')}"></div>` : ''}
+    <div class="form-grid"><div class="field"><label for="pmt-status">Status</label><select id="pmt-status">${Object.keys(PMT_ST).map(s=>`<option value="${s}" ${x.status===s?'selected':''}>${PMT_ST[s][0]}</option>`).join('')}</select></div>
+      <div class="field"><label for="pmt-number">Permit #</label><input id="pmt-number" maxlength="60" value="${esc(x.number||'')}"></div>
+      <div class="field"><label for="pmt-sub-at">Date submitted</label><input type="date" id="pmt-sub-at" value="${esc(x.submittedAt||'')}"></div>
+      <div class="field"><label for="pmt-ok-at">Date approved</label><input type="date" id="pmt-ok-at" value="${esc(x.approvedAt||'')}"></div>
+      <div class="field"><label for="pmt-by">Who pulls it?</label><select id="pmt-by"><option value="gsb">GSB</option><option value="sub" ${x.by==='sub'?'selected':''}>The sub</option></select></div>
+      <div class="field"><label for="pmt-subname">Sub's name (if a sub pulls it)</label><input id="pmt-subname" maxlength="80" value="${esc(x.subName||'')}"></div></div>
+    <div class="field"><label for="pmt-note">Note (optional)</label><input id="pmt-note" maxlength="300" placeholder="e.g. waiting on the engineer's letter" value="${esc(x.note||'')}"></div>
+    <div class="wd-foot">${x.id ? `<button type="button" class="btn ghost pmt-del" data-pmt="del">Remove this permit</button>` : ''}<button type="button" class="btn ghost" data-action="close-modal">Cancel</button><button type="button" class="btn" data-pmt="save">Save</button></div>`;
+}
+function inspectionForm(m){
+  const i = m.data || {}, j = wdJob(m.pid), l = j ? pmtList(j.pr) : [];
+  return `<div class="modal-head"><h2 class="page-title" style="margin:0">${i.id ? 'Inspection' : 'Add Inspection Date'}</h2><button class="close-x" data-action="close-modal">×</button></div>
+    <div class="form-grid">
+      <div class="field"><label for="ins-date">Date</label><input type="date" id="ins-date" value="${esc(i.date || ymd(new Date()))}"></div>
+      <div class="field"><label for="ins-time">Time (if you know it)</label><input type="time" id="ins-time" value="${esc(i.time||'')}"></div>
+      ${l.length ? `<div class="field"><label for="ins-permit">For which permit?</label><select id="ins-permit"><option value="">Not tied to one</option>${l.map(x=>`<option value="${x.id}" ${x.id===i.permitId?'selected':''}>${esc(pmtName(x))}</option>`).join('')}</select></div>` : ''}
+      ${i.id ? `<div class="field"><label for="ins-result">Result</label><select id="ins-result">${[['','Not done yet'],['passed','Passed'],['failed','Failed']].map(([v,n])=>`<option value="${v}" ${(i.result||'')===v?'selected':''}>${n}</option>`).join('')}</select></div>` : ''}
+    </div>
+    <div class="field"><label for="ins-note">Note</label><input id="ins-note" maxlength="200" placeholder="e.g. Framing inspection with the county" value="${esc(i.note||'')}"></div>
+    <div class="banner-note">This only saves the date in the app. Book the inspection with the city yourself.</div>
+    <div class="wd-foot">${i.id ? `<button type="button" class="btn ghost pmt-del" data-pmt="ins-del">Remove</button>` : ''}<button type="button" class="btn ghost" data-action="close-modal">Cancel</button><button type="button" class="btn" data-pmt="ins-save">Save Inspection</button></div>`;
+}
+function nocForm(m){
+  const n = m.data || {};
+  return `<div class="modal-head"><h2 class="page-title" style="margin:0">Notice of Commencement</h2><button class="close-x" data-action="close-modal">×</button></div>
+    <div class="form-grid"><div class="field"><label for="noc-date">Date recorded</label><input type="date" id="noc-date" value="${esc(n.date || ymd(new Date()))}"></div><div class="field"><label for="noc-number">Recording # (optional)</label><input id="noc-number" maxlength="60" value="${esc(n.number||'')}"></div></div>
+    <div class="wd-foot">${n.date ? `<button type="button" class="btn ghost pmt-del" data-pmt="noc-del">Not recorded after all</button>` : ''}<button type="button" class="btn ghost" data-action="close-modal">Cancel</button><button type="button" class="btn" data-pmt="noc-save">Save</button></div>`;
+}
+/* an inspection also gets a one-hour entry next to the work days (ins: its id), which is how it reaches Google. It never counts as a booked work day. */
+function pmtInsDay(c, pr, i, gone){
+  const nm = pmtInsName(pr, i), id = 'ins-'+i.id; if(gone && !DB.calendarEvents.some(x=>x.id===id)) return;
+  wdSave([{ id, ins:i.id, work:true, clientId:c.id, projectId:pr.id, date:i.date, kind:'visit', start:i.time||'08:00', minutes:60, removed:!!gone, note:['Inspection'+(nm?': '+nm:''), i.note, i.time?'':'time not set'].filter(Boolean).join(', ') }]);
+}
+function pmtOpen(pid){ (STATE.pjOpen || (STATE.pjOpen = {}))[pid+':permits'] = true; STATE.pjPermitPick = null; render(); setTimeout(()=>{ const el = document.querySelector('[data-pjkey="'+pid+':permits"]'); if(el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 130)); }, 60); }
+document.addEventListener('click', (ev)=>{
+  const el = ev.target.closest && ev.target.closest('[data-pmt]'); if(!el || !STATE.user || !perms().stageToggle) return;
+  const a = el.dataset.pmt, m = STATE.modal, inModal = /^(save|del|ins-save|ins-del|noc-save|noc-del)$/.test(a); if(inModal && !m) return;
+  const cid = inModal ? m.cid : el.dataset.cid, pid = inModal ? m.pid : el.dataset.pid, c = DB.clients.find(x=>x.id===cid), pr = c && (c.projects||[]).find(x=>x.id===pid); if(!pr) return;
+  const l = pr.permitList = pmtList(pr), t = ymd(new Date()), find = id=>l.find(x=>x.id===id), open = (type, data)=>{ STATE.modal = {type, cid, pid, data}; render(); };
+  const done = msg=>{ pmtSync(pr); saveRecord('clients', c); STATE.modal = null; render(); if(msg) showToast(msg); };
+  const add = x=>{          // a job already marked Applied/Approved by hand: the first permit picked keeps that, so nothing goes backwards
+    const was = l.length ? '' : ({sent:'submitted', approved:'approved'}[pr.permitStatus]||''); if(was && x.status==='needed') x.status = was; l.push(x);
+    return was ? 'This job was already marked "'+(was==='approved'?'Approved':'Applied')+'", so '+pmtName(x)+' starts there. Change it if that\'s wrong.' : ''; };
+  const drop = x=>{
+    const used = x.status!=='needed' || x.number || x.note || x.subName || (pr.inspections||[]).some(i=>i.permitId===x.id);
+    if(used && !confirm('Remove the '+pmtName(x)+' permit from this job?\n\nIts status, number and note will be gone. Inspections stay.')) return;
+    (pr.inspections||[]).forEach(i=>{ if(i.permitId===x.id){ i.permit = pmtName(x); i.permitId = ''; } }); pr.permitList = l.filter(y=>y!==x); done('✓ '+pmtName(x)+' permit removed'); };
+  const setStatus = (x, s)=>{ x.status = s; if(s==='needed'){ x.submittedAt = ''; x.approvedAt = ''; } else { x.submittedAt = x.submittedAt || (s==='submitted' ? t : ''); x.approvedAt = s==='approved' ? (x.approvedAt||t) : ''; } };
+  if(a==='type'){ const x = l.find(y=>y.type===el.dataset.v); if(x) return drop(x); return done(add({id:uid(), type:el.dataset.v, status:'needed', by:'gsb'})); }
+  if(a==='other') return open('pmt-edit', {type:'other', status:'needed', by:'gsb'});
+  if(a==='status'){ const x = find(el.dataset.id); if(!x || x.status===el.dataset.v) return; setStatus(x, el.dataset.v); return done(); }
+  if(a==='edit'){ const x = find(el.dataset.id); return x && open('pmt-edit', {...x}); }
+  if(a==='noc') return open('noc-form', {...(pr.noc||{})});
+  const inss = pr.inspections = pr.inspections || [];
+  if(a==='ins'){ const i = inss.find(x=>x.id===el.dataset.id); return open('inspection-form', i ? {...i} : {}); }
+  if(a==='again'){ const i = inss.find(x=>x.id===el.dataset.id); return i && open('inspection-form', {permitId:i.permitId, permit:i.permit, note:/re-inspection/i.test(i.note||'') ? i.note : ['Re-inspection', i.note].filter(Boolean).join(': ')}); }
+  if(a==='res'){ const i = inss.find(x=>x.id===el.dataset.id); if(!i) return; i.result = el.dataset.v; saveRecord('clients', c); pushNotification(`Inspection ${i.result==='passed'?'passed':'FAILED'}: ${[pmtInsName(pr, i), pr.projectName || pr.description].filter(Boolean).join(', ')}.`); return render(); }
+  if(a==='del'){ const x = find(m.data.id); return x && drop(x); }
+  if(a==='save'){
+    const d = m.data, name = d.type==='other' ? val('pmt-name').trim() : ''; if(d.type==='other' && !name){ alert('Type what the permit is for.'); return; }
+    const x = find(d.id) || {id:uid(), type:d.type}, isNew = !d.id, s = val('pmt-status'), sAt = val('pmt-sub-at'), oAt = val('pmt-ok-at');
+    if(sAt && oAt && oAt < sAt){ alert('The approved date is before the submitted date.'); return; }
+    Object.assign(x, {number:val('pmt-number').trim(), by:val('pmt-by'), subName:val('pmt-subname').trim(), note:val('pmt-note').trim(), submittedAt:sAt, approvedAt:oAt}); if(name) x.name = name; setStatus(x, s);
+    return done(isNew ? add(x) : '✓ Saved'); }
+  if(a==='noc-save'){ if(!val('noc-date')){ alert('Pick the date it was recorded.'); return; } pr.noc = {date:val('noc-date'), number:val('noc-number').trim()}; saveRecord('clients', c); STATE.modal = null; render(); return showToast('✓ Notice of Commencement saved'); }
+  if(a==='noc-del'){ pr.noc = null; saveRecord('clients', c); STATE.modal = null; return render(); }
+  if(a==='ins-del'){ const i = inss.find(x=>x.id===m.data.id); if(!i || !confirm('Remove this inspection?')) return; pr.inspections = inss.filter(x=>x!==i); saveRecord('clients', c); pmtInsDay(c, pr, i, true); STATE.modal = null; render(); return showToast('✓ Inspection removed'); }
+  if(a==='ins-save'){
+    if(!val('ins-date')){ alert('Pick a date.'); return; }
+    const old = inss.find(x=>x.id===m.data.id), i = old || {id:uid()}, p = find(val('ins-permit')), moved = !old || old.date!==val('ins-date') || (old.time||'')!==val('ins-time');
+    Object.assign(i, {date:val('ins-date'), time:val('ins-time'), note:val('ins-note').trim(), permitId:p ? p.id : '', permit:p ? pmtName(p) : (document.getElementById('ins-permit') ? '' : (m.data.permit||'')), result:old ? val('ins-result') : ''});
+    if(!old) inss.push(i);
+    saveRecord('clients', c); pmtInsDay(c, pr, i);
+    if(moved) pushNotification(`Inspection ${old?'moved to':'scheduled'} ${i.date} for ${pr.projectName || pr.description}.`);
+    STATE.modal = null; return render(); }
+}, true);
+document.addEventListener('change', (ev)=>{
+  const el = ev.target; if(!el || !el.dataset || el.dataset.pmtCity===undefined || !STATE.user || !perms().stageToggle) return;
+  const j = wdJob(el.dataset.pid); if(!j) return; j.pr.permitCity = el.value; saveRecord('clients', j.c); render();
+});
 
 /* ================= WORK SCHEDULE =================
    One record per work day, in the calendarEvents collection with work:true: {id, work, clientId, projectId, date, kind, start, minutes, note, updatedAt}.
@@ -12956,7 +13117,7 @@ function wdAddress(c, pr){
   return (k && k.address) || (e && e.address) || (f && f.propertyAddress) || c.propertyAddress || '';
 }
 function wdSort(a, b){ return (a.date+a.start).localeCompare(b.date+b.start); }
-function wdLive(){ const jobs = new Set(); DB.clients.forEach(c=>(c.projects||[]).forEach(pr=>jobs.add(pr.id))); return DB.calendarEvents.filter(e=>e.work && !e.removed && jobs.has(e.projectId)).sort(wdSort); }
+function wdLive(){ const jobs = new Set(); DB.clients.forEach(c=>(c.projects||[]).forEach(pr=>jobs.add(pr.id))); return DB.calendarEvents.filter(e=>e.work && !e.ins && !e.removed && jobs.has(e.projectId)).sort(wdSort); }
 function wdFor(pid){ return wdLive().filter(w=>w.projectId===pid); }
 /* how much of a day something takes: full = 1, half = 0.5, anything else by the hour (8 hours = a day) */
 function wdLoad(w){ return w.kind==='full' ? 1 : (w.kind==='am' || w.kind==='pm') ? 0.5 : Math.min(1, w.minutes/480); }
@@ -13050,13 +13211,13 @@ function wdMonthHTML(pr){
   const cells = [];
   for(let i=0;i<wdDow(start);i++) cells.push('<span></span>');
   for(let i=1;i<=n;i++){
-    const d = first+'-'+String(i).padStart(2,'0'), mine = days.filter(x=>x.date===d), o = other[d]||[], full = o.reduce((t,x)=>t+wdLoad(x),0) >= 0.999;
-    const say = wdDateLabel(d)+(mine.length ? ', working: '+mine.map(wdLenText).join(', ') : '')+(o.length ? ', '+(full?'full':'partly booked')+' with '+o.map(x=>(wdJob(x.projectId)||{c:{name:'another job'}}).c.name).join(', ') : '');
-    cells.push(`<button type="button" data-wd="tap" data-pid="${pr.id}" data-d="${d}" class="${mine.length?'on':''}${d===today?' today':''}${d<today?' past':''}" aria-label="${esc(say)}" title="${esc(say)}"><b>${i}</b><small>${mine.length ? esc(mine[0].kind==='full'?'Full':mine[0].kind==='am'?'AM':mine[0].kind==='pm'?'PM':mine[0].minutes>=60&&mine[0].kind==='hours'?(mine[0].minutes/60)+'h':mine[0].minutes+'m') : o.length ? `<i class="${full?'full':''}"></i>` : ''}</small></button>`);
+    const d = first+'-'+String(i).padStart(2,'0'), mine = days.filter(x=>x.date===d), o = other[d]||[], insp = (pr.inspections||[]).some(i=>i.date===d), full = o.reduce((t,x)=>t+wdLoad(x),0) >= 0.999;
+    const say = wdDateLabel(d)+(insp ? ', inspection' : '')+(mine.length ? ', working: '+mine.map(wdLenText).join(', ') : '')+(o.length ? ', '+(full?'full':'partly booked')+' with '+o.map(x=>(wdJob(x.projectId)||{c:{name:'another job'}}).c.name).join(', ') : '');
+    cells.push(`<button type="button" data-wd="tap" data-pid="${pr.id}" data-d="${d}" class="${mine.length?'on':''}${d===today?' today':''}${d<today?' past':''}" aria-label="${esc(say)}" title="${esc(say)}"><b>${i}</b><small>${mine.length ? esc(mine[0].kind==='full'?'Full':mine[0].kind==='am'?'AM':mine[0].kind==='pm'?'PM':mine[0].minutes>=60&&mine[0].kind==='hours'?(mine[0].minutes/60)+'h':mine[0].minutes+'m') : o.length ? `<i class="${full?'full':''}"></i>` : ''}${insp ? '<i class="insp"></i>' : ''}</small></button>`);
   }
   return `<div class="wd-cal"><div class="wd-cal-head"><button type="button" class="btn ghost small" data-wd="month" data-pid="${pr.id}" data-v="-1" data-m="${first}" aria-label="Previous month">‹</button><b>${title}</b><button type="button" class="btn ghost small" data-wd="month" data-pid="${pr.id}" data-v="1" data-m="${first}" aria-label="Next month">›</button></div>
     <div class="wd-grid">${WD_DAYS.map(d=>`<em>${d}</em>`).join('')}${cells.join('')}</div>
-    <div class="wd-key"><span><i class="me"></i>This job</span><span><i></i>Another job, part of the day</span><span><i class="full"></i>Already full</span></div></div>`;
+    <div class="wd-key"><span><i class="me"></i>This job</span><span><i></i>Another job, part of the day</span><span><i class="full"></i>Already full</span>${(pr.inspections||[]).length ? '<span><i class="insp"></i>Inspection</span>' : ''}</div></div>`;
 }
 function workScheduleHTML(c, pr){
   const p = perms(), edit = !!p.calendarManage, days = wdFor(pr.id), today = ymd(new Date()), pk = wdPick(), rg = (STATE.wdRange && STATE.wdRange[pr.id]) || {};
@@ -13097,7 +13258,7 @@ function wdConflictView(x){
 function wdItems(from, to){      // work days, inspections, start dates and anything still open on the old calendar
   const out = wdLive().filter(w=>w.date>=from && w.date<=to).map(w=>{ const j = wdJob(w.projectId); return {date:w.date, t:wdMins(w.start), time:wdTimes(w), len:wdLenText(w), who:j.c.name, job:wdJobName(j.pr), note:w.note, addr:wdAddress(j.c, j.pr), pid:j.pr.id}; });
   DB.clients.forEach(c=>(c.projects||[]).forEach(pr=>{
-    (pr.inspections||[]).forEach(i=>{ if(i.date>=from && i.date<=to) out.push({date:i.date, t:wdMins(i.time), time:i.time ? wdClock(wdMins(i.time)) : '', len:'Inspection', who:c.name, job:wdJobName(pr), note:i.note||'', addr:wdAddress(c, pr), pid:pr.id, cls:'ins'}); });
+    (pr.inspections||[]).forEach(i=>{ if(i.date>=from && i.date<=to) out.push({date:i.date, t:wdMins(i.time), time:i.time ? wdClock(wdMins(i.time)) : '', len:'Inspection'+(i.result==='passed'?' passed':i.result==='failed'?' failed':''), who:c.name, job:wdJobName(pr), note:[pmtInsName(pr, i), i.note].filter(Boolean).join(', '), addr:wdAddress(c, pr), pid:pr.id, cls:'ins'}); });
     if(pr.startDate && pr.startDate>=from && pr.startDate<=to && !pr.completed && !wdFor(pr.id).length) out.push({date:pr.startDate, t:wdMins(pr.startTime), time:pr.startTime ? wdClock(wdMins(pr.startTime)) : '', len:'Job starts', who:c.name, job:wdJobName(pr), note:'work days not picked yet', addr:wdAddress(c, pr), pid:pr.id, cls:'ins'});
   }));
   DB.calendarEvents.forEach(e=>{ if(!e.work && !e.done && e.date>=from && e.date<=to) out.push({date:e.date, t:wdMins(e.time), time:e.time ? wdClock(wdMins(e.time)) : '', len:'Event', who:e.title, job:e.clientName||'', note:e.note||'', addr:'', pid:'', cls:'ins'}); });
@@ -14275,17 +14436,6 @@ Office@gsbconstructions.com`);
     await saveRecord(key, rec);
   }));
 
-  document.querySelectorAll('[data-action="add-inspection"]').forEach(el=>el.addEventListener('click', ()=>{
-    STATE.modal = {type:'inspection-form', cid:el.dataset.cid, pid:el.dataset.pid}; render();
-  }));
-  bindClick('save-inspection', async (el)=>{
-    const c=DB.clients.find(x=>x.id===el.dataset.cid), pr=c.projects.find(x=>x.id===el.dataset.pid);
-    pr.inspections.push({ id: uid(), date: val('ins-date'), time: val('ins-time'), note: val('ins-note') });
-    await saveRecord('clients', c);
-    pushNotification(`Inspection scheduled ${val('ins-date')} for ${pr.projectName || pr.description}.`);
-    STATE.modal=null; render();
-  });
-
   bindClick('add-team', ()=>{ STATE.modal = {type:'team-form'}; render(); });
   bindClick('save-team', async ()=>{
     const first = val('t-first'), last = val('t-last'), code = val('t-code'), role = val('t-role');
@@ -14712,7 +14862,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version">v2026.12.17-e</div>
+<div id="app-version">v2026.12.17-f</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
