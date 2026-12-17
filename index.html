@@ -592,6 +592,9 @@ body.ui .wr-label{font:600 14px Inter,sans-serif;text-transform:none;letter-spac
 .wd-grid button b{font:500 16px 'IBM Plex Mono',monospace;} .wd-grid button small{font:600 11px Inter,sans-serif;min-height:13px;} .wd-grid button.past{background:var(--wash);color:var(--faint);} .wd-grid button.today{border:2px solid var(--focus);} .wd-grid button.on{background:var(--good);border-color:var(--good);color:var(--white);}
 .wd-grid i,.wd-key i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--amber-line);background:linear-gradient(90deg,var(--amber-line) 50%,transparent 50%);} .wd-grid i.full,.wd-key i.full{background:var(--warn);border-color:var(--warn);} .wd-key i.me{border-radius:3px;background:var(--good);border-color:var(--good);}
 .wd-grid i.insp,.wd-key i.insp{width:9px;height:9px;border-radius:2px;border-color:var(--ink);background:var(--ink);margin-left:3px;} .wd-key i.insp{margin-left:0;}
+.jr-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0 12px;} .jr-big{border:1px solid var(--line);border-left:5px solid var(--good);border-radius:8px;padding:10px 14px;background:var(--white);display:flex;flex-direction:column;} .jr-big + .jr-big{border-left-color:var(--ink);} .jr-big.bad{border-left-color:var(--warn);} .jr-big b{font:600 24px 'IBM Plex Mono',monospace;} .jr-big.bad b{color:var(--warn);} .jr-big small,.jr-big span{font-size:13.5px;color:var(--muted);}
+.jr-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 28px;} .jr-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;} .jr-line b{font:500 14.5px 'IBM Plex Mono',monospace;white-space:nowrap;} .jr-line.tot{font-weight:700;} .jr-line.tot b{font-weight:700;} .jr-warn{margin:0 0 8px;} .jr-more{margin:12px 0 0;} .jr-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;}
+.jr-sum,.jr-cells{display:flex;flex-wrap:wrap;gap:6px 26px;} .jr-sum{margin:0 0 10px;} .jr-sum span,.jr-cells span{display:flex;flex-direction:column;font:500 14.5px 'IBM Plex Mono',monospace;} .jr-sum small,.jr-cells small{font:600 12.5px Inter,sans-serif;color:var(--muted);} .jr-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;width:100%;text-align:left;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;} .jr-name{display:flex;flex-direction:column;min-width:0;} .jr-name small,.jr-flag{font-size:13px;color:var(--muted);} .jr-cells,.jr-flag{flex:1 0 100%;}
 .pmt-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line);} .pmt-main{flex:1 1 220px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0;overflow-wrap:anywhere;} .pmt-main > span:not(.tag){font-size:14px;color:var(--muted);}
 .pmt-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;} .pmt-seg{display:inline-flex;border:1px solid var(--edge);border-radius:8px;overflow:hidden;} .pmt-seg button{min-height:44px;padding:0 12px;border:0;border-right:1px solid var(--edge);background:var(--white);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer;} .pmt-seg button:last-child{border-right:0;}
 .pmt-seg button.on{background:var(--brown);color:var(--white);} .pmt-seg button.on.submitted{background:var(--amber);} .pmt-seg button.on.approved{background:var(--good);} .wd-foot .pmt-del{margin-right:auto;color:var(--warn);}
@@ -629,7 +632,7 @@ body.ui .wr-label{font:600 14px Inter,sans-serif;text-transform:none;letter-spac
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.17-g';
+const APP_VERSION = 'v2026.12.17-h';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -12349,6 +12352,7 @@ function projectCardHTML(c, pr, opts){
       <div class="pj-secs">
         ${p.calendar ? pjSec(pr, 'sched', '📅 Work schedule', wdMeta(pr), workScheduleHTML(c, pr), false) : ''}
         ${pjSec(pr, 'permits', '📋 Permits &amp; inspections', pmtMeta(pr), permitsSectionHTML(c, pr), false)}
+        ${jrShow(pr) ? pjSec(pr, 'results', '📊 Job results', jrMeta(pr), jobResultsHTML(c, pr), false) : ''}
         ${pjSec(pr, 'docs', '📄 Documents', docsMeta, docsInner, false)}
         ${qbFull ? pjSec(pr, 'qb', '💵 QuickBooks &amp; payments', qbS.meta, qbFull, false) : ''}
         ${pr.contractId ? pjSec(pr, 'co', '✍️ Change orders', coMeta, changeOrdersSectionHTML(c, pr, p).replace(/^\s*<div class="section-label"[^>]*>Change Orders<\/div>/, ''), false) : ''}
@@ -12468,6 +12472,7 @@ function renderProjects(){
       <button data-subtab="projects:current" class="${tab==='current'?'active':''}">Current (${current.length})</button>
       <button data-subtab="projects:completed" class="${tab==='completed'?'active':''}">Completed (${completed.length})</button>
     </div>
+    ${tab==='completed' && completed.length ? jrListHTML() : ''}
     ${list.length ? `<input id="pj-search" class="pj-search" placeholder="🔍 Search a job or client" autocomplete="off" value="${esc(STATE.pjSearch||'')}">` : ''}
     ${list.length===0 ? emptyState('Nothing here yet','') : `<div class="pj-list">${list.map(x=>pjRowHTML(x.c, x.pr)).join('')}</div>`}
   `;
@@ -13101,6 +13106,103 @@ document.addEventListener('change', (ev)=>{      // picking a sub fills in what 
 document.addEventListener('change', (ev)=>{
   const el = ev.target; if(!el || !el.dataset || el.dataset.pmtCity===undefined || !STATE.user || !perms().stageToggle) return;
   const j = wdJob(el.dataset.pid); if(!j) return; j.pr.permitCity = el.value; saveRecord('clients', j.c); render();
+});
+
+/* ================= JOB RESULTS (hours, costs, profit) =================
+   Owner only. The numbers come from QuickBooks through the bridge (actions result, resultsDone), which only reads.
+   Nothing is kept on the device. The only things saved: estHours on the project, and the cost per crew hour on the server, behind the PIN. */
+const JR = { one:{}, rate:null, busy:{}, err:{}, all:null, allBusy:false, allErr:'' };
+function jrEst(pr){        // typed on the job, else the hours in the pricing calculator
+  const own = parseFloat(pr.estHours); if(own > 0) return own;
+  const f = pr.onsiteId && DB.onsite.find(x=>x.id===pr.onsiteId), h = f && f.pricingBreakdown && parseFloat(f.pricingBreakdown.laborHours); return h > 0 ? h : 0;
+}
+function jrPrice(pr){      // contract + signed change orders + hourly labor logged on an hourly job
+  const c = pr.contractId && DB.contracts.find(x=>x.id===pr.contractId), h = c && hourlyOf(c), f = h && hoursLogOwner(c);
+  return Math.round((projectCurrentTotal(pr) + (h ? ((f ? f.hoursLog : c.hoursLog)||[]).reduce((t,x)=>t+(parseFloat(x.hours)||0),0)*h.rate : 0))*100)/100;
+}
+/* r = what the bridge sent, rate = what a crew hour costs GSB, est = estimated hours */
+function jrCalc(r, rate, est){
+  const c2 = n=>Math.round((n+Number.EPSILON)*100)/100, h = r.hours, k = r.costs, loose = Math.max(0, h.crew - h.rated);
+  const noRate = loose > 0 && !(rate > 0), byHours = h.crew > 0 && !noRate;
+  const labor = byHours ? c2(h.ratedCost + loose*rate) : k.payroll;                     // never both: payroll is the same hours again
+  const costs = c2(k.materials + k.subs + k.other + labor), profit = c2(r.collected - costs), hours = c2(h.crew + h.subs);
+  return { labor, costs, profit, hours, pct: r.collected > 0 ? Math.round(profit/r.collected*1000)/10 : null, est: est||0, diff: est > 0 && hours > 0 ? c2(hours-est) : null,
+    laborMissing: noRate && !k.payroll, payrollSkipped: byHours && k.payroll ? k.payroll : 0 };
+}
+function jrHrs(n){ return (Math.round(n*100)/100).toLocaleString('en-US')+' hr'+(n===1?'':'s'); }
+function jrShow(pr){ return qbIsOwner() && (pr.contractSigned || pr.completed); }
+function jrTone(x){ return x.profit < 0 ? 'overdue' : x.laborMissing || !x.costs ? 'pending' : 'reviewed'; }
+function jrMeta(pr){ const r = JR.one[pr.id]; if(!r || !r.costs) return 'Hours, costs and profit'; const x = jrCalc(r, JR.rate, jrEst(pr)); return (x.hours ? jrHrs(x.hours)+' · ' : '')+(x.profit<0?'Loss ':'Profit ')+money(Math.abs(x.profit))+(x.laborMissing?' before labor':''); }
+function jrWarnings(r, x){
+  const w = [];
+  if(x.laborMissing) w.push('Crew labor is not in the costs yet. Type your cost per crew hour below.');
+  if(!r.hours.crew && !r.hours.subs) w.push('No hours on this job in QuickBooks. The time has to be approved in Workforce, sent to QuickBooks, and tied to this job.');
+  if(r.hours.onClient) w.push(jrHrs(r.hours.onClient)+' are on this client but not on a job, so they are not counted here.');
+  if(!r.costs.materials && !r.costs.subs && !r.costs.other) w.push('No bills or expenses are tied to this job in QuickBooks, so the profit looks too high.');
+  if(x.payrollSkipped) w.push('QuickBooks also has '+money(x.payrollSkipped)+' of payroll on this job. It is left out because labor is already counted from the hours.');
+  return w;
+}
+function jobResultsHTML(c, pr){
+  const at = `data-cid="${c.id}" data-pid="${pr.id}"`, r = JR.one[pr.id], busy = JR.busy[pr.id], err = JR.err[pr.id], est = jrEst(pr), own = parseFloat(pr.estHours) > 0;
+  const estBox = `<div class="field"><label for="jr-est-${pr.id}">Estimated crew hours${!own && est ? ' (from the calculator)' : ''}</label><input id="jr-est-${pr.id}" type="number" inputmode="decimal" min="0" step="0.5" data-jr-est ${at} value="${est||''}" placeholder="e.g. 80"></div>`;
+  const btn = `<button type="button" class="btn ${r?'ghost ':''}small" data-jr="load" ${at} ${busy?'disabled':''}>${busy ? 'Asking QuickBooks…' : r ? 'Refresh' : 'Get the numbers from QuickBooks'}</button>`;
+  if(!qbPin()) return `<div class="jr"><div class="subtle">Enter your QuickBooks PIN first: open <b>${esc(c.name)}</b> under People, Clients, and type it in the QuickBooks box.</div><div class="wd-row">${estBox}</div></div>`;
+  let body = '';
+  if(r && r.notSynced) body = `<div class="banner-note">This job isn't in QuickBooks yet, so there is nothing to read. Sync it from the client's page first.</div>`;
+  else if(r){
+    const x = jrCalc(r, JR.rate, est), price = jrPrice(pr), k = r.costs, line = (a, b, cls)=>`<div class="jr-line ${cls||''}"><span>${a}</span><b>${b}</b></div>`;
+    body = `<div class="jr-top"><div class="jr-big ${x.profit<0?'bad':''}"><small>${x.profit<0?'Loss':'Profit'}${x.laborMissing?' before labor':''}${pr.completed?'':' so far'}</small><b>${money(Math.abs(x.profit))}</b>${x.pct!==null?`<span>${Math.abs(x.pct)}% of what you collected</span>`:''}</div>
+      <div class="jr-big"><small>Hours worked</small><b>${jrHrs(x.hours)}</b><span>${x.diff===null ? (est ? 'Estimated '+jrHrs(est) : 'No estimate to compare') : x.diff===0 ? 'Right on the estimate' : jrHrs(Math.abs(x.diff))+(x.diff>0?' over':' under')+' the '+jrHrs(est)+' estimated'}</span></div></div>
+      ${jrWarnings(r, x).map(t=>`<div class="banner-note jr-warn">⚠ ${esc(t)}</div>`).join('')}
+      <div class="jr-cols"><div><div class="section-label">Money in</div>${line('Job price', money(price))}${line('Billed', money(r.billed))}${line('Collected', money(r.collected), 'tot')}${r.owed ? line('Still owed to you', money(r.owed)) : ''}</div>
+      <div><div class="section-label">Costs</div>${line('Materials', money(k.materials))}${line('Subs and outside labor', money(k.subs))}${line('Crew labor', x.laborMissing ? 'Not set' : money(x.labor))}${line('Other', money(k.other))}${line('Total', money(x.costs), 'tot')}</div></div>
+      ${r.hours.subs ? `<div class="subtle" style="margin:8px 0 0;">${jrHrs(r.hours.crew)} by your crew and ${jrHrs(r.hours.subs)} by subs who clock in. Subs' time is not added to crew labor: their bills already count.</div>` : ''}
+      ${k.lines.length ? `<details class="jr-more"><summary>Where the costs come from</summary>${k.lines.map(l=>line(esc(l.name)+(l.kind==='payroll' && x.payrollSkipped ? ' (not counted)' : ''), money(l.amount))).join('')}</details>` : ''}`;
+  }
+  return `<div class="jr">${body}${err ? `<div class="banner-note jr-warn">${esc(err)}</div>` : ''}
+    <div class="wd-row" style="margin-top:14px;align-items:flex-end;">${estBox}${r && !r.notSynced ? `<div class="field"><label for="jr-rate-${pr.id}">What one crew hour costs you ($)</label><input id="jr-rate-${pr.id}" type="number" inputmode="decimal" min="0" step="0.5" data-jr-rate ${at} value="${JR.rate||''}" placeholder="pay + taxes + insurance"></div>` : ''}${btn}</div>
+    ${r ? '<div class="subtle" style="margin:8px 0 0;font-size:13px;">Read from QuickBooks. Nothing there is changed. The cost per hour is used for every job.</div>' : ''}</div>`;
+}
+function jrFriendly(e){ return /unknown request/i.test(e.message||'') ? 'The QuickBooks connection needs its update before it can show job results.' : /fetch|load failed|network/i.test(e.message||'') ? 'QuickBooks isn\'t reachable right now. Try again.' : (e.message||'QuickBooks error'); }
+function jrPaint(){ if(safeToRerender()) render(); else STATE.pendingRender = true; }
+async function jrLoad(cid, pid){
+  if(JR.busy[pid] || !qbIsOwner()) return; JR.busy[pid] = true; JR.err[pid] = ''; render();
+  try{ const r = await qbCall('result', {clientId:cid, projectId:pid}); JR.one[pid] = r.result; JR.rate = r.laborCost||0; }catch(e){ JR.err[pid] = jrFriendly(e); }
+  JR.busy[pid] = false; jrPaint();
+}
+async function jrLoadAll(){
+  if(JR.allBusy || !qbIsOwner()) return; JR.allBusy = true; JR.allErr = ''; render();
+  try{ const r = await qbCall('resultsDone'); JR.all = r; JR.rate = r.laborCost||0; r.results.forEach(x=>{ if(x.costs) JR.one[x.projectId] = x; }); }catch(e){ JR.allErr = jrFriendly(e); }
+  JR.allBusy = false; jrPaint();
+}
+/* Projects, Completed tab: every finished job side by side, the worst one first */
+function jrListHTML(){
+  if(!qbIsOwner() || !qbPin()) return '';
+  const btn = `<button type="button" class="btn ${JR.all?'ghost ':''}small" data-jr="all" ${JR.allBusy?'disabled':''}>${JR.allBusy ? 'Asking QuickBooks, this can take a minute…' : JR.all ? 'Refresh' : 'Compare finished jobs'}</button>`;
+  let body = '';
+  if(JR.all){
+    const rows = [], out = []; JR.all.results.forEach(r=>{ const j = wdJob(r.projectId); if(!j) return; if(!r.costs){ out.push(esc(wdJobName(j.pr))+' ('+esc(j.c.name)+'): '+(r.notSynced ? 'not in QuickBooks' : esc(r.error||'could not be read'))); return; } rows.push({r, j, x:jrCalc(r, JR.rate, jrEst(j.pr))}); });
+    rows.sort((a,b)=>a.x.profit-b.x.profit); const add = f=>Math.round(rows.reduce((t,w)=>t+f(w),0)*100)/100, cell = (a, b)=>`<span><small>${a}</small>${b}</span>`, miss = rows.some(w=>w.x.laborMissing);
+    body = (rows.length ? `<div class="jr-sum">${cell('Collected', money(add(w=>w.r.collected)))}${cell('Costs', money(add(w=>w.x.costs)))}${cell((add(w=>w.x.profit)<0?'Loss':'Profit')+(miss?' before some labor':''), money(Math.abs(add(w=>w.x.profit))))}</div>
+      ${rows.map(w=>`<button type="button" class="jr-row" data-jr="open" data-pid="${w.j.pr.id}"><span class="jr-name"><b>${esc(wdJobName(w.j.pr))}</b><small>${esc(w.j.c.name)}</small></span><span class="tag ${jrTone(w.x)}">${w.x.profit<0?'Loss':'Profit'} ${money(Math.abs(w.x.profit))}${w.x.pct!==null?' · '+w.x.pct+'%':''}${w.x.laborMissing?' before labor':''}</span>
+        <span class="jr-cells">${cell('Price', money(jrPrice(w.j.pr)))}${cell('Collected', money(w.r.collected))}${cell('Costs', money(w.x.costs))}${cell('Hours', jrHrs(w.x.hours)+(w.x.est ? ' of '+jrHrs(w.x.est) : ''))}</span>${jrWarnings(w.r, w.x).length ? `<small class="jr-flag">⚠ ${esc(jrWarnings(w.r, w.x)[0])}</small>` : ''}</button>`).join('')}` : '<div class="subtle">None of the finished jobs are in QuickBooks yet.</div>')
+      + (out.length ? `<details class="jr-more"><summary>${out.length} job${out.length===1?'':'s'} not shown</summary>${out.map(t=>`<div class="jr-line"><span>${t}</span></div>`).join('')}</details>` : '') + (JR.all.left ? `<div class="subtle">Showing the newest finished jobs. ${JR.all.left} older one${JR.all.left===1?' is':'s are'} not shown.</div>` : '');
+  }
+  return `<div class="card jr"><div class="wd-up-head"><div class="home-section-title">How finished jobs turned out</div>${btn}</div>${body || '<div class="subtle" style="margin:0;">Hours, costs and profit for each job, from QuickBooks. The lowest profit comes first.</div>'}${JR.allErr ? `<div class="banner-note jr-warn">${esc(JR.allErr)}</div>` : ''}</div>`;
+}
+document.addEventListener('click', (ev)=>{
+  const el = ev.target.closest && ev.target.closest('[data-jr]'); if(!el || !qbIsOwner()) return;
+  if(el.dataset.jr==='load') return jrLoad(el.dataset.cid, el.dataset.pid);
+  if(el.dataset.jr==='all') return jrLoadAll();
+  if(el.dataset.jr==='open'){ const id = el.dataset.pid; (STATE.pjRowOpen || (STATE.pjRowOpen = {}))[id] = true; (STATE.pjOpen || (STATE.pjOpen = {}))[id+':results'] = true; render(); setTimeout(()=>{ const t = document.querySelector('[data-pjkey="'+id+':results"]'); if(t) window.scrollTo(0, Math.max(0, t.getBoundingClientRect().top + window.scrollY - 130)); }, 60); }
+});
+document.addEventListener('change', async (ev)=>{
+  const el = ev.target; if(!el || !el.dataset || !qbIsOwner()) return;
+  if(el.dataset.jrEst!==undefined){ const j = wdJob(el.dataset.pid), v = parseFloat(el.value); if(!j) return; j.pr.estHours = v > 0 ? v : ''; saveRecord('clients', j.c); jrPaint(); return; }
+  if(el.dataset.jrRate!==undefined){
+    const v = parseFloat(el.value)||0; if(v < 0 || v > 500){ alert('Type a cost per hour between 0 and 500.'); return; }
+    try{ JR.rate = (await qbCall('setLaborCost', {rate:v})).laborCost; showToast('✓ Cost per crew hour saved'); }catch(e){ JR.err[el.dataset.pid] = jrFriendly(e); }
+    jrPaint(); }
 });
 
 /* ================= WORK SCHEDULE =================
@@ -14879,7 +14981,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version">v2026.12.17-g</div>
+<div id="app-version">v2026.12.17-h</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
