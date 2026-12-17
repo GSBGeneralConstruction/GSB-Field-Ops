@@ -629,7 +629,7 @@ body.ui .wr-label{font:600 14px Inter,sans-serif;text-transform:none;letter-spac
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.17-f';
+const APP_VERSION = 'v2026.12.17-g';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -12913,12 +12913,14 @@ function warrantyForm(cid,pid){
 }
 
 /* ================= PERMITS =================
-   On the project (client record): permitList [{id, type, name, status needed/submitted/approved, number, submittedAt, approvedAt, by, subName, note}],
+   On the project (client record): permitList [{id, type, name, status needed/submitted/approved, number, submittedAt, approvedAt, by, subId, subName, subLicense, subHolder, note}],
    permitCity (only when picked by hand), noc {date, number}. Inspections stay in pr.inspections, now with permitId, permit (its name then) and result.
    Once permits are picked, pr.permitStatus (the progress bar) follows them: see pmtSync. Nothing here is ever sent to a city.
    City facts were read on the cities' own pages on PMT_CHECKED: update both together. */
 const PMT_CHECKED = '2026-12-17';
 const PMT_TYPES = { building:'Building', electrical:'Electrical', plumbing:'Plumbing', mechanical:'Mechanical (A/C)', roofing:'Roofing', windows:'Windows & doors', demo:'Demolition' };
+/* GSB holds only the GC license, so these need a licensed sub (Florida Statute 489.113). The category is the matching one in Vendors. */
+const PMT_TRADES = { electrical:'Electrician', plumbing:'Plumber', mechanical:'HVAC Technician', roofing:'Roofer' };
 const PMT_ST = { needed:['Needed','category'], submitted:['Submitted','pending'], approved:['Approved','reviewed'] };
 const BROWARD_FORM = 'Broward County Uniform Building Permit Application (revised 01-08-2026)';
 const PMT_CITIES = {
@@ -12947,6 +12949,10 @@ function pmtCityFrom(addr){
   Object.keys(PMT_CITIES).forEach(k=>{ const re = new RegExp('(?:^|[\\s,])(?:'+PMT_CITIES[k].re+')\\s*,?\\s*(?:(?:fl|fla|florida)\\b|\\d{5}|$)','ig'); let m; while((m = re.exec(a.trim()))){ if(m.index > at){ at = m.index; best = k; } if(!m[0]) break; } });
   return best;
 }
+function pmtSubs(type){      // subs from Vendors, the matching trade first
+  return DB.vendors.filter(v=>v.type==='subcontractor' || v.type==='both' || v.category===PMT_TRADES[type]).sort((a,b)=>(b.category===PMT_TRADES[type])-(a.category===PMT_TRADES[type]) || String(a.company||a.name).localeCompare(String(b.company||b.name)));
+}
+function pmtSubNeeds(x){ return !PMT_TRADES[x.type] ? '' : !x.subName ? 'Needs a licensed sub' : !x.subLicense ? 'Needs the sub\'s license #' : ''; }
 function pmtList(pr){ return Array.isArray(pr.permitList) ? pr.permitList : []; }
 function pmtName(x){ return x.type==='other' ? (x.name||'Other') : (PMT_TYPES[x.type]||x.type); }
 function pmtSync(pr){ const l = pmtList(pr); pr.permitStatus = !l.length ? 'not_required' : l.every(x=>x.status==='approved') ? 'approved' : l.some(x=>x.status==='submitted') ? 'sent' : 'needed'; }
@@ -12974,8 +12980,8 @@ function permitsSectionHTML(c, pr){
     ${ct && ct.noPermits ? `<div class="banner-note" style="margin:0 0 10px;">The contract for this job says permits are not included.</div>` : ''}
     <div class="wd-chips" role="group" aria-label="Permits needed">${Object.keys(PMT_TYPES).map(k=>`<button type="button" data-pmt="type" data-v="${k}" ${at} aria-pressed="${has(k)}" class="${has(k)?'on':''}">${has(k)?'✓ ':''}${esc(PMT_TYPES[k])}</button>`).join('')}<button type="button" data-pmt="other" ${at}>+ Other</button></div>` : '';
   const row = x=>{
-    const info = [x.number ? 'Permit # '+x.number : x.status==='approved' ? 'No permit # yet' : '', x.status==='approved' && x.approvedAt ? 'Approved '+fmtDate(x.approvedAt) : x.status!=='needed' && x.submittedAt ? 'Submitted '+fmtDate(x.submittedAt) : '', x.by==='sub' ? 'Pulled by '+(x.subName||'the sub') : ''].filter(Boolean).join(' · ');
-    return `<div class="pmt-row"><div class="pmt-main"><b>${esc(pmtName(x))}</b>${edit ? '' : ` <span class="tag ${PMT_ST[x.status][1]}">${PMT_ST[x.status][0]}</span>`}${info ? `<span>${esc(info)}</span>` : ''}${x.note ? `<span class="wd-note">${esc(x.note)}</span>` : ''}</div>
+    const info = [x.number ? 'Permit # '+x.number : x.status==='approved' ? 'No permit # yet' : '', x.status==='approved' && x.approvedAt ? 'Approved '+fmtDate(x.approvedAt) : x.status!=='needed' && x.submittedAt ? 'Submitted '+fmtDate(x.submittedAt) : '', PMT_TRADES[x.type] ? (x.subName ? 'Sub: '+x.subName+(x.subLicense ? ', license # '+x.subLicense : '') : '') : '', x.by==='sub' ? (PMT_TRADES[x.type] ? 'The sub pulls it' : 'Pulled by '+(x.subName||'the sub')) : ''].filter(Boolean).join(' · ');
+    return `<div class="pmt-row"><div class="pmt-main"><b>${esc(pmtName(x))}</b>${edit ? '' : ` <span class="tag ${PMT_ST[x.status][1]}">${PMT_ST[x.status][0]}</span>`}${info ? `<span>${esc(info)}</span>` : ''}${x.status!=='approved' && pmtSubNeeds(x) ? `<span class="tag pending">${esc(pmtSubNeeds(x))}</span>` : ''}${x.note ? `<span class="wd-note">${esc(x.note)}</span>` : ''}</div>
       ${edit ? `<div class="pmt-act"><div class="pmt-seg" role="group" aria-label="${esc(pmtName(x))} status">${Object.keys(PMT_ST).map(s=>`<button type="button" data-pmt="status" data-v="${s}" data-id="${x.id}" ${at} aria-pressed="${x.status===s}" class="${x.status===s?'on '+s:''}">${PMT_ST[s][0]}</button>`).join('')}</div><button type="button" class="btn ghost small" data-pmt="edit" data-id="${x.id}" ${at}>Details</button></div>` : ''}</div>`; };
   const cityBox = `<div class="section-label">Where to apply</div>
     ${edit ? `<div class="field" style="max-width:420px;margin:0 0 10px;"><label for="pmt-city-${pr.id}">City</label><select id="pmt-city-${pr.id}" data-pmt-city ${at}><option value="">${found ? 'From the address: '+esc(PMT_CITIES[found].n) : 'Pick the city'}</option>${Object.keys(PMT_CITIES).map(k=>`<option value="${k}" ${pr.permitCity===k?'selected':''}>${esc(PMT_CITIES[k].n)}</option>`).join('')}</select></div>` : ''}
@@ -13010,7 +13016,12 @@ function pmtEditForm(m){
       <div class="field"><label for="pmt-sub-at">Date submitted</label><input type="date" id="pmt-sub-at" value="${esc(x.submittedAt||'')}"></div>
       <div class="field"><label for="pmt-ok-at">Date approved</label><input type="date" id="pmt-ok-at" value="${esc(x.approvedAt||'')}"></div>
       <div class="field"><label for="pmt-by">Who pulls it?</label><select id="pmt-by"><option value="gsb">GSB</option><option value="sub" ${x.by==='sub'?'selected':''}>The sub</option></select></div>
-      <div class="field"><label for="pmt-subname">Sub's name (if a sub pulls it)</label><input id="pmt-subname" maxlength="80" value="${esc(x.subName||'')}"></div></div>
+      ${PMT_TRADES[x.type] ? '' : `<div class="field"><label for="pmt-subname">Sub's name (if a sub pulls it)</label><input id="pmt-subname" maxlength="80" value="${esc(x.subName||'')}"></div>`}</div>
+    ${PMT_TRADES[x.type] ? `<div class="section-label">Licensed sub</div><div class="subtle" style="margin:0 0 10px;">GSB's license is for general contracting, so this permit uses the sub's license.</div>
+    <div class="form-grid">${pmtSubs(x.type).length ? `<div class="field"><label for="pmt-sub">Pick from your subs</label><select id="pmt-sub"><option value="">Type it in</option>${pmtSubs(x.type).map(v=>`<option value="${esc(v.id)}" ${v.id===x.subId?'selected':''}>${esc(v.company||v.name)}${v.category ? ' ('+esc(v.category)+')' : ''}</option>`).join('')}</select></div>` : ''}
+      <div class="field"><label for="pmt-subname">Company name</label><input id="pmt-subname" maxlength="80" value="${esc(x.subName||'')}"></div>
+      <div class="field"><label for="pmt-sublic">License #</label><input id="pmt-sublic" maxlength="40" autocapitalize="characters" value="${esc(x.subLicense||'')}"></div>
+      <div class="field"><label for="pmt-subholder">License holder's name</label><input id="pmt-subholder" maxlength="80" value="${esc(x.subHolder||'')}"></div></div>` : ''}
     <div class="field"><label for="pmt-note">Note (optional)</label><input id="pmt-note" maxlength="300" placeholder="e.g. waiting on the engineer's letter" value="${esc(x.note||'')}"></div>
     <div class="wd-foot">${x.id ? `<button type="button" class="btn ghost pmt-del" data-pmt="del">Remove this permit</button>` : ''}<button type="button" class="btn ghost" data-action="close-modal">Cancel</button><button type="button" class="btn" data-pmt="save">Save</button></div>`;
 }
@@ -13067,7 +13078,9 @@ document.addEventListener('click', (ev)=>{
     const d = m.data, name = d.type==='other' ? val('pmt-name').trim() : ''; if(d.type==='other' && !name){ alert('Type what the permit is for.'); return; }
     const x = find(d.id) || {id:uid(), type:d.type}, isNew = !d.id, s = val('pmt-status'), sAt = val('pmt-sub-at'), oAt = val('pmt-ok-at');
     if(sAt && oAt && oAt < sAt){ alert('The approved date is before the submitted date.'); return; }
-    Object.assign(x, {number:val('pmt-number').trim(), by:val('pmt-by'), subName:val('pmt-subname').trim(), note:val('pmt-note').trim(), submittedAt:sAt, approvedAt:oAt}); if(name) x.name = name; setStatus(x, s);
+    Object.assign(x, {number:val('pmt-number').trim(), by:val('pmt-by'), subName:val('pmt-subname').trim(), ...(PMT_TRADES[d.type] ? {subId:document.getElementById('pmt-sub') ? val('pmt-sub') : '', subLicense:val('pmt-sublic').trim(), subHolder:val('pmt-subholder').trim()} : {}), note:val('pmt-note').trim(), submittedAt:sAt, approvedAt:oAt}); if(name) x.name = name; setStatus(x, s);
+    const v = x.subId && DB.vendors.find(y=>y.id===x.subId);      // remember the license on the sub, for the next job
+    if(v && perms().vendorsManage && ((x.subLicense && x.subLicense!==v.license) || (x.subHolder && x.subHolder!==v.licenseHolder))){ v.license = x.subLicense || v.license || ''; v.licenseHolder = x.subHolder || v.licenseHolder || ''; saveRecord('vendors', v); }
     return done(isNew ? add(x) : '✓ Saved'); }
   if(a==='noc-save'){ if(!val('noc-date')){ alert('Pick the date it was recorded.'); return; } pr.noc = {date:val('noc-date'), number:val('noc-number').trim()}; saveRecord('clients', c); STATE.modal = null; render(); return showToast('✓ Notice of Commencement saved'); }
   if(a==='noc-del'){ pr.noc = null; saveRecord('clients', c); STATE.modal = null; return render(); }
@@ -13080,6 +13093,10 @@ document.addEventListener('click', (ev)=>{
     saveRecord('clients', c); pmtInsDay(c, pr, i);
     if(moved) pushNotification(`Inspection ${old?'moved to':'scheduled'} ${i.date} for ${pr.projectName || pr.description}.`);
     STATE.modal = null; return render(); }
+}, true);
+document.addEventListener('change', (ev)=>{      // picking a sub fills in what we know about them
+  if(!ev.target || ev.target.id!=='pmt-sub') return; const v = DB.vendors.find(x=>x.id===ev.target.value), set = (id, t)=>{ const e = document.getElementById(id); if(e) e.value = t||''; };
+  set('pmt-subname', v && (v.company||v.name)); set('pmt-sublic', v && v.license); set('pmt-subholder', v && v.licenseHolder);
 }, true);
 document.addEventListener('change', (ev)=>{
   const el = ev.target; if(!el || !el.dataset || el.dataset.pmtCity===undefined || !STATE.user || !perms().stageToggle) return;
@@ -14862,7 +14879,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version">v2026.12.17-f</div>
+<div id="app-version">v2026.12.17-g</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
