@@ -195,6 +195,13 @@ body.jobsite #net-banner{display:none !important;}
 .rvp .login-card{max-width:460px;text-align:center;} .rvp h1{font:700 28px/1.2 Inter,Arial,sans-serif;margin:8px 0 6px;} .rvp h2{font:700 18px/1.3 Inter,Arial,sans-serif;margin:0 0 6px;}
 .rvp p{font-size:16px;line-height:1.55;margin:0 0 12px;} .rvp-btn{display:block;width:100%;min-height:50px;padding:14px 16px;border:0;border-radius:8px;background:var(--brown);color:#fff;font:700 16px/1.3 Inter,Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer;} .rvp-btn:disabled{opacity:.45;cursor:default;}
 .rvp-offer{margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:10px;text-align:left;} .rvp .login-card .rvp-chk{display:flex;align-items:center;gap:12px;min-height:48px;margin:0 0 12px;font:600 16px/1.4 Inter,Arial,sans-serif;text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer;}
+.rfp .login-card{max-width:540px;text-align:left;padding:28px 24px;} .rfp-brand{text-align:center;margin-bottom:18px;} .rfp-brand .login-logo{margin:0 auto 6px;} .rfp-brand b{display:block;font:700 18px/1.3 Inter,Arial,sans-serif;color:var(--ink);} .rfp-brand small{display:block;font-size:13.5px;color:var(--muted);line-height:1.5;} .rfp-brand a{color:var(--brown);font-weight:600;text-decoration:none;}
+.rfp h1{font:700 26px/1.2 Inter,Arial,sans-serif;margin:6px 0 8px;text-align:center;} .rfp h2{font:700 18px/1.3 Inter,Arial,sans-serif;margin:18px 0 8px;} .rfp p{font-size:16px;line-height:1.55;margin:0 0 12px;}
+.rfp ol{margin:0 0 12px;padding-left:22px;font-size:15.5px;line-height:1.5;} .rfp ol li{margin:0 0 6px;} .rfp-rules{border:1px solid var(--line);border-radius:10px;padding:12px 14px 4px;background:var(--cream,#FAF8F3);} .rfp-rules ol{font-size:14.5px;}
+.rfp .login-card .field label{font:600 15px/1.35 Inter,Arial,sans-serif;text-transform:none;letter-spacing:0;color:var(--ink);} .rfp .login-card input,.rfp .login-card textarea{font-size:16px;min-height:46px;} .rfp .login-card textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:6px;font:16px/1.4 Inter,Arial,sans-serif;min-height:90px;}
+.rfp .login-card .rvp-chk{display:flex;align-items:flex-start;gap:12px;min-height:48px;margin:4px 0 12px;font:600 16px/1.4 Inter,Arial,sans-serif;text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer;} .rfp .login-card .rvp-chk input{width:24px;height:24px;min-height:0;flex:none;margin:0;padding:0;}
+.rfp-code{font:700 26px/1.2 'IBM Plex Mono',monospace;letter-spacing:1px;text-align:center;padding:14px;border:2px dashed var(--brown);border-radius:10px;margin:6px 0 14px;color:var(--ink);overflow-wrap:anywhere;} .rfp-row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;} .rfp-row .rvp-btn{flex:1 1 150px;width:auto;}
+.rvp-btn.ghost{background:transparent;color:var(--brown);border:2px solid var(--brown);} .rfp #rfp-err,.rfp #rlp-err{color:var(--warn);font-size:14.5px;margin-top:8px;} .rfp-msg{font-size:14.5px;line-height:1.5;background:var(--cream,#FAF8F3);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 10px;white-space:pre-wrap;}
 .rvp .login-card .rvp-chk input{width:24px;height:24px;flex:none;margin:0;padding:0;} .rvp #rvp-done{margin:0;} .rvp #rvp-err{color:var(--warn);font-size:14px;margin-top:8px;} .rvp-foot{margin-top:20px;font-size:13px;color:var(--muted);}
 .wr-card.main{background:var(--brown,#7A6A45);border-color:var(--brown,#7A6A45);color:var(--on-accent,#fff);}
 .wr-card.main .wr-sub,.wr-card.main .wr-label{color:rgba(255,255,255,.85);}
@@ -290,7 +297,7 @@ table.hist td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align
 .co-quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 12px;}
 .banner-note{background:var(--brown-light);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--brown-dark);margin-bottom:18px;}
 .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:12px;}
-.photo-card{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;}
+.photo-card{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--white,#FFFFFF);}
 .photo-card img{width:100%;height:120px;object-fit:cover;display:block;background:var(--wash,#eee);}
 .photo-card .cap-wrap{padding:8px;}
 .photo-card input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:5px;font-size:12px;}
@@ -623,7 +630,7 @@ body.ui .wr-label{font:600 14px Inter,sans-serif;text-transform:none;letter-spac
 .jr-sum,.jr-cells{display:flex;flex-wrap:wrap;gap:6px 26px;} .jr-sum{margin:0 0 10px;} .jr-sum span,.jr-cells span{display:flex;flex-direction:column;font:500 14.5px var(--font);} .jr-sum small,.jr-cells small{font:600 12.5px Inter,sans-serif;color:var(--muted);} .jr-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;width:100%;text-align:left;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;} .jr-name{display:flex;flex-direction:column;min-width:0;} .jr-name small,.jr-flag{font-size:13px;color:var(--muted);} .jr-cells,.jr-flag{flex:1 0 100%;}
 .qt{margin:14px 0 4px;padding:12px 0 0;border-top:1px solid var(--line);} .qt-req,.qt-quote{border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;margin:10px 0 0;background:var(--white);} .qt-quote{border-left:5px solid var(--good);} .qt-cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 10px;}
 .qt-q-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 12px;flex-wrap:wrap;} .qt-q-top > span:first-child{display:flex;flex-direction:column;min-width:0;} .qt-q-top small{font-size:13px;color:var(--muted);overflow-wrap:anywhere;} .qt-price{font:600 20px var(--font);} .qt-sum{font-size:14px;margin:6px 0 0;}
-.qt-mail{white-space:pre-wrap;font-size:14px;background:var(--wash);border-radius:6px;padding:10px;margin:0 0 8px;max-height:320px;overflow:auto;overflow-wrap:anywhere;} .qt-cmp-head{font-weight:700;font-size:14px;margin:14px 0 0;} .qt-err{color:var(--warn);font-weight:600;margin:8px 0;min-height:1em;}
+.qt-mail{white-space:pre-wrap;font-size:14px;background:var(--wash);border-radius:6px;padding:10px;margin:0 0 8px;max-height:320px;overflow:auto;overflow-wrap:anywhere;} .qt-lines{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:var(--radius);padding:2px 12px;margin:0 0 12px;} .qt-sec{font-weight:600;font-size:13.5px;color:var(--muted);margin:10px 0 0;} .qt-prev.empty{color:var(--muted);font-style:italic;} .qt-cmp-head{font-weight:700;font-size:14px;margin:14px 0 0;} .qt-err{color:var(--warn);font-weight:600;margin:8px 0;min-height:1em;}
 .qt-back{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;} .qt-box{background:var(--white);color:var(--ink);border-radius:var(--radius);max-width:640px;width:100%;padding:22px 24px;} .qt-box textarea{width:100%;}
 .qt-subs{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;max-height:260px;overflow:auto;} .qt-subs .chk,.qt-box > .chk{min-height:44px;display:flex;align-items:center;gap:8px;} .qt-subs .chk.off{opacity:.6;} .qt-subs small{color:var(--muted);}
 .pmt-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line);} .pmt-main{flex:1 1 220px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0;overflow-wrap:anywhere;} .pmt-main > span:not(.tag){font-size:14px;color:var(--muted);}
@@ -882,6 +889,24 @@ body.ui .jsum-src{font-size:13px;margin:8px 0 0;} body.ui .jsum-g{display:grid;g
 body.ui .jsum .jr-line.mute{color:var(--muted);} body.ui .jsum .jr-line.good b{color:var(--good);} body.ui .jsum .jr-line.bad b{color:var(--warn);} body.ui .jsum textarea{width:100%;}
 body.ui .jsum-ph{display:flex;flex-wrap:wrap;gap:10px;} body.ui .jsum-ph figure{margin:0;width:128px;} body.ui .jsum-ph img{width:100%;height:96px;object-fit:cover;border:1px solid var(--line);border-radius:var(--radius);background:#fff;display:block;} body.ui .jsum-ph figcaption{font-size:12.5px;color:var(--muted);margin-top:3px;}
 @media (max-width:760px){ body.ui .jsum-bs{grid-template-columns:repeat(2,minmax(0,1fr));} body.ui .jsum-g{grid-template-columns:minmax(0,1fr);} }
+/* Billing boxes on a project (Fix 1, Dec 21 2026): theme colors only, one look per state, readable in dark and light */
+body.ui .pj-bill{background:var(--soft);border-color:var(--line);border-radius:var(--radius);} body.ui .pj-bill-head{font-size:14px;} body.ui .pj-bill-head b{font-weight:600;} body.ui .pj-bill-next{font-size:13.5px;color:var(--ink-2);}
+body.ui .pj-pays{gap:6px;padding:2px 2px 4px;} body.ui .pj-pay{flex:1 0 94px;min-width:0;gap:4px;padding:10px 4px;border-radius:var(--radius);background:var(--white);border:1px solid var(--line);color:var(--ink);}
+body.ui .pj-pay b{font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);} body.ui .pj-pay small{font-size:12.5px;font-weight:600;color:var(--muted);}
+body.ui .pj-pay-dot{width:26px;height:26px;font-size:12.5px;}
+body.ui .pj-pay.paid{background:var(--good-bg);border-color:var(--good);} body.ui .pj-pay.paid small{color:var(--good);} body.ui .pj-pay.paid .pj-pay-dot{background:var(--good);color:var(--white);}
+body.ui .pj-pay.sent{background:var(--info-bg);border-color:var(--info);} body.ui .pj-pay.sent small{color:var(--info);} body.ui .pj-pay.sent .pj-pay-dot{background:var(--info);color:var(--white);}
+body.ui .pj-pay.billed{background:var(--amber-bg);border-color:var(--amber-line);} body.ui .pj-pay.billed .pj-pay-dot{background:var(--amber);color:var(--white);}
+body.ui .pj-pay.missing{background:var(--warn-bg);border-color:var(--warn);} body.ui .pj-pay.missing small{color:var(--warn);} body.ui .pj-pay.missing .pj-pay-dot{background:var(--warn);color:var(--white);}
+body.ui .pj-pay.next{background:var(--white);border:2px solid var(--brown);animation:none;box-shadow:0 0 0 3px var(--brown-light);} body.ui .pj-pay.next .pj-pay-dot{background:var(--brown);color:var(--on-accent);}
+body.ui .pj-pay.todo{background:transparent;border:1px dashed var(--edge);} body.ui .pj-pay.todo b{color:var(--ink-2);} body.ui .pj-pay.todo .pj-pay-dot{background:var(--wash);color:var(--muted);box-shadow:inset 0 0 0 1px var(--edge);}
+body.ui .pj-pay .btn.small:not(.paper *){padding:6px 12px;font-size:13.5px;min-height:40px;}
+body.ui .pw-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0;} body.ui .pw-card{border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin:0 0 12px;background:var(--white);}
+body.ui .pw-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:8px;} body.ui .pw-top b{display:block;font-size:15.5px;} body.ui .pw-top small{font-size:13px;color:var(--muted);}
+body.ui .pw-unk{font-size:14px;color:var(--ink-2);background:var(--amber-bg);border-radius:var(--radius);padding:8px 10px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+body.ui table.pw-t{width:100%;border-collapse:collapse;font-size:14px;} body.ui .pw-t th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line);} body.ui .pw-t td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere;}
+body.ui .pw-t td:first-child{width:24%;color:var(--muted);} body.ui .pw-t tr.same td{color:var(--muted);} body.ui .pw-t tr.same b{font-weight:500;} body.ui .pw-why{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;}
+@media (max-width:600px){ body.ui .pw-t tr{display:grid;grid-template-columns:1fr;} body.ui .pw-t th{display:none;} body.ui .pw-t td:first-child{width:auto;font-weight:600;color:var(--ink-2);border-bottom:none;padding-bottom:0;} body.ui .pw-t td:nth-child(2)::before{content:'Now: ';color:var(--muted);} body.ui .pw-t td:nth-child(2){border-bottom:none;padding-bottom:0;} body.ui .pw-t td:nth-child(3)::before{content:'New: ';color:var(--muted);font-weight:400;} }
 body.ui .wdp0{--pc:var(--edge);} body.ui .wdp1{--pc:var(--job-1);} body.ui .wdp2{--pc:var(--job-2);} body.ui .wdp3{--pc:var(--job-3);} body.ui .wdp4{--pc:var(--job-4);} body.ui .wdp5{--pc:var(--job-5);} body.ui .wdp6{--pc:var(--job-6);}
 body.ui .wdl-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px;}
 body.ui .wdl-stat{border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;background:var(--white);}
@@ -1008,7 +1033,7 @@ body.ui button.bell{background:none;border:0;padding:0;}
 </style>
 </head>
 <body>
-<script>function isPublicLink(){ const q = new URLSearchParams(location.search); return !!(q.get('sign') || q.get('review')); }   /* a page a client opens from an email: signing link or review link. No login, no render() */
+<script>function isPublicLink(){ const q = new URLSearchParams(location.search); return !!(q.get('sign') || q.get('review') || q.get('refer') || q.get('ref')); }   /* a page a client opens from an email: signing link or review link. No login, no render() */
 document.body.className = isPublicLink() ? 'public' : 'ui';      /* ui = our own screens; public = a client's page */
 function themeWanted(){ let t=''; try{ t = localStorage.getItem('gsb-theme')||''; }catch(e){} if(t!=='light' && t!=='dark') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; return t; }   /* per device; nothing saved = follow the device */
 function themeApply(){
@@ -1027,7 +1052,7 @@ themeApply(); try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.18-u';
+const APP_VERSION = 'v2026.12.21-d';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -1449,7 +1474,7 @@ En signant ci-dessous, les deux parties reconnaissent avoir lu et compris les co
 function roleByKey(key){ return DB.roles.find(r=>r.key===key) || {key, label:key, perms:{}}; }
 function roleLabel(key){ return roleByKey(key).label; }
 
-let DB = { vendors:[], onsite:[], estimates:[], clients:[], contracts:[], notifications:[], team:[], roles:[], calendarEvents:[], legalDocs:[], legalDocSettings:[], materials:[], changeOrders:[], onsiteDrafts:[], cloudFiles:[], quoteRequests:[], trash:[], reviewLinks:[], referrals:[], coWork:[] };
+let DB = { vendors:[], onsite:[], estimates:[], clients:[], contracts:[], notifications:[], team:[], roles:[], calendarEvents:[], legalDocs:[], legalDocSettings:[], materials:[], changeOrders:[], onsiteDrafts:[], cloudFiles:[], quoteRequests:[], trash:[], reviewLinks:[], refCodes:[], refLeads:[], referrals:[], coWork:[] };
 let STATE = { user:null, view:'home', subtab:{onsite:'new', projects:'current', vendors:'all'}, activeOnsiteId:null, activeClientId:null,
               modal:null, notifOpen:false, loaded:false, sigCtx:null, sigDrawing:false, newOnsitePhotos:[], newOnsiteBeforePhotos:[], newPermitPhoto:null, newGenericPhoto:null, newGenericPhotos:[], newPlanFiles:[], newDraftId:null, sketchClipboard:null, todayFilter:null, bootMsg:'Starting up…', sketchEditor:null, newOnsiteFloorPlan:null, pricingCalcOnsiteId:null };
 
@@ -1494,7 +1519,7 @@ function startLiveUpdates(){
   if(window._liveStarted || !fbDb) return; window._liveStarted = true;
   STATE.pendingRender = false;
   setInterval(()=>{ if(STATE.pendingRender && STATE.user && safeToRerender()){ STATE.pendingRender=false; render(); } }, 2500);
-  ['notifications','contracts','estimates','clients','onsite','changeOrders','onsiteDrafts','calendarEvents','referrals','reviewLinks','coWork'].forEach(k=>{
+  ['notifications','contracts','estimates','clients','onsite','changeOrders','onsiteDrafts','calendarEvents','referrals','reviewLinks','refLeads','coWork'].forEach(k=>{
     let first = true;
     fbDb.collection(FS_PREFIX+KEYS[k]).onSnapshot(snap=>{
       if(first){ first = false; return; }          // the first snapshot is just what we already loaded
@@ -2111,8 +2136,8 @@ document.addEventListener('click', async (e)=>{
 });
 
 /* ================= STORAGE ================= */
-const KEYS = {vendors:'vendors', onsite:'onsite-estimates', estimates:'estimates', clients:'clients', contracts:'contracts', notifications:'notifications', team:'team', roles:'roles', calendarEvents:'calendar-events', legalDocs:'legal-docs', legalDocSettings:'legal-doc-settings', materials:'materials', changeOrders:'change-orders', onsiteDrafts:'onsite-drafts', cloudFiles:'cloud-files', quoteRequests:'quote-requests', trash:'trash', reviewLinks:'review-links', referrals:'referrals', coWork:'co-work'};
-const RECORD_ID_FIELD = {vendors:'id', onsite:'id', estimates:'id', clients:'id', contracts:'id', notifications:'id', team:'id', roles:'key', calendarEvents:'id', legalDocs:'id', legalDocSettings:'id', materials:'id', changeOrders:'id', onsiteDrafts:'id', cloudFiles:'id', quoteRequests:'id', trash:'id', reviewLinks:'id', referrals:'id', coWork:'id'};
+const KEYS = {vendors:'vendors', onsite:'onsite-estimates', estimates:'estimates', clients:'clients', contracts:'contracts', notifications:'notifications', team:'team', roles:'roles', calendarEvents:'calendar-events', legalDocs:'legal-docs', legalDocSettings:'legal-doc-settings', materials:'materials', changeOrders:'change-orders', onsiteDrafts:'onsite-drafts', cloudFiles:'cloud-files', quoteRequests:'quote-requests', trash:'trash', reviewLinks:'review-links', referrals:'referrals', refCodes:'ref-codes', refLeads:'ref-leads', coWork:'co-work'};
+const RECORD_ID_FIELD = {vendors:'id', onsite:'id', estimates:'id', clients:'id', contracts:'id', notifications:'id', team:'id', roles:'key', calendarEvents:'id', legalDocs:'id', legalDocSettings:'id', materials:'id', changeOrders:'id', onsiteDrafts:'id', cloudFiles:'id', quoteRequests:'id', trash:'id', reviewLinks:'id', referrals:'id', refCodes:'id', refLeads:'id', coWork:'id'};
 const FS_PREFIX = 'gsb-data-';
 const ORIG_FS_PREFIX = FS_PREFIX;
 // // each key now gets its OWN Firestore collection (e.g. gsb-data-clients) — one document per record, not one shared blob
@@ -2174,7 +2199,7 @@ function contractContentFingerprint(c){
     pl: c.payLabels ? stableStringify(c.payLabels) : undefined, county: c.county || undefined,
     sn: siteNotesOf(c).length ? stableStringify(siteNotesOf(c)) : undefined, np: c.noPermits ? 1 : undefined,
     fr: (c.scopeFr && Object.values(c.scopeFr).some(v=>v && String(v).trim())) ? stableStringify(c.scopeFr) : undefined,
-    hl: hourlyOf(c) ? hourlyOf(c).rate : undefined, lg: legalSentMark(c),
+    hl: hourlyOf(c) ? hourlyOf(c).rate : undefined, lg: legalSentMark(c), pf: payFrUsed(c),
     wk: c.weekend ? c.weekend.rate : undefined,      // only contracts with the weekend clause
   }));
 }
@@ -3298,7 +3323,7 @@ async function pullFromCloud(manual){
   try{
     const pend = new Set((await OB.all()).map(x=>x.key));
     let draftsChanged = false, otherChanged = false;
-    for(const k of ['onsiteDrafts','onsite','estimates','clients','contracts','changeOrders','calendarEvents','referrals','reviewLinks','coWork']){
+    for(const k of ['onsiteDrafts','onsite','estimates','clients','contracts','changeOrders','calendarEvents','referrals','reviewLinks','refLeads','coWork']){
       const tPull = Date.now();
       let remote; try{ remote = await restList(FS_PREFIX+KEYS[k]); }catch(e){ if(k==='onsiteDrafts') STATE.pullStatus = 'Could not read drafts from the cloud: '+(e.message||e); continue; }
       if(k==='onsiteDrafts') STATE.pullStatus = remote.length+' draft'+(remote.length===1?'':'s')+' found in the cloud';
@@ -3615,10 +3640,11 @@ function emailSendConfigured(){
   return !!(c.serviceId && c.templateId && c.publicKey);
 }
 /* a clean, centered email: brand header, easy-to-read paragraphs, one big button, small footer. Same words and same link as the message. */
-function emailLayoutHTML(text, link, linkLabel){
+function emailLayoutHTML(text, link, linkLabel, more){
   const F = "font-family:Arial,Helvetica,sans-serif;";
   const P = F+"margin:0 0 16px;font-size:15px;line-height:1.6;color:#2b2b2b;font-weight:normal;text-align:left;";
-  const btn = (l)=>`<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 8px;"><tr><td style="background:#6B4F2A;border-radius:8px;"><a href="${esc(l)}" style="${F}display:inline-block;padding:14px 30px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;">${esc(linkLabel||'Open & Sign')}</a></td></tr></table>
+  more = (Array.isArray(more) ? more : []).filter(x=>x && x.link);      // extra buttons: each one goes where its link sits in the text
+  const btn = (l, lab, bg)=>`<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 8px;"><tr><td style="background:${bg||'#6B4F2A'};border-radius:8px;"><a href="${esc(l)}" style="${F}display:inline-block;padding:14px 30px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;">${esc(lab||linkLabel||'Open & Sign')}</a></td></tr></table>
     <div style="${F}font-size:12px;line-height:1.5;color:#8a8273;margin:0 0 18px;font-weight:normal;">Button not working? Copy this link into your browser:<br><a href="${esc(l)}" style="color:#6B4F2A;word-break:break-all;">${esc(l)}</a></div>`;
   const paras = String(text||'').replace(/\r/g,'').split(/\n\s*\n/);
   let body = '';
@@ -3630,10 +3656,11 @@ function emailLayoutHTML(text, link, linkLabel){
         const m = l.match(/^([A-Z][A-Za-zÀ-ÿ '’\\/-]{2,40}:)(\s.*)$/);                  // "Total Price: $115,312" → label in bold
         return m ? `<b style="font-weight:bold;color:#1d1d1d;">${esc(m[1])}</b>${esc(m[2])}` : esc(l);
       }).join('<br>')}</p>`); buf = []; } };
-    lines.forEach(l=>{ if(link && l.trim()===link){ flush(); out.push(btn(link)); } else buf.push(l); });
+    lines.forEach(l=>{ const x = more.find(y=>l.trim()===y.link); if(link && l.trim()===link){ flush(); out.push(btn(link)); } else if(x){ flush(); out.push(btn(x.link, x.label, x.bg)); } else buf.push(l); });
     flush(); body += out.join('');
   });
   if(link && String(text||'').indexOf(link) < 0) body += btn(link);
+  more.forEach(x=>{ if(String(text||'').indexOf(x.link) < 0) body += btn(x.link, x.label, x.bg); });
   return `<div style="background:#F4F1EA;padding:24px 10px;margin:0;width:100%;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;margin:0 auto;background:#ffffff;border:1px solid #E5DFD3;border-radius:10px;border-collapse:separate;">
     <tr><td style="background:#6B4F2A;border-radius:10px 10px 0 0;padding:18px 28px;${F}font-size:17px;font-weight:bold;letter-spacing:.5px;color:#ffffff;text-align:left;">GSB GENERAL CONSTRUCTION INC.</td></tr>
@@ -3641,10 +3668,10 @@ function emailLayoutHTML(text, link, linkLabel){
     <tr><td style="padding:14px 28px 22px;border-top:1px solid #EFEAE0;${F}font-size:12px;line-height:1.6;color:#8a8273;font-weight:normal;text-align:left;">GSB General Construction Inc. · 13311 SW 9th Pl, Davie, FL 33325<br>954-605-4746 · Office@gsbconstructions.com · FL License #CGC1539336</td></tr>
   </table></div>`;
 }
-async function sendEmailDirect({to, toName, subject, text, link, linkLabel}){
+async function sendEmailDirect({to, toName, subject, text, link, linkLabel, more}){
   const c = legalSlotSettings('emailjs');
   if(!(c.serviceId && c.templateId && c.publicKey)) throw new Error('not-configured');
-  const html = emailLayoutHTML(text, link, linkLabel);
+  const html = emailLayoutHTML(text, link, linkLabel, more);
   const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
     method:'POST', headers:{'Content-Type':'application/json'},
     body: JSON.stringify({ service_id:c.serviceId, template_id:c.templateId, user_id:c.publicKey,
@@ -3653,7 +3680,7 @@ async function sendEmailDirect({to, toName, subject, text, link, linkLabel}){
   });
   if(!r.ok){ throw new Error((await r.text()) || ('Error '+r.status)); }
 }
-function openSendLinkDialog({title, email, subject, body, link, onEmail, toName, linkLabel}){
+function openSendLinkDialog({title, email, subject, body, link, onEmail, toName, linkLabel, more}){
   const old = document.getElementById('send-link-overlay'); if(old) old.remove();
   const ov = document.createElement('div');
   ov.id = 'send-link-overlay';
@@ -3688,7 +3715,7 @@ function openSendLinkDialog({title, email, subject, body, link, onEmail, toName,
     if(!emailSendConfigured()){ note('One-time setup needed: go to the Contracts page → "Email Sending Setup" and paste in your 3 codes. Until then, use "Open in Email App Instead" or Copy Message.'); return; }
     const btn = $('sl-send'); btn.disabled = true; btn.textContent = 'Sending…';
     try{
-      await sendEmailDirect({to, toName, subject, text:$('sl-body').value, link, linkLabel});
+      await sendEmailDirect({to, toName, subject, text:$('sl-body').value, link, linkLabel, more});
       if(onEmail) onEmail(to, 'send');
       btn.textContent = '✓ Sent!'; note('Email sent to '+to+'.');
       setTimeout(closeDlg, 1200);
@@ -8838,7 +8865,7 @@ function render(){
   if(STATE.gateOn) return;   // the device check screen stays up until the code is typed in
   if(!STATE.loaded){ app.innerHTML = `<div class="boot-screen"><div class="boot-spinner"></div><div class="name">GSB Field Ops</div><div id="boot-status">${STATE.bootMsg||'Starting up…'}</div>${jsCanStart() ? `<button class="btn ghost small" style="margin-top:18px;" onclick="jobsiteBoot(true)">📴 On the job site? Skip loading</button>` : ''}</div>`; return; }
   if(!STATE.user){ prefsApply(); app.innerHTML = renderLogin(); attachLoginHandlers(); app.dataset.rendered = '1'; obPlace(); return; }
-  normalizeDB(); wdFollowLink(); prefsApply(); try{ if(STATE.user && STATE.loaded) trashPurgeOld(); }catch(e){}
+  normalizeDB(); wdFollowLink(); prefsApply(); try{ if(STATE.user && STATE.loaded) trashPurgeOld(); }catch(e){} try{ if(STATE.user && STATE.loaded && !(window._refEC > Date.now()-60000)){ window._refEC = Date.now(); refEarnCheck(); } }catch(e){}
   const p = perms();
   try{
   const _nav = navBarsHTML();
@@ -9108,6 +9135,10 @@ async function bootSequence(){
   if(signToken){ await loadPublicSignPage(signToken); return; }
   const reviewToken = new URLSearchParams(window.location.search).get('review');
   if(reviewToken){ await loadPublicReviewPage(reviewToken); return; }
+  const referToken = new URLSearchParams(window.location.search).get('refer');
+  if(referToken){ await loadPublicReferPage(referToken); return; }
+  const friendCode = new URLSearchParams(window.location.search).get('ref');
+  if(friendCode){ await loadPublicFriendPage(friendCode); return; }
   if(jsWanted() && jsCanStart()){ jobsiteBoot(false); return; }
   if(!COMPANY_GATE_ENABLED){ loadAll(); return; }
   if(fbAuth.isSignInWithEmailLink(window.location.href)){
@@ -9322,7 +9353,7 @@ const NOTIF_TYPES = [   // kinds of notifications; older ones have no type, so t
   ['edited',     'Worksheet edited',   'Someone changed a worksheet',                    /edited the worksheet/i],
   ['quote',      'Quote from a sub',   'A sub replied to a quote request',               /Quote from/i],
   ['inspection', 'Inspections',        'Scheduled, moved, passed or failed',             /^\s*Inspection/i],
-  ['referral',   'Referral program',   'A client signed up from the review page',        /joined the referral program/i],
+  ['referral',   'Referral program',   'Sign-ups, leads from referral links, rewards earned', /joined the referral program|referral link|earned .*needs to be paid/i],
 ];
 function notifType(n){ if(n && n.type && NOTIF_TYPES.some(t=>t[0]===n.type)) return n.type; const t = NOTIF_TYPES.find(x=>x[3].test(String((n && n.msg) || ''))); return t ? t[0] : 'other'; }
 const MENU_PAGES = ['home','onsite','materials','legaldocs','schedule','today','projects','sketches','clients','vendors','team','reviews','referrals'];   // default order
@@ -9421,6 +9452,7 @@ function renderSettings(){
       ${p.clients ? setRow('Sort clients', '', setSelect('sort.clients', pr.sort.clients, [['name','By client name'],['new','Newest first']])) : ''}</section>
     ${notifs}
     ${trashSectionHTML()}
+    ${owner ? `<section class="set-card"><div class="set-h"><div><h2>Payment wording</h2><small>The "due when ..." words on each contract's payments, made from each job's own work. See what every unsigned contract would say before anything changes.</small></div><button type="button" class="btn ghost small" data-pw="open">See the wording for each job</button></div></section>` : ''}
     ${company}
     <div class="set-foot"><button type="button" class="btn ghost" data-set-reset="all">Reset all my settings</button><span class="subtle">GSB Field Ops ${APP_VERSION}</span></div>`;
 }
@@ -10809,10 +10841,10 @@ function payJobFacts(x){
   const trim = /\bdoors?\b|mou?lding|casing|baseboard|\btrim\b/i.test(scope) || has('door','base','trim'), finishOnly = !build && (!!stage || trim || has('paint','floor','wallTile','shelf','cab','counter') || /paint/i.test(scope) || demo);
   // which inspections: from the permits picked; before any are picked, from the kind of work
   const rough = permits && (list.length ? list.some(q=>['building','electrical','plumbing','mechanical'].includes(q.type)) : !finishOnly);
-  return { permits, rough, demo, drywall, trim, build, stage: stage ? stage.due : '' };
+  return { permits, rough, demo, drywall, trim, build, stage: stage ? stage.due : '', skNew, skDemo, f, pr, names, list };
 }
 /* "when is it due" wording that fits THIS job and how many payments it has. Stages of the job only, never dates (a moved date would change a contract already sent). Every phrase needs its French in PAY_WORDING_FR. */
-function autoPayLabels(job, pay){
+function autoPayLabelsV1(job, pay){      // the wording before Fix 3; still used until Sam turns the new wording on
   const k = payJobFacts(job), ks = pay ? payKeys(pay) : ['p1','p2','p3','p4','p5','p6','p7'], o = {p1:'',p2:'',p3:'',p4:'',p5:'',p6:'',p7:''}, mid = [];
   if(k.rough) mid.push(k.demo ? 'due after demolition is done and the rough inspections pass' : 'due after the rough inspections pass');
   else if(k.build) mid.push(k.demo ? 'due after demolition and the rough work are done' : 'due after the rough work is done');
@@ -10824,8 +10856,141 @@ function autoPayLabels(job, pay){
   ks.forEach((key,i)=>{ o[key] = i===0 ? 'due at signing of this contract' : i===ks.length-1 ? (k.permits ? 'due after the final inspection passes' : 'due when the work is complete') : i===1 ? 'due when the job starts' : (mid[i-2]||''); });
   return o;
 }
+/* ================= PAYMENT WORDING FROM THE JOB'S OWN STAGES (Fix 3, Dec 21 2026) =================
+   The amounts and the number of payments never change here: only the "due when ..." words. Each job's stages come from its scope text, the worksheet's
+   materials, the sketch, the permits picked and the work schedule. A job the app doesn't recognize can get an AI suggestion (Gemini, through the
+   google-bridge server, PIN needed), saved on the contract as payAi. Turned on by Sam (legalDocSettings/pay-wording v2) after he saw the preview. */
+const PAY_PH = [      // in the order the work happens. end = the wording for the last payment when this is the last stage and there's no final inspection
+  { id:'demo', en:'due when demolition is complete', fr:'exigible une fois la démolition terminée', end:'due when demolition is complete and the debris is hauled away', endFr:'exigible une fois la démolition terminée et les débris enlevés' },
+  { id:'windel', en:'due when the windows are delivered', fr:'exigible à la livraison des fenêtres', minor:1 },
+  { id:'cabdel', en:'due when the cabinets are delivered', fr:'exigible à la livraison des armoires', minor:1 },
+  { id:'frame', en:'due when the new walls are framed', fr:'exigible une fois la charpente des nouveaux murs terminée' },
+  { id:'block', en:'due when the new block walls are built', fr:'exigible une fois les nouveaux murs de blocs construits' },
+  { id:'rough', en:'due after the rough inspections pass', fr:'exigible après la réussite des inspections préliminaires' },
+  { id:'drywall', en:'due when the drywall is installed', fr:'exigible après l\'installation des cloisons sèches', end:'due when the drywall is finished and the job is complete', endFr:'exigible une fois les cloisons sèches terminées et les travaux achevés' },
+  { id:'grid', en:'due when the ceiling grid is installed', fr:'exigible après l\'installation de la structure du plafond suspendu' },
+  { id:'ceiltile', en:'due when the ceiling tiles are installed', fr:'exigible après la pose des tuiles de plafond', end:'due when the ceiling tiles are installed and the job is complete', endFr:'exigible une fois les tuiles de plafond posées et les travaux terminés' },
+  { id:'win', en:'due when the windows are installed', fr:'exigible après l\'installation des fenêtres', end:'due when the windows are installed and the job is complete', endFr:'exigible une fois les fenêtres installées et les travaux terminés' },
+  { id:'cab', en:'due when the cabinets are installed', fr:'exigible après l\'installation des armoires', end:'due when the cabinets are installed and the job is complete', endFr:'exigible une fois les armoires installées et les travaux terminés' },
+  { id:'counter', en:'due when the countertops are installed', fr:'exigible après l\'installation des comptoirs', end:'due when the countertops are installed and the job is complete', endFr:'exigible une fois les comptoirs installés et les travaux terminés', minor:1 },
+  { id:'floor', en:'due when the new flooring is installed', fr:'exigible après l\'installation du nouveau revêtement de sol', end:'due when the new flooring is installed and the job is complete', endFr:'exigible une fois le nouveau revêtement de sol installé et les travaux terminés' },
+  { id:'tile', en:'due when the tile is installed', fr:'exigible après la pose de la céramique', end:'due when the tile is installed and the job is complete', endFr:'exigible une fois la céramique posée et les travaux terminés' },
+  { id:'door', en:'due when the doors are installed', fr:'exigible après l\'installation des portes', end:'due when the doors are installed and the job is complete', endFr:'exigible une fois les portes installées et les travaux terminés' },
+  { id:'paint', en:'due when the painting is done', fr:'exigible une fois la peinture terminée', end:'due when the painting is done and the job is complete', endFr:'exigible une fois la peinture terminée et les travaux achevés', minor:1 },
+  { id:'trim', en:'due when the trim and molding are installed', fr:'exigible après l\'installation des boiseries et des moulures', end:'due when the trim and molding are installed and the job is complete', endFr:'exigible une fois les boiseries et les moulures installées et les travaux terminés', minor:1 },
+  { id:'fixt', en:'due when the fixtures are installed', fr:'exigible après l\'installation des appareils', end:'due when the fixtures are installed and the job is complete', endFr:'exigible une fois les appareils installés et les travaux terminés', minor:1 },
+  { id:'ready', en:'due when the job is ready for the final inspection', fr:'exigible lorsque les travaux sont prêts pour l\'inspection finale', minor:1 },
+];
+const PAY_FILL = { mat:['due when the materials are delivered','exigible à la livraison des matériaux'] };
+PAY_PH.forEach(x=>{ PAY_WORDING_FR[x.en] = PAY_WORDING_FR[x.en] || x.fr; if(x.end) PAY_WORDING_FR[x.end] = x.endFr; }); PAY_WORDING_FR[PAY_FILL.mat[0]] = PAY_FILL.mat[1];
+function payV2On(){ return !!(DB.legalDocSettings.find(x=>x.id==='pay-wording')||{}).v2; }
+function autoPayLabels(job, pay){ return payV2On() ? payPlan2(job, pay).labels : autoPayLabelsV1(job, pay); }
+const PAY_CEIL = /drop ceiling|suspended ceiling|acoustic|ceiling grid|ceiling tiles?|\bt-?bar\b|main (tee|runner)|cross tee|ceiling panel/i;
+/* this job's stages, each with why the app thinks so */
+function payPhases(x){
+  x = x || {}; const k = payJobFacts(x);
+  const real = (t)=> String(t||'').split('\n').map(l=>l.trim()).filter(l=>l && !/^\W*(none|n\/?a|no (demo|demolition|electrical|plumbing)\b.*|nothing)\W*$/i.test(l));
+  const neg = /\b(no|existing) (new )?(drywall|doors?|windows?|cabinets?|flooring|tile|paint)\b|to remain|not included|not part of|by (the )?owner|\bprotect/i;
+  const ep = real(x.ep).filter(l=>!neg.test(l)), lines = real(x.constr).filter(l=>!neg.test(l)).concat(ep), names = k.names || [];
+  const sched = new Set(k.pr ? wdFor(k.pr.id).map(w=>w.phase).filter(Boolean) : []), short = t=>t.length > 60 ? t.slice(0, 57).replace(/\s+\S*$/, '')+'…' : t;
+  const said = (re, ex)=>{ const l = lines.find(l=>re.test(l) && !(ex && ex.test(l))); return l ? 'the scope says "'+short(l)+'"' : ''; };
+  const mat = (re, ex)=>{ const n = names.find(n=>re.test(n) && !(ex && ex.test(n))); return n ? 'the worksheet has '+short(n) : ''; };
+  const sc = (id, t)=> sched.has(id) ? 'the work schedule has '+t+' days' : '';
+  const out = [], add = (id, why)=>{ if(why) out.push({ id, why }); };
+  add('demo', k.demo ? (real(x.demo).length ? 'the scope has demolition' : 'the sketch has walls to remove') : sc('demo','demo'));
+  const win = said(/\bwindows?\b/i, /sill|window (treatment|blind|trim)/i) || mat(/^window\b|window (vinyl|impact|slider|casement|egress)/i);
+  const cab = said(/cabinet/i) || mat(/cabinet/i) || sc('cabinets','cabinet');
+  add('windel', win); add('cabdel', cab);
+  const frame = said(/\bfram(e|ed|es|ing)\b|partition|\b(metal|wood) studs?\b/i, PAY_CEIL) || mat(/\bmetal (stud|track)\b|^(2x\d|lumber|stud\b)/i) || sc('framing','framing') || (k.skNew ? 'the sketch has new walls' : '');
+  const block = said(/concrete block|\bcmu\b|block wall/i) || mat(/concrete block|\bcmu\b/i);
+  const drywall = said(/drywall|sheetrock|gypsum board/i, PAY_CEIL) || mat(/^drywall\b|sheetrock|gypsum/i, PAY_CEIL) || sc('drywall','drywall');
+  add('frame', frame); add('block', block);
+  if(k.rough && (frame || block || drywall || ep.length || (k.list||[]).some(q=>['electrical','plumbing','mechanical'].includes(q.type)))) add('rough', 'the permits picked need rough inspections');
+  add('drywall', drywall);
+  const ceil = said(PAY_CEIL) || mat(PAY_CEIL); add('grid', ceil); add('ceiltile', ceil);
+  add('win', win); add('cab', cab);
+  add('counter', said(/counter ?tops?|quartz|granite/i) || mat(/counter ?top|quartz|granite/i) || sc('counters','countertop'));
+  add('floor', said(/flooring|laminate|vinyl plank|\blvp\b|floor tile|tile floor|carpet|hardwood/i, PAY_CEIL) || mat(/flooring|laminate|vinyl plank|\blvp\b|floor tile|carpet/i, PAY_CEIL) || sc('flooring','flooring'));
+  add('tile', said(/\btil(e|ed|es|ing)\b|backsplash/i, /ceiling|floor tile|tile floor|acoustic/i) || mat(/wall tile|backsplash|subway tile/i) || sc('tile','tile'));
+  add('door', said(/\bdoors?\b/i, /cabinet|shower door/i) || mat(/\bdoor\b/i, /cabinet/i));
+  add('paint', said(/\bpaint/i) || mat(/\bpaint\b|primer/i) || sc('paint','paint'));
+  add('trim', said(/mou?lding|casing|baseboard|\btrim\b/i) || mat(/baseboard|casing|mou?lding/i) || sc('trim','trim'));
+  add('fixt', (()=>{ const l = ep.find(l=>/fixture|light|fan\b|outlet|switch|faucet|toilet|sink|shower valve|vanity|water heater/i.test(l)); return l ? 'the scope says "'+short(l)+'"' : ''; })());
+  if(k.permits) add('ready', 'this job has permits');
+  const order = PAY_PH.map(p=>p.id); out.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+  return { permits:k.permits, list:out, known: out.some(o=>!['rough','ready'].includes(o.id)), materials: names.length > 0 || !!(win || cab) };
+}
+function paySig(x, slots, permits){ return simpleContentHash(stableStringify({ d:String(x.demo||''), c:String(x.constr||''), e:String(x.ep||''), n:slots, p:!!permits })); }
+/* the wording for each payment + why. n payments: 1 = deposit, 2 = job starts (3 or more), the last = the end, the ones between = this job's stages */
+function payPlan2(x, pay){
+  x = x || {}; const P = payPhases(x), ks = pay ? payKeys(pay) : ['p1','p2','p3','p4','p5','p6','p7'], n = ks.length, slots = Math.max(0, n-3), ph = id=>PAY_PH.find(p=>p.id===id);
+  let mids = P.list.map(o=>Object.assign({}, ph(o.id), { why:o.why })), fin;
+  if(P.permits) fin = { en:'due after the final inspection passes', why:'this job has permits' };
+  else { const last = mids.slice().reverse().find(p=>p.end); if(last){ mids = mids.filter(p=>p!==last); fin = { en:last.end, why:last.why }; } else fin = { en:'due when the work is complete', why:'' }; }
+  const sig = paySig(x, slots, P.permits), ai = !P.known && x.payAi && x.payAi.sig===sig && Array.isArray(x.payAi.en) && x.payAi.en.length===slots+1 ? x.payAi.en : null;
+  if(ai){ mids = ai.slice(0, slots).map(t=>({ en:t, why:'AI suggestion from the scope' })); fin = { en:ai[slots], why:'AI suggestion from the scope' }; }
+  else {
+    while(mids.length > slots){ const i = mids.map(p=>!!p.minor).lastIndexOf(true); if(i < 0) break; mids.splice(i, 1); }
+    if(mids.length > slots){ const L = mids.length, pick = slots===1 ? [Math.floor((L-1)/2)] : Array.from({length:slots}, (_,i)=>Math.round(i*(L-1)/(slots-1))); mids = pick.map(i=>mids[i]); }
+    const why = 'to fill a payment: nothing more specific found';
+    if(mids.length < slots && P.permits && !mids.some(p=>p.id==='ready')) mids.push(Object.assign({}, ph('ready'), { why:'this job has permits' }));
+    if(mids.length < slots && P.materials && !mids.some(p=>/del$/.test(p.id||''))) mids.unshift({ en:PAY_FILL.mat[0], why:'this job has materials to order' });
+    if(mids.length < slots) mids.splice(Math.ceil(mids.length/2), 0, { en:'due when the job is half done', why });
+    if(mids.length < slots && !P.known) mids.push({ en:'due when the main work is installed', why });
+    if(mids.length < slots) mids.push({ en:'due when the finishes are installed', why });
+    while(mids.length < slots) mids.splice(mids.length-1, 0, { en:'due when the main work is installed', why });
+  }
+  const o = {p1:'',p2:'',p3:'',p4:'',p5:'',p6:'',p7:''}, w = {};
+  ks.forEach((key,i)=>{ const r = i===0 ? { en:'due at signing of this contract', why:'' } : i===n-1 ? fin : i===1 ? { en:'due when the job starts', why:'' } : mids[i-2] || { en:'', why:'' }; o[key] = r.en; w[key] = r.why; });
+  return { labels:o, why:w, known:P.known, ai:!!ai, slots, sig, permits:P.permits };
+}
+/* French of a phrase: the app's own list, else the AI's French for that same contract */
+function payFrOf(t, x){ if(PAY_WORDING_FR[t]) return PAY_WORDING_FR[t]; const a = x && x.payAi; const i = a && Array.isArray(a.en) ? a.en.indexOf(t) : -1; return i >= 0 && a.fr ? a.fr[i] || null : null; }
+function payAiPhrase(t, x){ return !!(x && x.payAi && Array.isArray(x.payAi.en) && x.payAi.en.includes(t)); }
+/* fingerprint part: the AI's French that the client would read (nothing for every other contract) */
+function payFrUsed(c){ const l = c && c.payLabels ? payKeys(c.pricing).map(k=>String(c.payLabels[k]||'').trim()).filter(t=>payAiPhrase(t, c)).map(t=>payFrOf(t, c)) : []; return l.length ? stableStringify(l) : undefined; }
+async function payAiAsk(c){
+  if(!payOpen(c) || !qbIsOwner()) return;
+  const plan = payPlan2(c, c.pricing), cut = t=>String(t||'').slice(0, 3000);
+  const r = await qtCall('payWording', { demo:cut(c.demo), constr:cut(c.constr), ep:cut(c.ep), n:plan.slots, permits:plan.permits });
+  c.payAi = { sig:plan.sig, en:r.en, fr:r.fr, at:nowISO() }; await saveRecord('contracts', c);
+}
+function payPreviewHTML(){
+  const on = payV2On(), l = DB.contracts.filter(c=>payOpen(c) && !c.deleted).sort((a,b)=>String(a.clientName||'').localeCompare(String(b.clientName||'')));
+  const unk = l.filter(c=>{ const x = payPlan2(c, c.pricing); return !x.known && !x.ai; }), busy = STATE.pwBusy;
+  const card = c=>{ const x = payPlan2(c, c.pricing), now = payLabelsFor(c), ks = payKeys(c.pricing), own = payIsCustom(c), out = payIsOut(c);
+    const st = own ? ['category','Your own wording: it stays as it is'] : out ? ['pending','Sent or printed: you get the yellow "Update wording" notice'] : ['reviewed','Not sent yet: changes by itself'];
+    return `<div class="pw-card"><div class="pw-top"><div><b>${esc(c.clientName||'')} – ${esc(c.jobName||'')}</b><small>${money(c.pricing.total)} · ${ks.length} payments${x.permits ? ' · permits' : ' · no permits'}</small></div><span class="tag ${st[0]}">${st[1]}</span></div>
+      ${!x.known && !x.ai ? `<div class="pw-unk">The app didn't recognize this kind of work, so it uses general wording.${qbIsOwner() ? ` <button type="button" class="btn ghost small" data-pw="ai" data-id="${c.id}" ${busy?'disabled':''}>Suggest wording with AI</button>` : ''}</div>` : ''}
+      <table class="pw-t"><tr><th>Payment</th><th>Now</th><th>New</th></tr>${ks.map((k,i)=>{ const a = String(now[k]||'').trim(), b = x.labels[k], same = a===b;
+        return `<tr class="${same?'same':''}"><td>${i+1}. ${esc(payNameFor(c.pricing, k))}</td><td>${esc(a||'—')}</td><td><b>${esc(b)}</b>${same ? ' <small>(same)</small>' : ''}${x.why[k] ? `<small class="pw-why">Why: ${esc(x.why[k])}</small>` : ''}</td></tr>`; }).join('')}</table></div>`; };
+  return `<div class="modal-head"><h2 class="page-title" style="margin:0">Payment wording for each job</h2><button class="close-x" data-action="close-modal" aria-label="Close">×</button></div>
+    <div class="subtle">Only the "due when ..." words. Amounts and the number of payments never change. Signed contracts are not listed and never change.</div>
+    <div class="pw-bar">${on ? `<span class="tag reviewed">New wording is ON</span><button type="button" class="btn ghost small" data-pw="off">Go back to the old wording</button>` : `<span class="tag pending">Preview only: nothing has changed yet</span><button type="button" class="btn" data-pw="on" ${l.length?'':'disabled'}>Use the new wording</button>`}
+      ${unk.length && qbIsOwner() ? `<button type="button" class="btn ghost small" data-pw="ai-all" ${busy?'disabled':''}>${busy ? 'Asking the AI…' : 'Ask AI for the '+unk.length+' job'+(unk.length===1?'':'s')+' it doesn\'t recognize'}</button>` : ''}</div>
+    ${STATE.pwErr ? `<div class="banner-note jr-warn">${esc(STATE.pwErr)}</div>` : ''}
+    ${l.length ? l.map(card).join('') : '<div class="subtle" style="padding:12px 0;">No unsigned contracts right now.</div>'}`;
+}
+async function pwAi(list){
+  if(STATE.pwBusy) return; if(!qbPin()){ STATE.pwErr = 'The AI needs your QuickBooks sync PIN on this device: open any client under People, Clients, and type it in the QuickBooks box.'; return render(); }
+  STATE.pwBusy = true; STATE.pwErr = ''; render(); const bad = [];
+  for(const c of list){ try{ await payAiAsk(c); if(payV2On()) payAutoSync(c); }catch(e){ bad.push((c.clientName||'')+': '+(/unknown request|server update/i.test(e.message||'') ? 'the AI needs its server update first' : e.message)); } }
+  STATE.pwBusy = false; STATE.pwErr = bad.length ? 'Not done for '+bad.join('; ') : ''; render();
+}
+document.addEventListener('click', async (ev)=>{
+  const el = ev.target.closest && ev.target.closest('[data-pw]'); if(!el || !STATE.user || STATE.user.role!=='owner') return; const a = el.dataset.pw;
+  if(a==='open'){ STATE.pwErr = ''; STATE.modal = { type:'pay-preview' }; return render(); }
+  if(a==='on' || a==='off'){
+    if(a==='on' && !confirm('Use the new wording? Contracts not sent yet change now. Sent ones only get the yellow "Update wording" notice. Signed ones and your own wording never change.')) return;
+    const l = DB.legalDocSettings, rec = { id:'pay-wording', v2: a==='on', at:nowISO(), by:STATE.user.first }, i = l.findIndex(x=>x.id==='pay-wording'); if(i>=0) l[i] = rec; else l.push(rec);
+    await saveRecord('legalDocSettings', rec); let n = 0; DB.contracts.forEach(c=>{ if(payAutoSync(c)) n++; });
+    showToast(a==='on' ? '✓ New wording on'+(n ? ' · '+n+' contract'+(n===1?'':'s')+' not sent yet updated' : '') : '✓ Back to the old wording'+(n ? ' · '+n+' not sent yet changed back' : '')); return render();
+  }
+  if(a==='ai'){ const c = DB.contracts.find(x=>x.id===el.dataset.id); if(c) return pwAi([c]); }
+  if(a==='ai-all') return pwAi(DB.contracts.filter(c=>payOpen(c) && !c.deleted && (x=>!x.known && !x.ai)(payPlan2(c, c.pricing))));
+}, true);   // capture: the buttons sit inside pop-up windows, which stop clicks from bubbling
 /* Sam's own wording: marked when he saves it; older contracts have no mark, so any phrase that isn't one of the app's own counts as his */
-function payIsCustom(c){ return !!c.payLabelsCustom || (!!c.payLabels && payKeys(c.pricing).some(k=>{ const t = String(c.payLabels[k]||'').trim(); return t && !PAY_WORDING_FR[t]; })); }
+function payIsCustom(c){ return !!c.payLabelsCustom || (!!c.payLabels && payKeys(c.pricing).some(k=>{ const t = String(c.payLabels[k]||'').trim(); return t && !PAY_WORDING_FR[t] && !payAiPhrase(t, c); })); }
 function paySame(a, b, pay){ return payKeys(pay).every(k=>String((a||{})[k]||'').trim()===String((b||{})[k]||'').trim()); }
 function payIsOut(c){ return !!(c.sentRemote || c.contentHashAtSend || c.payPrintedAt); }      // the client has (or may have) a copy in hand
 function payOpen(c){ return !!(c && c.pricing && !recSigned('contracts', c)); }
@@ -11008,7 +11173,8 @@ function payPlanMismatch(c){
 }
 function paymentSectionHTML(c, editable, lang){
   const want = editable ? payPlanMismatch(c) : 0, stale = editable && !want && payWordingStale(c), own = editable && payIsCustom(c);
-  return `${stale ? `<div class="pay-note"><b>The payment wording no longer matches this job.</b>
+  const unk = editable && payV2On() && !own && qbIsOwner() && (x=>!x.known && !x.ai)(payPlan2(c, c.pricing));
+  return `${unk ? `<div class="pay-note"><b>General payment wording:</b> the app didn't recognize this kind of work.<div class="wd-row"><button type="button" class="btn small" data-pw="ai" data-id="${c.id}" ${STATE.pwBusy?'disabled':''}>${STATE.pwBusy ? 'Asking the AI…' : 'Suggest wording with AI'}</button></div>${STATE.pwErr ? `<div class="subtle">${esc(STATE.pwErr)}</div>` : ''}</div>` : ''}${stale ? `<div class="pay-note"><b>The payment wording no longer matches this job.</b>
       <div class="subtle" style="margin:4px 0 8px;">Something changed since you ${c.sentRemote || c.contentHashAtSend ? 'made the signing link (permits, scope, materials or sketch). The client still sees the wording below.' : 'printed it (permits, scope, materials or sketch). The printed copy has the wording below.'} It would now say:</div>
       <ul>${(()=>{ const n = autoPayLabels(c, c.pricing), o = payLabelsFor(c); return payKeys(c.pricing).map((k,i)=>String(o[k]||'').trim()===n[k] ? '' : `<li>Payment ${i+1}: ${esc(n[k])}</li>`).join(''); })()}</ul>
       <button class="btn small" data-action="pay-wording-update" data-id="${c.id}">${c.contentHashAtSend ? 'Update wording and signing link' : 'Update wording'}</button></div>` : ''}${want ? `<div class="pay-note">
@@ -11018,7 +11184,7 @@ function paymentSectionHTML(c, editable, lang){
     <div class="subtle" style="margin-bottom:6px;">${TR(lang,'Each payment is due when that stage of the job is reached, as listed below.')}</div>
     <div class="paper pay-paper"><table class="hist">
       <tr><td>${hourlyOf(c) ? (lang==='fr' ? 'Prix fixe du contrat' : 'Fixed Contract Price') : TR(lang,'Total Contract Price')}</td><td style="text-align:right;"><b>${moneyOn(c)(c.pricing.total)}</b></td></tr>
-      ${paymentRowsHTML(c.pricing, payLabelsFor(c), lang, moneyOn(c))}
+      ${paymentRowsHTML(c.pricing, payLabelsFor(c), lang, moneyOn(c), c)}
       ${hourlyOf(c) ? `<tr><td>${lang==='fr' ? 'Plus : main-d’œuvre à l’heure — facturée en une fois à la fin des travaux' : 'Plus: hourly labor — billed once, when the work is complete'}</td><td style="text-align:right;"><b>${hourlyRateTxt(hourlyOf(c), lang, moneyOn(c))}</b></td></tr>` : ''}
     </table>
     ${hourlyTermsHTML(c, lang)}${(c.weekend && docSlot(c, 'construction').mode==='pdf') ? `<div class="hl-box">${parseLiteMarkup(weekendClause(c, lang))}</div>` : ''}</div>
@@ -11038,12 +11204,12 @@ function payWordingFix(src, pay, lang){
     .replace(/\(Deposit 10%, First Progress 40%, Second\/Third\/Fourth\/Fifth Progress Payments, Final Payment\)/g, '('+list+')')
     .replace(/\(dépôt de 10 %, premier paiement d'étape de 40 %, deuxième, troisième, quatrième et cinquième paiements d'étape, paiement final\)/g, '('+list+')');
 }
-function paymentRowsHTML(pay, labels, lang, m){
+function paymentRowsHTML(pay, labels, lang, m, x){
   m = m || money;
   labels = labels || PAY_TEMPLATES.nodemo;
   return payKeys(pay).map((k,i)=>{
     let t = (labels[k]!=null ? String(labels[k]).trim() : '');
-    if(lang==='fr' && t && PAY_WORDING_FR[t]) t = PAY_WORDING_FR[t];      // wording typed by hand for a job stays as typed
+    if(lang==='fr' && t && payFrOf(t, x)) t = payFrOf(t, x);      // wording typed by hand for a job stays as typed
     return `<tr><td>${i+1}. ${payNameFor(pay, k, lang)} (${payPct(pay, k)}${lang==='fr'?' ':''}%)${t?' — '+esc(t):''}</td><td style="text-align:right;">${m(pay[k])}</td></tr>`;
   }).join('');
 }
@@ -11166,7 +11332,7 @@ function contractPrintBody(c, paper, lang){
         <p style="font-size:12px;margin:2px 0 4px;">${TR(lang,'Each payment is due when that stage of the job is reached, as listed below.')}</p>
         <table>
           <tr><td><b>${TR(lang,'Total Contract Price')}</b></td><td style="text-align:right;"><b>${moneyOn(c)(c.pricing.total)}</b></td></tr>
-          ${paymentRowsHTML(c.pricing, payLabelsFor(c), lang, moneyOn(c))}
+          ${paymentRowsHTML(c.pricing, payLabelsFor(c), lang, moneyOn(c), c)}
         </table>
         <h4>${TR(lang,'Signatures')}</h4>
         ${c.signature ? `<img class="sig" src="${c.signature}"><div class="sub" style="text-align:left;">${lang==='fr' ? 'Signé par le propriétaire le '+fmtDateTimeL(c.signedAt, lang) : 'Contractor/Owner Signed '+fmtDateTime(c.signedAt)}</div>`
@@ -13653,23 +13819,23 @@ function checkupLists(){
 }
 function checkupEmailOf(c, pr){ const k = DB.contracts.find(x=>x.id===pr.contractId), e = DB.estimates.find(x=>x.id===pr.estimateId); return String(c.email || (k && k.clientEmail) || (e && e.clientEmail) || '').trim(); }
 const CHECKUP_TEXT = {
-  en:{ subject:'Your 6-month check-up from GSB General Construction', btn:'Leave a review or join our referral program' },
-  fr:{ subject:'Votre suivi de 6 mois de GSB General Construction', btn:'Laisser un avis ou recommander quelqu\'un' }
+  en:{ subject:'Your 6-month check-up from GSB General Construction', btn:'Leave us a Google review' },
+  fr:{ subject:'Votre suivi de 6 mois de GSB General Construction', btn:'Laissez-nous un avis Google' }
 };
 /* a live update can swap the client's projects while a window is open: always write on the current copy */
 function projNow(c, pr){ const C = DB.clients.find(x=>x.id===c.id) || c; return [C, (C.projects||[]).find(x=>x.id===pr.id) || pr]; }
 /* sent late (an older job)? Then it doesn't say "six months" */
 function checkupBody(name, project, rec, link, completedDate){
   const amt = refMoney(rec.amount, rec.lang), late = completedDate && ymdAddMonths(completedDate, 8) <= ymd(new Date()), foot = 'GSB General Construction Inc\n954-605-4746\nOffice@gsbconstructions.com';
-  if(rec.lang==='fr') return `Bonjour ${name},\n\n${late ? 'Cela fait un moment' : 'Cela fait environ six mois'} que nous avons terminé votre projet${project ? ' ('+project+')' : ''} et nous voulions prendre de vos nouvelles. Est-ce que tout tient bien ?\n\nSi vous avez remarqué quelque chose, comme une fissure, une porte qui colle ou une petite retouche à faire, répondez simplement à ce courriel ou appelez-nous au 954-605-4746 et nous irons voir.\n\nSatisfait du travail ? Vous pouvez nous laisser un avis Google ou vous inscrire à notre programme de recommandation. Si une personne que vous nous recommandez signe un contrat avec nous, nous vous enverrons ${amt} :\n${link}\n\nMerci,\n\n${foot}`;
-  return `Hi ${name},\n\n${late ? "It's been a while" : "It's been about six months"} since we finished your ${project||'project'}, and we wanted to check in. Is everything holding up the way it should?\n\nIf you've noticed anything, like a crack, a sticking door or a small touch-up, just reply to this email or call us at 954-605-4746 and we'll take a look.\n\nHappy with the work? You can leave us a Google review or join our referral program. If someone you refer signs a contract with us, we'll send you ${amt}:\n${link}\n\nThank you,\n\n${foot}`;
+  if(rec.lang==='fr') return `Bonjour ${name},\n\n${late ? 'Cela fait un moment' : 'Cela fait environ six mois'} que nous avons terminé votre projet${project ? ' ('+project+')' : ''} et nous voulions prendre de vos nouvelles. Est-ce que tout tient bien ?\n\nSi vous avez remarqué quelque chose, comme une fissure, une porte qui colle ou une petite retouche à faire, répondez simplement à ce courriel ou appelez-nous au 954-605-4746 et nous irons voir.\n\nSatisfait du travail ? Vous pouvez nous laisser un avis Google :\n${link}\n\nVous connaissez quelqu'un qui a besoin de travaux ? Inscrivez-vous au programme de recommandation GSB : lorsqu'une personne que vous nous recommandez signe un contrat avec nous et paie son dépôt, nous vous envoyons ${amt}.\n${refReferUrl(rec)}\n\nMerci,\n\n${foot}`;
+  return `Hi ${name},\n\n${late ? "It's been a while" : "It's been about six months"} since we finished your ${project||'project'}, and we wanted to check in. Is everything holding up the way it should?\n\nIf you've noticed anything, like a crack, a sticking door or a small touch-up, just reply to this email or call us at 954-605-4746 and we'll take a look.\n\nHappy with the work? You can leave us a Google review:\n${link}\n\nKnow someone who needs work done? Join the GSB referral program: when someone you refer signs a contract with us and pays their deposit, we'll send you ${amt}.\n${refReferUrl(rec)}\n\nThank you,\n\n${foot}`;
 }
 function checkupMail(c, pr){
-  const rec = reviewLinkFor(c, pr), link = signBaseUrl() + '?review=' + rec.id, T = CHECKUP_TEXT[rec.lang==='fr' ? 'fr' : 'en'];
-  return { rec, link, subject:T.subject, linkLabel:T.btn, text:checkupBody(c.name, pr.projectName, rec, link, pr.completedDate) };
+  const rec = reviewLinkFor(c, pr), link = GOOGLE_REVIEW_LINK, T = CHECKUP_TEXT[rec.lang==='fr' ? 'fr' : 'en'];
+  return { rec, link, subject:T.subject, linkLabel:T.btn, more:[refEmailButton(rec)], text:checkupBody(c.name, pr.projectName, rec, link, pr.completedDate) };
 }
 function checkupKeep(c, pr, rec, to, sent){
-  [c, pr] = projNow(c, pr);
+  [c, pr] = projNow(c, pr); if(to && !rec.email) rec.email = to;
   if(!(DB.reviewLinks||[]).some(x=>x.id===rec.id)){ (DB.reviewLinks = DB.reviewLinks||[]).push(rec); saveRecord('reviewLinks', rec); }
   if(to && !c.email) c.email = to; pr.reviewToken = rec.id; if(sent){ pr.checkupLetterSent = true; pr.checkupEmailSentAt = nowISO(); }
   return saveRecord('clients', c);
@@ -13687,7 +13853,7 @@ async function checkupSentElsewhere(c, pr){
 async function sendCheckupEmail(c, pr){
   if(await checkupSentElsewhere(c, pr)){ showToast('The check-up email for '+c.name+' was already sent'); render(); return; }
   const m = checkupMail(c, pr);
-  openSendLinkDialog({ title:'6-month check-up email', email:checkupEmailOf(c, pr), toName:c.name, subject:m.subject, link:m.link, linkLabel:m.linkLabel, body:m.text,
+  openSendLinkDialog({ title:'6-month check-up email', email:checkupEmailOf(c, pr), toName:c.name, subject:m.subject, link:m.link, linkLabel:m.linkLabel, more:m.more, body:m.text,
     onEmail:(to, how)=>{ checkupKeep(c, pr, m.rec, to, how!=='copy'); render(); } });      // copying the text isn't sending it: "Mark as sent" is there for that
 }
 let _ckSending = false;
@@ -13703,7 +13869,7 @@ async function checkupSendAll(btn){
       const {c, pr} = l[i]; try{ if(btn){ btn.disabled = true; btn.textContent = `Sending ${i+1} of ${l.length}…`; } }catch(e){}
       if(await checkupSentElsewhere(c, pr)) continue;
       const m = checkupMail(c, pr);
-      try{ await sendEmailDirect({to:l[i].email, toName:c.name, subject:m.subject, text:m.text, link:m.link, linkLabel:m.linkLabel}); }catch(e){ fail = c.name+': '+String((e && e.message)||e).slice(0,120); break; }      // stop at the first problem; the rest stay on the list
+      try{ await sendEmailDirect({to:l[i].email, toName:c.name, subject:m.subject, text:m.text, link:m.link, linkLabel:m.linkLabel, more:m.more}); }catch(e){ fail = c.name+': '+String((e && e.message)||e).slice(0,120); break; }      // stop at the first problem; the rest stay on the list
       ok++; await checkupKeep(c, pr, m.rec, l[i].email, true);
       if(i < l.length-1) await new Promise(r=>setTimeout(r, 1200));      // the email service takes about one a second
     }
@@ -14314,11 +14480,11 @@ function refDay(iso){ iso = String(iso||''); return iso.length > 10 ? ymd(new Da
 function refMembers(){
   const saved = DB.referrals||[], out = [], opt = {};
   (DB.reviewLinks||[]).filter(r=>r && r.optInAt && r.clientId).sort((a,b)=>String(a.optInAt).localeCompare(String(b.optInAt))).forEach(r=>{ (opt[r.clientId] = opt[r.clientId]||[]).push(r); });
-  saved.forEach(m=>{ const l = opt[m.clientId]; if(!m.removed || (l && l[l.length-1].optInAt > (m.removedAt||''))) out.push(m); });      // took off the list, then signed up again: back on it
+  saved.forEach(m=>{ const l = opt[m.clientId]; if(!m.code) m.code = l ? refLinkCode(l[l.length-1]) : refMakeCode(m.name, m.id); if(!m.removed || (l && l[l.length-1].optInAt > (m.removedAt||''))) out.push(m); });      // took off the list, then signed up again: back on it
   Object.keys(opt).forEach(cid=>{
     if(saved.some(m=>m.clientId===cid)) return;
-    const r = opt[cid][0], c = DB.clients.find(x=>x.id===cid);
-    out.push({ id:'ref-'+cid, clientId:cid, name:(c && c.name) || r.firstName || 'Client', joinedAt:refDay(r.optInAt), via:'review-page', amount:r.amount||refAmount(), referred:[] });
+    const r = opt[cid][0], rl = opt[cid][opt[cid].length-1], c = DB.clients.find(x=>x.id===cid);
+    out.push({ id:'ref-'+cid, clientId:cid, name:rl.joinName || (c && c.name) || r.firstName || 'Client', joinedAt:refDay(r.joinedAt||r.optInAt), via:rl.joinedAt ? 'referral-page' : 'review-page', amount:r.amount||refAmount(), code:refLinkCode(rl), email:rl.joinEmail||'', phone:rl.joinPhone||'', referred:[] });
   });
   return out.sort((a,b)=>String(b.joinedAt||'').localeCompare(String(a.joinedAt||'')) || String(a.name).localeCompare(String(b.name)));
 }
@@ -14332,7 +14498,38 @@ function refSignedOn(x){
   else if(x.clientId){ const c = DB.clients.find(y=>y.id===x.clientId); ((c && c.projects)||[]).forEach(proj); }
   return days.length ? (days.filter(Boolean).sort()[0] || ymd(new Date())) : '';
 }
-function refState(x){ const signedOn = refSignedOn(x); return { signedOn, state: x.paidAt ? 'paid' : signedOn ? 'earned' : 'waiting' }; }
+/* earned = their contract is signed AND the deposit is paid (QuickBooks says so, or the office taps "Deposit received").
+   Contracts signed before this rule (REF_DEPOSIT_FROM) stay earned on signing, as they were promised. */
+const REF_DEPOSIT_FROM = '2026-12-21';
+function refState(x){ const signedOn = refSignedOn(x), dep = !!x.depositAt || (!!signedOn && signedOn < REF_DEPOSIT_FROM); return { signedOn, state: x.paidAt ? 'paid' : signedOn && dep ? 'earned' : signedOn ? 'signed' : 'waiting' }; }
+/* each member's code (GSB-HOSE7K2): made from their first name and their link, so every device and their own page work it out the same way */
+function refMakeCode(first, seed){
+  const n = String(first||'').trim().split(/\s+/)[0].normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,6) || 'FRIEND';
+  const h = Math.abs(parseInt(simpleContentHash('ref:'+seed), 36)||7).toString(36).toUpperCase().replace(/[O0IL1]/g,'');
+  return 'GSB-' + n + (h+'XYZ').slice(0,3);
+}
+function refLinkCode(r){ return (r && r.code) || refMakeCode(r && (r.firstName || r.fullName), r && r.id); }
+function refCodeOf(m){ return m ? (m.code || refMakeCode(m.name, m.id)) : ''; }
+function refReferUrl(rec){ return signBaseUrl() + '?refer=' + rec.id; }
+function refFriendUrl(code){ return signBaseUrl() + '?ref=' + encodeURIComponent(code); }
+function refEmailButton(rec){ const fr = rec.lang==='fr', a = refMoney(rec.amount, rec.lang); return { link:refReferUrl(rec), label: fr ? 'Gagnez '+a+' – programme de recommandation GSB' : 'Earn '+a+' – GSB referral program', bg:'#2F5D3A' }; }
+/* a code typed in "Referred By" (any case) = that member */
+function refByText(t){ const k = String(t||'').toUpperCase().match(/GSB-[A-Z0-9]+/g) || []; const m = refMembers().find(y=>k.includes(refCodeOf(y))); return m ? m.id : ''; }
+/* QuickBooks says this client's deposit is paid: their referral line gets its deposit date */
+function refDepositSeen(cid, b){
+  if(!b || !(b.items||[]).some(it=>/^bill:contract:.+:p1$/.test(it.key||'') && it.state==='paid')) return;
+  refMembers().forEach(m=>{ const l = (m.referred||[]).filter(x=>!x.depositAt && !x.paidAt && refIsFor(x, cid)); if(!l.length) return;
+    l.forEach(x=>{ x.depositAt = ymd(new Date()); x.depositBy = 'quickbooks'; }); refSave(m).then(()=>refEarnCheck()).catch(()=>{}); });
+}
+/* newly earned (signed + deposit): mark it once and tell the office */
+async function refEarnCheck(){
+  if(!STATE.user || !perms().money) return;
+  for(const m of refMembers()){
+    const l = (m.referred||[]).filter(x=>x.depositAt && !x.earnedAt && !x.paidAt && refState(x).state==='earned'); if(!l.length) continue;
+    l.forEach(x=>{ x.earnedAt = nowISO(); }); await refSave(m);
+    l.forEach(x=>pushNotification(`💵 ${m.name} earned ${refMoney(m.amount)}: ${x.name} signed and paid the deposit. It needs to be paid (People → Referrals).`));
+  }
+}
 /* the only place that adds these up (Referrals page and Win rate). since = first day to count; owed is always everything still owed today */
 function refTotals(members, since){
   const t = {joined:0, referred:0, signed:0, owed:0, paid:0}, inR = (d)=> !since || String(d||'') >= since;
@@ -14367,28 +14564,39 @@ async function refLink(memberId, client){
     cur.referred = cur.referred.filter(x=>x!==e); await refSave(cur);
   }
   const m = memberId && refMember(memberId); if(!m || m.clientId===client.id) return;
-  m.referred = (m.referred||[]).concat({ id:uid(), name:client.name, clientId:client.id, addedAt:ymd(new Date()) }); await refSave(m);
+  m.referred = (m.referred||[]).concat({ id:uid(), name:client.name, clientId:client.id, addedAt:ymd(new Date()) }); await refSave(m); await refEarnCheck();
 }
 function renderReferrals(){
   if(!perms().money) return emptyState('Not authorized', 'Only the owner and the office can see this page.');
   const l = refMembers(), t = refTotals(l);
-  const via = {'review-page':'signed up on the review page', 'manual':'added by the office'};
+  const via = {'review-page':'signed up on the review page', 'referral-page':'joined on the referral page', 'manual':'added by the office'};
   const card = (id, big, label)=>`<div class="wr-card" data-ref-total="${id}"><div class="wr-big">${big}</div><div class="wr-label">${label}</div></div>`;
   const row = (m, x)=>{
     const s = refState(x), e = x.estimateId && DB.estimates.find(y=>y.id===x.estimateId), linked = !!(x.clientId || x.estimateId), b = (a, label, cls)=>`<button class="btn ${cls||'ghost'} small" data-ref="${a}" data-mid="${esc(m.id)}" data-eid="${esc(x.id)}">${label}</button>`;
-    const tag = s.state==='paid' ? `<span class="tag ok">Paid ${refMoney(x.paidAmount)} on ${fmtDate(x.paidAt)}</span>` : s.state==='earned' ? `<span class="tag pending">Earned ${refMoney(m.amount)} – needs to be paid</span>` : `<span class="tag category">${linked ? 'No signed contract yet' : 'Name only, not linked yet'}</span>`;
-    return `<div class="ref-row" data-ref-row="${esc(x.id)}"><div class="main"><b>${esc(x.name)}</b>${tag}<div class="meta">Referred ${fmtDate(x.addedAt)}${e && e.jobName ? ' · '+esc(e.jobName) : ''}${s.signedOn ? ' · contract signed '+fmtDate(s.signedOn) : ''}${x.paidNote ? ' · '+esc(x.paidNote) : ''}</div></div>
-      <div class="ref-act">${s.state==='earned' ? b('paid','Paid','solid') : ''}${s.state==='paid' ? b('unpay','Undo paid') : ''}${s.state==='waiting' ? b('link', linked ? 'Change link' : 'Link to a client') : ''}${s.state!=='paid' ? b('drop','Remove') : ''}</div></div>`;
+    const tag = s.state==='paid' ? `<span class="tag ok">Paid ${refMoney(x.paidAmount)} on ${fmtDate(x.paidAt)}${x.paidMethod ? ' by '+esc(x.paidMethod) : ''}</span>` : s.state==='earned' ? `<span class="tag pending">Earned ${refMoney(m.amount)} – needs to be paid</span>` : s.state==='signed' ? `<span class="tag category">Signed – waiting for the deposit</span>` : `<span class="tag category">${linked ? 'No signed contract yet' : 'Name only, not linked yet'}</span>`;
+    return `<div class="ref-row" data-ref-row="${esc(x.id)}"><div class="main"><b>${esc(x.name)}</b>${tag}<div class="meta">Referred ${fmtDate(x.addedAt)}${e && e.jobName ? ' · '+esc(e.jobName) : ''}${s.signedOn ? ' · contract signed '+fmtDate(s.signedOn) : ''}${x.depositAt ? ' · deposit paid '+fmtDate(x.depositAt) : ''}${x.paidNote ? ' · '+esc(x.paidNote) : ''}</div></div>
+      <div class="ref-act">${s.state==='signed' ? b('deposit','Deposit received','solid') : ''}${s.state==='earned' ? b('paid','Paid','solid') : ''}${s.state==='paid' ? b('unpay','Undo paid') : ''}${s.state==='waiting' ? b('link', linked ? 'Change link' : 'Link to a client') : ''}${s.state!=='paid' ? b('drop','Remove') : ''}</div></div>`;
   };
   return `
-    <div class="ph"><div><h1 class="page-title">Referrals</h1><div class="subtle" style="margin-bottom:0">When someone they referred signs a contract, it shows here as earned.</div></div>
+    <div class="ph"><div><h1 class="page-title">Referrals</h1><div class="subtle" style="margin-bottom:0">When someone they referred signs a contract and pays the deposit, it shows here as earned.</div></div>
       <div class="ph-act"><button class="btn" data-ref="add-member">+ Add member</button></div></div>
+    ${refLeadsHTML()}
     <div class="wr-grid ref-totals">${card('joined', t.joined, 'Joined')}${card('referred', t.referred, 'Referrals sent')}${card('signed', t.signed, 'Signed')}${card('owed', refMoney(t.owed), 'Owed')}${card('paid', refMoney(t.paid), 'Paid')}</div>
     ${l.length ? l.map(m=>`<div class="card ref-card" data-ref-member="${esc(m.id)}">
-      <div class="ref-head"><div><b class="ref-name">${esc(m.name)}</b><div class="meta">Joined ${fmtDate(m.joinedAt)} · ${via[m.via]||via.manual} · ${refMoney(m.amount)} per signed contract</div></div>
-        <div class="ref-act"><button class="btn small" data-ref="add" data-mid="${esc(m.id)}">+ Add referral</button><button class="btn ghost small" data-ref="remove" data-mid="${esc(m.id)}">Remove</button></div></div>
+      <div class="ref-head"><div><b class="ref-name">${esc(m.name)}</b><div class="meta">Joined ${fmtDate(m.joinedAt)} · ${via[m.via]||via.manual} · ${refMoney(m.amount)} per new client who signs and pays the deposit</div>
+        <div class="meta">Code <b class="ref-code">${esc(refCodeOf(m))}</b>${m.email ? ' · '+esc(m.email) : ''}${m.phone ? ' · '+esc(m.phone) : ''}</div></div>
+        <div class="ref-act"><button class="btn small" data-ref="add" data-mid="${esc(m.id)}">+ Add referral</button><button class="btn ghost small" data-ref="copy-link" data-mid="${esc(m.id)}">Copy their link</button><button class="btn ghost small" data-ref="remove" data-mid="${esc(m.id)}">Remove</button></div></div>
       ${(m.referred||[]).length ? m.referred.map(x=>row(m, x)).join('') : '<div class="ref-none">Nobody referred yet.</div>'}</div>`).join('')
     : `<div class="card">${emptyState('No members yet', 'Clients join from the review page after a job. You can also add one yourself.')}</div>`}`;
+}
+/* people who asked for an estimate from a member's link (?ref=CODE), waiting for the office */
+function refLeadsHTML(){
+  const l = (DB.refLeads||[]).filter(x=>x && !x.clientId && !x.dismissed).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))); if(!l.length) return '';
+  const ms = refMembers();
+  return `<div class="card ref-card ref-leads"><div class="ref-head"><b class="ref-name">New leads from referral links</b></div>${l.map(x=>{ const m = ms.find(y=>refCodeOf(y)===x.code);
+    return `<div class="ref-row" data-ref-lead="${esc(x.id)}"><div class="main"><b>${esc(x.name)}</b><span class="tag pending">New lead</span><div class="meta">${[x.phone, x.email].filter(Boolean).map(esc).join(' · ')}</div>
+      ${x.work ? `<div class="meta">Needs: ${esc(x.work)}</div>` : ''}<div class="meta">${m ? 'Sent by '+esc(m.name) : 'Code '+esc(x.code)+' (no member found)'} · ${fmtDate(refDay(x.at))}</div></div>
+      <div class="ref-act"><button class="btn solid small" data-ref="lead-add" data-lid="${esc(x.id)}">Add as client</button><button class="btn ghost small" data-ref="lead-drop" data-lid="${esc(x.id)}">Not a lead</button></div></div>`; }).join('')}</div>`;
 }
 /* one picker for: add a member, add a referral, link a typed name */
 function refPickForm(d){
@@ -14414,6 +14622,7 @@ function refPaidForm(d){
     <div class="subtle" style="margin-bottom:12px;">To <b>${esc(m.name)}</b> for referring ${esc(x.name)}. This only writes it down. The app doesn't send any money.</div>
     <div class="form-grid"><div class="field"><label>Date paid</label><input type="date" id="ref-date" value="${ymd(new Date())}"></div>
       <div class="field"><label>Amount ($)</label><input type="number" id="ref-paid-amt" inputmode="decimal" min="0" step="0.01" value="${esc(m.amount)}"></div></div>
+    <div class="field"><label>Paid by</label><select id="ref-method">${['Check','Zelle','Cash','Other'].map(o=>`<option>${o}</option>`).join('')}</select></div>
     <div class="field"><label>Note (optional)</label><input id="ref-note" placeholder="e.g. Check #1042"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn ghost" data-action="close-modal">Cancel</button><button class="btn" data-ref="paid-save">Save as paid</button></div>`;
 }
@@ -14438,6 +14647,23 @@ document.addEventListener('click', async (ev)=>{
   if(a==='add' && m) return open('ref-pick', {mode:'add', mid:m.id});
   if(a==='link' && x) return open('ref-pick', {mode:'link', mid:m.id, eid:x.id, name:x.name});
   if(a==='paid' && x) return open('ref-paid', {mid:m.id, eid:x.id});
+  if(a==='deposit' && x){ if(!confirm(x.name+' paid their deposit? This makes '+refMoney(m.amount)+' owed to '+m.name+'.')) return; x.depositAt = ymd(new Date()); x.depositBy = 'office'; await refSave(m); await refEarnCheck(); render(); return; }
+  if(a==='copy-link' && m){
+    const code = refCodeOf(m), url = refFriendUrl(code);
+    if(!(DB.refCodes||[]).some(y=>y.id===code)){ const r = { id:code, code, first:String(m.name||'').trim().split(/\s+/)[0]||'', lang:'en', memberId:m.id }; (DB.refCodes = DB.refCodes||[]).push(r); saveRecord('refCodes', r); }   // the friend's page reads the first name from it
+    try{ await navigator.clipboard.writeText(url); showToast('✓ Copied '+m.name+'\'s link: '+url); }catch(e){ prompt('Their link:', url); } return;
+  }
+  const lead = el.dataset.lid && (DB.refLeads||[]).find(y=>y.id===el.dataset.lid);
+  if(a==='lead-drop' && lead){ if(!confirm('Take '+lead.name+' off the new leads list? Nothing else changes.')) return; lead.dismissed = true; await saveRecord('refLeads', lead); render(); return; }
+  if(a==='lead-add' && lead){
+    const mm = refMembers().find(y=>refCodeOf(y)===lead.code), dig = t=>String(t||'').replace(/\D/g,''), em = String(lead.email||'').trim().toLowerCase();
+    let c = DB.clients.find(y=>(dig(lead.phone).length >= 7 && dig(y.primaryPhone).slice(-10)===dig(lead.phone).slice(-10)) || (em && String(y.email||'').trim().toLowerCase()===em));
+    if(c){ if(!confirm(c.name+' is already in your clients. The rules say a referral must be new to GSB.\n\n'+(mm ? 'Link '+c.name+' to '+mm.name+' anyway?' : 'Mark this lead as done?'))) return; }
+    else { c = { id:uid(), name:lead.name, company:'', mailingAddress:'', propertyAddress:'', primaryPhone:lead.phone||'', secondaryPhone:'', email:lead.email||'', preferredContact:'Call', howHeard:'Referral', referredBy: mm ? mm.name+' ('+lead.code+')' : lead.code||'', notes:lead.work ? 'Asked for: '+lead.work : '', projects:[] }; DB.clients.push(c); await saveRecord('clients', c); }
+    if(mm) await refLink(mm.id, c);
+    lead.clientId = c.id; lead.addedAt = nowISO(); await saveRecord('refLeads', lead);
+    showToast('✓ '+c.name+' is in Clients'+(mm ? ', referred by '+mm.name : '')); render(); return;
+  }
   if(a==='pick' && d){
     const c = el.dataset.cid && DB.clients.find(y=>y.id===el.dataset.cid), e = el.dataset.estid && DB.estimates.find(y=>y.id===el.dataset.estid), name = c ? c.name : e ? e.clientName : el.dataset.name; if(!name) return;
     if(d.mode==='member'){
@@ -14457,9 +14683,9 @@ document.addEventListener('click', async (ev)=>{
   }
   if(a==='paid-save' && x){
     const n = Math.round(parseFloat(val('ref-paid-amt'))*100)/100, day = val('ref-date'); if(!day){ alert('Pick the date you paid.'); return; } if(!(n > 0)){ alert('Type the amount you paid.'); return; }
-    x.paidAt = day; x.paidAmount = n; const note = val('ref-note').trim(); if(note) x.paidNote = note; await refSave(m); return done();
+    x.paidAt = day; x.paidAmount = n; x.paidMethod = val('ref-method') || 'Other'; const note = val('ref-note').trim(); if(note) x.paidNote = note; await refSave(m); return done();
   }
-  if(a==='unpay' && x){ if(!confirm('Undo "Paid" for '+x.name+'? It goes back to what you owe '+m.name+'.')) return; delete x.paidAt; delete x.paidAmount; delete x.paidNote; await refSave(m); render(); return; }
+  if(a==='unpay' && x){ if(!confirm('Undo "Paid" for '+x.name+'? It goes back to what you owe '+m.name+'.')) return; delete x.paidAt; delete x.paidAmount; delete x.paidNote; delete x.paidMethod; await refSave(m); render(); return; }
   if(a==='drop' && x){ if(!(await askDelete('Remove '+x.name+' from '+m.name+'\'s referrals?', refState(x).state==='earned' ? 'You still owe '+refMoney(m.amount)+' for this one. Removing it takes that off the list. The client and their contract stay.' : 'Only this line goes away. The client and their papers stay.'))) return; m.referred = m.referred.filter(y=>y!==x); await refSave(m); render(); return; }
   if(a==='remove' && m){
     if((m.referred||[]).some(y=>refState(y).state!=='waiting')){ alert(m.name+' has a referral that was earned or paid, so they stay on the list.'); return; }
@@ -14471,11 +14697,11 @@ document.addEventListener('click', async (ev)=>{
 /* ---- the page a client opens from the review email (?review=<token>). No login. It reads only the small review link record. ---- */
 const REVIEW_PAGE_TEXT = {
   en:{ title:'Thank you!', sub:'It was a pleasure working with you.', ask:'Happy with the work? A Google review takes 30 seconds and means a lot to us.', btn:'Leave a Google review',
-    offerT:'Refer someone', offer:(a)=>`Know someone who needs work done? If you refer someone and they sign a contract with us, we'll send you ${a}.`, box:'Yes, sign me up for the referral program', ok:'OK',
-    done:(a)=>`You're signed up. When someone you refer signs a contract with us, we'll send you ${a}. Just have them give us your name.`, wait:'Saving…', fail:'That didn\'t save. Check your internet and tap OK again, or call us at 954-605-4746.' },
+    offerT:'Refer someone', offer:(a)=>`Know someone who needs work done? If you refer someone and they sign a contract with us and pay their deposit, we'll send you ${a}.`, box:'Yes, sign me up for the referral program', ok:'OK',
+    done:(a)=>`You're signed up. When someone you refer signs a contract with us and pays their deposit, we'll send you ${a}.`, mine:'See my referral code', learn:(a)=>`Earn ${a} – see how it works`, wait:'Saving…', fail:'That didn\'t save. Check your internet and tap OK again, or call us at 954-605-4746.' },
   fr:{ title:'Merci !', sub:'Ce fut un plaisir de travailler avec vous.', ask:'Satisfait du travail ? Un avis Google prend 30 secondes et compte beaucoup pour nous.', btn:'Laisser un avis Google',
-    offerT:'Recommandez quelqu\'un', offer:(a)=>`Vous connaissez quelqu'un qui a besoin de travaux ? Si une personne que vous nous recommandez signe un contrat avec nous, nous vous enverrons ${a}.`, box:'Oui, inscrivez-moi au programme de recommandation', ok:'OK',
-    done:(a)=>`Vous êtes inscrit. Lorsqu'une personne que vous nous recommandez signera un contrat avec nous, nous vous enverrons ${a}. Elle n'a qu'à nous donner votre nom.`, wait:'Enregistrement…', fail:'Cela n\'a pas été enregistré. Vérifiez votre connexion et touchez OK de nouveau, ou appelez-nous au 954-605-4746.' }
+    offerT:'Recommandez quelqu\'un', offer:(a)=>`Vous connaissez quelqu'un qui a besoin de travaux ? Si une personne que vous nous recommandez signe un contrat avec nous et paie son dépôt, nous vous enverrons ${a}.`, box:'Oui, inscrivez-moi au programme de recommandation', ok:'OK',
+    done:(a)=>`Vous êtes inscrit. Lorsqu'une personne que vous nous recommandez signera un contrat avec nous et paiera son dépôt, nous vous enverrons ${a}.`, mine:'Voir mon code de recommandation', learn:(a)=>`Gagnez ${a} – voir comment ça marche`, wait:'Enregistrement…', fail:'Cela n\'a pas été enregistré. Vérifiez votre connexion et touchez OK de nouveau, ou appelez-nous au 954-605-4746.' }
 };
 async function loadPublicReviewPage(token){
   renderPublicReview(null, token);      // the Google button is there at once, whatever happens next
@@ -14493,22 +14719,142 @@ function renderPublicReview(r, token){
     <img class="login-logo" src="${LOGO}" alt="GSB General Construction Inc">
     <h1>${T.title}</h1><p>${T.sub}</p><p>${T.ask}</p>
     <a class="rvp-btn" id="rvp-google" href="${GOOGLE_REVIEW_LINK}" target="_blank" rel="noopener">${T.btn}</a>
-    ${!r ? '' : `<div class="rvp-offer" id="rvp-offer"><h2>${T.offerT}</h2>${r.optInAt ? `<p id="rvp-done">${T.done(amt)}</p>` : `<p>${T.offer(amt)}</p>
-      <label class="rvp-chk"><input type="checkbox" id="rvp-yes"><span>${T.box}</span></label>
-      <button type="button" class="rvp-btn" id="rvp-ok" disabled>${T.ok}</button><div id="rvp-err" role="alert"></div>`}</div>`}
+    ${!r ? '' : `<div class="rvp-offer" id="rvp-offer"><h2>${T.offerT}</h2>${r.optInAt ? `<p id="rvp-done">${T.done(amt)}</p>` : `<p>${T.offer(amt)}</p>`}
+      <a class="rvp-btn" id="rvp-refer" href="?refer=${encodeURIComponent(token)}">${r.optInAt ? T.mine : T.learn(amt)}</a></div>`}
     <div class="rvp-foot">GSB General Construction Inc · 954-605-4746</div></div></div>`;
-  const yes = document.getElementById('rvp-yes'), ok = document.getElementById('rvp-ok'), err = document.getElementById('rvp-err'); if(!ok) return;
-  yes.addEventListener('change', ()=>{ ok.disabled = !yes.checked; });
-  ok.addEventListener('click', async ()=>{
-    if(!yes.checked) return;
-    ok.disabled = yes.disabled = true; ok.textContent = T.wait; err.textContent = '';
+  /* joining happens on the referral page (?refer=), where the rules are */
+}
+
+/* ---- the referral program page (?refer=<review link token>) and the friend's page (?ref=<code>). No login. Fix 4, Dec 21 2026.
+   ?refer= reads only the client's own review link record and adds the join details to it. ?ref= reads only the small code record (first name)
+   and saves the friend's request as a lead. Nothing else is read or written. These rules were drafted for Sam; he approved them before they went live. */
+const REF_RULES = {
+  en:(a)=>[`You earn ${a} when someone you refer signs a contract with GSB and their deposit payment clears.`,
+    'One reward per new client, paid to the first person who referred them.',
+    'The person you refer must be new to GSB: not already a client, and not already talking with us about a project before you referred them.',
+    'They need to use your link or code, or give us your name, before they sign.',
+    'You can\'t refer yourself or someone who lives at your address.',
+    'No limit: every new client you refer who signs earns you a reward.',
+    'We pay by check or Zelle within 14 days after their deposit clears.',
+    'Your reward is the amount shown when you joined.',
+    'GSB can change or end the program at any time. Rewards already earned are still paid.',
+    'Questions: 954-605-4746 · office@gsbconstructions.com'],
+  fr:(a)=>[`Vous gagnez ${a} lorsqu'une personne que vous nous recommandez signe un contrat avec GSB et que son dépôt est encaissé.`,
+    'Une récompense par nouveau client, versée à la première personne qui l\'a recommandé.',
+    'La personne recommandée doit être nouvelle chez GSB : pas déjà cliente, et pas déjà en discussion avec nous pour un projet avant votre recommandation.',
+    'Elle doit utiliser votre lien ou votre code, ou nous donner votre nom, avant de signer.',
+    'Vous ne pouvez pas vous recommander vous-même ni recommander une personne qui habite à votre adresse.',
+    'Aucune limite : chaque nouveau client recommandé qui signe vous donne droit à une récompense.',
+    'Nous payons par chèque ou par Zelle dans les 14 jours suivant l\'encaissement de son dépôt.',
+    'Votre récompense est le montant affiché lors de votre inscription.',
+    'GSB peut modifier ou mettre fin au programme en tout temps. Les récompenses déjà gagnées seront quand même versées.',
+    'Questions : 954-605-4746 · office@gsbconstructions.com']
+};
+const REFER_TEXT = {
+  en:{ lic:'Florida License #CGC1539336', h1:(a)=>`Earn ${a} for every friend who builds with us`, intro:'Thank you for being a GSB client. Know someone who needs work done? Send them our way.',
+    how:'How it works', steps:(a)=>['Join below. It takes a minute.', 'Share your personal link or code with friends, family and neighbors who need work done.', `When they sign a contract with us and pay their deposit, we send you ${a} by check or Zelle.`],
+    rules:'Program rules', start:'Yes, sign me up', name:'Your name', email:'Email', phone:'Phone', agree:'I agree to the program rules', join:'Join',
+    need:'Type your name, and your email or phone, so we can pay you.', agreeFirst:'Tick "I agree to the program rules" first.', wait:'Saving…', fail:'That didn\'t save. Check your internet and tap Join again, or call us at 954-605-4746.',
+    thanks:(n)=>`You're in${n ? ', '+n : ''}!`, yourCode:'Your referral code', yourLink:'Your link', share:'Send this to friends:', copyLink:'Copy link', copyMsg:'Copy message', shareBtn:'Share', copied:'Copied!',
+    msg:(l, c)=>`Hi! I used GSB General Construction for work on my home and they did a great job. If you need work done, ask them for an estimate with my link: ${l}\n(Or just give them my code: ${c})`,
+    after:(a)=>`When someone you refer signs a contract with us and pays their deposit, we'll send you ${a}. We'll let you know.`, missing:'This link doesn\'t work anymore. Call us at 954-605-4746 and we\'ll sign you up.' },
+  fr:{ lic:'Licence de la Floride n° CGC1539336', h1:(a)=>`Gagnez ${a} pour chaque ami qui fait affaire avec nous`, intro:'Merci d\'être client de GSB. Vous connaissez quelqu\'un qui a besoin de travaux ? Envoyez-le-nous.',
+    how:'Comment ça marche', steps:(a)=>['Inscrivez-vous ci-dessous. Ça prend une minute.', 'Partagez votre lien ou votre code personnel avec vos amis, votre famille et vos voisins qui ont besoin de travaux.', `Lorsqu'ils signent un contrat avec nous et paient leur dépôt, nous vous envoyons ${a} par chèque ou par Zelle.`],
+    rules:'Règlement du programme', start:'Oui, inscrivez-moi', name:'Votre nom', email:'Courriel', phone:'Téléphone', agree:'J\'accepte le règlement du programme', join:'M\'inscrire',
+    need:'Écrivez votre nom, et votre courriel ou votre téléphone, pour que nous puissions vous payer.', agreeFirst:'Cochez d\'abord « J\'accepte le règlement du programme ».', wait:'Enregistrement…', fail:'Cela n\'a pas été enregistré. Vérifiez votre connexion et touchez M\'inscrire de nouveau, ou appelez-nous au 954-605-4746.',
+    thanks:(n)=>`C'est fait${n ? ', '+n : ''} !`, yourCode:'Votre code de recommandation', yourLink:'Votre lien', share:'Envoyez ceci à vos amis :', copyLink:'Copier le lien', copyMsg:'Copier le message', shareBtn:'Partager', copied:'Copié !',
+    msg:(l, c)=>`Bonjour ! J'ai fait faire des travaux chez moi par GSB General Construction et ils ont fait du très bon travail. Si vous avez besoin de travaux, demandez-leur une soumission avec mon lien : ${l}\n(Ou donnez-leur simplement mon code : ${c})`,
+    after:(a)=>`Lorsqu'une personne que vous nous recommandez signera un contrat avec nous et paiera son dépôt, nous vous enverrons ${a}. Nous vous tiendrons au courant.`, missing:'Ce lien ne fonctionne plus. Appelez-nous au 954-605-4746 et nous vous inscrirons.' }
+};
+function refBrandHTML(lang){
+  const T = REFER_TEXT[lang];
+  return `<div class="rfp-brand"><img class="login-logo" src="${LOGO}" alt="GSB General Construction Inc"><b>GSB General Construction Inc</b>
+    <small>${T.lic} · Davie, FL</small><small><a href="tel:+19546054746">954-605-4746</a> · <a href="mailto:office@gsbconstructions.com">office@gsbconstructions.com</a></small></div>`;
+}
+async function refCopy(t, btn, T){ try{ await navigator.clipboard.writeText(t); }catch(e){ const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); }catch(_){} a.remove(); } if(btn){ const o = btn.textContent; btn.textContent = T.copied; setTimeout(()=>{ btn.textContent = o; }, 1600); } }
+const refWait = (p)=>Promise.race([p, new Promise((_,no)=>setTimeout(()=>no(new Error('slow')), 15000))]);
+async function loadPublicReferPage(token){
+  let r = null, lang = 'en';
+  try{ await ensureAuth(); const d = await fbDb.collection(FS_PREFIX+'review-links').doc(token).get(); if(d.exists) r = d.data(); }catch(e){}
+  if(r && r.lang==='fr') lang = 'fr'; document.documentElement.lang = lang;
+  const T = REFER_TEXT[lang], a = refMoney((r && r.amount) || REF_DEFAULT_AMOUNT, lang), app = document.getElementById('app');
+  const top = `${refBrandHTML(lang)}<h1>${T.h1(a)}</h1>`;
+  if(!r){ app.innerHTML = `<div class="login-wrap rvp rfp"><div class="login-card">${top}<p id="rfp-missing">${T.missing}</p></div></div>`; return; }
+  const code = refLinkCode(r);
+  const thanks = (name)=>{
+    const url = refFriendUrl(code), msg = T.msg(url, code);
+    app.innerHTML = `<div class="login-wrap rvp rfp"><div class="login-card">${refBrandHTML(lang)}<h1 id="rfp-thanks">${T.thanks(esc(String(name||'').split(/\s+/)[0]))}</h1>
+      <p>${T.after(a)}</p><h2>${T.yourCode}</h2><div class="rfp-code" id="rfp-code">${esc(code)}</div>
+      <h2>${T.share}</h2><div class="rfp-msg" id="rfp-msg">${esc(msg)}</div>
+      <div class="rfp-row"><button type="button" class="rvp-btn" id="rfp-copymsg">${T.copyMsg}</button><button type="button" class="rvp-btn ghost" id="rfp-copylink">${T.copyLink}</button>${navigator.share ? `<button type="button" class="rvp-btn ghost" id="rfp-share">${T.shareBtn}</button>` : ''}</div>
+      <div class="field"><label for="rfp-link">${T.yourLink}</label><input id="rfp-link" readonly value="${esc(url)}"></div>
+      <div class="rfp-rules"><h2 style="margin-top:0">${T.rules}</h2><ol>${REF_RULES[lang](a).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div></div>`;
+    document.getElementById('rfp-copymsg').onclick = (e)=>refCopy(msg, e.currentTarget, T);
+    document.getElementById('rfp-copylink').onclick = (e)=>refCopy(url, e.currentTarget, T);
+    const sh = document.getElementById('rfp-share'); if(sh) sh.onclick = ()=>navigator.share({ text:msg }).catch(()=>{});
+  };
+  if(r.optInAt){
+    // joined before (also on the old review page): make sure their friends' page knows their first name
+    fbDb.collection(FS_PREFIX+'ref-codes').doc(code).set({ id:code, code, first:String(r.joinName||r.firstName||'').trim().split(/\s+/)[0]||'', lang }).catch(()=>{});
+    return thanks(r.joinName || r.firstName);
+  }
+  app.innerHTML = `<div class="login-wrap rvp rfp"><div class="login-card">${top}<p>${T.intro}</p>
+    <h2>${T.how}</h2><ol>${T.steps(a).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+    <div class="rfp-rules" id="rfp-rules"><h2 style="margin-top:0">${T.rules}</h2><ol>${REF_RULES[lang](a).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>
+    <div style="margin-top:16px"><button type="button" class="rvp-btn" id="rfp-start">${T.start}</button></div>
+    <div id="rfp-form" hidden style="margin-top:16px">
+      <div class="field"><label for="rfp-name">${T.name}</label><input id="rfp-name" autocomplete="name" value="${esc(r.fullName||r.firstName||'')}"></div>
+      <div class="field"><label for="rfp-email">${T.email}</label><input id="rfp-email" type="email" autocomplete="email" value="${esc(r.email||'')}"></div>
+      <div class="field"><label for="rfp-phone">${T.phone}</label><input id="rfp-phone" type="tel" autocomplete="tel" value="${esc(r.phone||'')}"></div>
+      <label class="rvp-chk"><input type="checkbox" id="rfp-agree"><span>${T.agree}</span></label>
+      <button type="button" class="rvp-btn" id="rfp-join">${T.join}</button><div id="rfp-err" role="alert"></div></div></div></div>`;
+  const $ = (id)=>document.getElementById(id), err = $('rfp-err');
+  $('rfp-start').onclick = ()=>{ $('rfp-form').hidden = false; $('rfp-start').hidden = true; try{ $('rfp-name').focus(); }catch(e){} };
+  $('rfp-join').onclick = async ()=>{
+    const name = $('rfp-name').value.trim(), email = $('rfp-email').value.trim(), phone = $('rfp-phone').value.trim();
+    if(!name || !(/^\S+@\S+\.\S+$/.test(email) || phone.replace(/\D/g,'').length >= 7)){ err.textContent = T.need; return; }
+    if(!$('rfp-agree').checked){ err.textContent = T.agreeFirst; return; }
+    const b = $('rfp-join'); b.disabled = true; b.textContent = T.wait; err.textContent = '';
     const at = nowISO();
     try{
-      await Promise.race([ fbDb.collection(FS_PREFIX+'review-links').doc(token).update({optInAt:at}), new Promise((_,no)=>setTimeout(()=>no(new Error('slow')), 15000)) ]);
-      renderPublicReview({...r, optInAt:at}, token);
-      const id = uid(); fbDb.collection(FS_PREFIX+'notifications').doc(id).set({ id, type:'referral', msg:`🎉 ${r.firstName||'A client'}${r.projectName ? ' ('+r.projectName+')' : ''} joined the referral program. Find them under People → Referrals.`, ts:at, read:false }).catch(()=>{});
-    }catch(e){ ok.disabled = yes.disabled = false; ok.textContent = T.ok; err.textContent = T.fail; }
-  });
+      await refWait(fbDb.collection(FS_PREFIX+'review-links').doc(token).update({ optInAt:at, joinedAt:at, agreedAt:at, joinName:name, joinEmail:email, joinPhone:phone, code }));
+      fbDb.collection(FS_PREFIX+'ref-codes').doc(code).set({ id:code, code, first:name.split(/\s+/)[0], lang }).catch(()=>{});
+      const id = uid(); fbDb.collection(FS_PREFIX+'notifications').doc(id).set({ id, type:'referral', msg:`🎉 ${name} joined the referral program${r.projectName ? ' ('+r.projectName+')' : ''}. Find them under People → Referrals.`, ts:at, read:false }).catch(()=>{});
+      thanks(name);
+    }catch(e){ b.disabled = false; b.textContent = T.join; err.textContent = T.fail; }
+  };
+}
+const FRIEND_TEXT = {
+  en:{ h1:(n)=> n ? `${n} sent you to GSB` : 'A friend sent you to GSB', intro:'GSB General Construction is a licensed general contractor in Davie, serving South Florida homes and businesses. Tell us what you need and we\'ll get back to you to set up an estimate.',
+    name:'Your name', phone:'Phone', email:'Email (optional)', work:'What do you need done?', send:'Request an estimate', need:'Type your name and a phone number or email so we can reach you.', wait:'Sending…',
+    fail:'That didn\'t go through. Check your internet and try again, or call us at 954-605-4746.', done:(n)=>`Thank you${n ? ', '+n : ''}! We got your request and we'll get back to you soon. Questions? Call 954-605-4746.` },
+  fr:{ h1:(n)=> n ? `${n} vous recommande GSB` : 'Un ami vous recommande GSB', intro:'GSB General Construction est un entrepreneur général licencié à Davie, au service des maisons et des entreprises du sud de la Floride. Dites-nous ce dont vous avez besoin et nous vous recontacterons pour une soumission.',
+    name:'Votre nom', phone:'Téléphone', email:'Courriel (facultatif)', work:'De quels travaux avez-vous besoin ?', send:'Demander une soumission', need:'Écrivez votre nom et un numéro de téléphone ou un courriel pour que nous puissions vous joindre.', wait:'Envoi…',
+    fail:'Cela n\'a pas fonctionné. Vérifiez votre connexion et réessayez, ou appelez-nous au 954-605-4746.', done:(n)=>`Merci${n ? ', '+n : ''} ! Nous avons reçu votre demande et nous vous recontacterons bientôt. Des questions ? Appelez le 954-605-4746.` }
+};
+async function loadPublicFriendPage(raw){
+  const code = String(raw||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,24); let r = null;
+  try{ await ensureAuth(); if(code){ const d = await fbDb.collection(FS_PREFIX+'ref-codes').doc(code).get(); if(d.exists) r = d.data(); } }catch(e){}
+  const lang = r && r.lang==='fr' ? 'fr' : 'en', T = FRIEND_TEXT[lang], first = r && r.first ? esc(r.first) : '', app = document.getElementById('app');
+  document.documentElement.lang = lang;
+  app.innerHTML = `<div class="login-wrap rvp rfp"><div class="login-card">${refBrandHTML(lang)}<h1 id="rlp-h1">${T.h1(first)}</h1><p>${T.intro}</p>
+    <div id="rlp-form"><div class="field"><label for="rlp-name">${T.name}</label><input id="rlp-name" autocomplete="name"></div>
+      <div class="field"><label for="rlp-phone">${T.phone}</label><input id="rlp-phone" type="tel" autocomplete="tel"></div>
+      <div class="field"><label for="rlp-email">${T.email}</label><input id="rlp-email" type="email" autocomplete="email"></div>
+      <div class="field"><label for="rlp-work">${T.work}</label><textarea id="rlp-work" maxlength="1500"></textarea></div>
+      <button type="button" class="rvp-btn" id="rlp-send">${T.send}</button><div id="rlp-err" role="alert"></div></div></div></div>`;
+  const $ = (id)=>document.getElementById(id), err = $('rlp-err');
+  $('rlp-send').onclick = async ()=>{
+    const name = $('rlp-name').value.trim().slice(0,120), phone = $('rlp-phone').value.trim().slice(0,40), email = $('rlp-email').value.trim().slice(0,120), work = $('rlp-work').value.trim().slice(0,1500);
+    if(!name || !(phone.replace(/\D/g,'').length >= 7 || /^\S+@\S+\.\S+$/.test(email))){ err.textContent = T.need; return; }
+    const b = $('rlp-send'); b.disabled = true; b.textContent = T.wait; err.textContent = '';
+    const id = uid(), at = nowISO();
+    try{
+      await refWait(fbDb.collection(FS_PREFIX+'ref-leads').doc(id).set({ id, code, refFirst:(r && r.first) || '', name, phone, email, work, at, lang }));
+      const nid = uid(); fbDb.collection(FS_PREFIX+'notifications').doc(nid).set({ id:nid, type:'referral', msg:`📨 New lead from ${(r && r.first) ? r.first+'\'s' : 'a'} referral link: ${name}. Find it under People → Referrals.`, ts:at, read:false }).catch(()=>{});
+      $('rlp-form').innerHTML = `<p id="rlp-done">${T.done(esc(name.split(/\s+/)[0]))}</p>`;
+    }catch(e){ b.disabled = false; b.textContent = T.send; err.textContent = T.fail; }
+  };
 }
 
 /* ================= GOOGLE REVIEWS ================= */
@@ -14630,6 +14976,7 @@ function renderModal(){
   if(m.type==='estimate-detail') inner = estimateDetailView(m.data);
   if(m.type==='estimate-lost') inner = estimateLostForm(m.data);
   if(m.type==='docs-ready') inner = docsReadyView(m.data);
+  if(m.type==='pay-preview') inner = payPreviewHTML();
   if(m.type==='contract-form') inner = contractForm(m.data);
   if(m.type==='new-material-form') inner = newMaterialForm(m.data);
   if(m.type==='new-client-form') inner = newClientForm();
@@ -15186,10 +15533,19 @@ async function qtCall(action, extra){
 }
 function qtReqs(onsiteId){ return (DB.quoteRequests||[]).filter(r=>r && !r.deleted && (!onsiteId || r.onsiteId===onsiteId)).sort((a,b)=>String(b.sentAt||'').localeCompare(String(a.sentAt||''))); }
 function qtNewCode(){ let c; do{ c = 'Q-'+Array.from({length:5},()=>QT_CODE_CHARS[Math.floor(Math.random()*QT_CODE_CHARS.length)]).join(''); }while((DB.quoteRequests||[]).some(r=>r.code===c)); return c; }
-function qtScopeText(f){
-  const sec = (t, v)=>{ const x = String(v||'').trim(); return x ? t+':\n'+x.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>/^[-•*]/.test(l) ? l : '- '+l).join('\n') : ''; };
-  return [sec('Demolition', f.demo), sec('Construction & installation', f.constr), sec('Electrical & plumbing', f.ep), sec('Rough measurements', f.measure)].filter(Boolean).join('\n\n');
+/* Fix 2 (Dec 21 2026): a sub only ever gets their own part of the job. The box starts empty; Sam ticks this sub's lines from the worksheet
+   and/or types them. Nothing else from the job goes out: no other scope, no prices or markup, the client's name and phone only if ticked, never their email. */
+const QT_SECS = [['demo','Demolition'], ['constr','Construction & installation'], ['ep','Electrical & plumbing'], ['measure','Rough measurements']];
+function qtScopeLines(f){ const out = []; QT_SECS.forEach(([k, t])=>String(f[k]||'').split('\n').map(l=>l.trim().replace(/^[-•*]\s*/, '')).filter(Boolean).forEach(text=>out.push({ sec:t, text }))); return out; }
+function qtScopeText(f, picked, extra){      // picked = indexes into qtScopeLines(f), in the worksheet's order
+  const L = qtScopeLines(f), by = {}; (picked||[]).map(i=>L[i]).filter(Boolean).forEach(x=>(by[x.sec] = by[x.sec] || []).push('- '+x.text));
+  const own = String(extra||'').split('\n').map(l=>l.trim()).filter(Boolean);
+  return QT_SECS.map(([,t])=>by[t] ? t+':\n'+by[t].join('\n') : '').concat(own.length ? [(Object.keys(by).length ? 'Also:\n' : '')+own.join('\n')] : []).filter(Boolean).join('\n\n');
 }
+function qtPicked(){ return [...document.querySelectorAll('[data-qt-line]:checked')].map(x=>+x.dataset.qtLine); }
+function qtPreview(f){ const b = document.getElementById('qt-prev'); if(!b) return; const t = qtScopeText(f, qtPicked(), (document.getElementById('qt-extra')||{}).value); b.textContent = t || 'Nothing yet. Tick this sub\'s lines above or type them.'; b.classList.toggle('empty', !t); }
+document.addEventListener('input', (ev)=>{ const el = ev.target; if(!el || !(el.matches('[data-qt-line]') || el.id==='qt-extra')) return; const f = DB.onsite.find(x=>x.id===el.dataset.ws); if(f) qtPreview(f); });
+document.addEventListener('change', (ev)=>{ const el = ev.target; if(!el || !el.matches('[data-qt-line]')) return; const f = DB.onsite.find(x=>x.id===el.dataset.ws); if(f) qtPreview(f); });
 function qtFor(reqId){ return (QT.list||[]).filter(q=>(q.requestIds||[]).includes(reqId)); }
 function qtState(r){ return r.status==='accepted' ? 'accepted' : r.status==='rejected' ? 'rejected' : qtFor(r.id).length ? 'replied' : 'sent'; }
 const QT_TAG = { sent:['pending','Sent, waiting for reply'], replied:['reviewed','Replied, needs your OK'], accepted:['reviewed','Accepted'], rejected:['overdue','Rejected'] };
@@ -15264,7 +15620,11 @@ function qtAskHTML(f){
     <div class="qt-subs">${subs.length ? subs.map(v=>{ const ok = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v.email||'').trim());
       return `<label class="chk ${ok?'':'off'}"><input type="checkbox" data-qt-sub="${v.id}" ${ok?'':'disabled'}> ${esc(v.name)}${v.company?' · '+esc(v.company):''}${v.category?` <small>${esc(v.category)}</small>`:''}${ok?'':' <small>(no email saved)</small>'}</label>`; }).join('') : '<div class="subtle">No subcontractors yet. Add them under Vendors, with their email.</div>'}</div>
     <div class="field"><label for="qt-addr">Job address</label><input id="qt-addr" value="${esc(f.propertyAddress||(client&&client.propertyAddress)||'')}"></div>
-    <div class="field"><label for="qt-scope">Scope of work (from the worksheet; change it for this sub's part)</label><textarea id="qt-scope" rows="9">${esc(qtScopeText(f))}</textarea></div>
+    <div class="section-label">This sub's part of the job</div>
+    <div class="subtle" style="margin:0 0 6px;">Tick only the work this sub is pricing. The rest of the job is never sent.</div>
+    ${(()=>{ const L = qtScopeLines(f); let last = ''; return L.length ? `<div class="qt-lines">${L.map((x,i)=>`${x.sec!==last ? `<div class="qt-sec">${esc(last = x.sec)}</div>` : ''}<label class="chk"><input type="checkbox" data-qt-line="${i}" data-ws="${f.id}"> ${esc(x.text)}</label>`).join('')}</div>` : '<div class="subtle">The worksheet has no scope written yet. Type the work below.</div>'; })()}
+    <div class="field"><label for="qt-extra">Anything else for this sub (optional)</label><textarea id="qt-extra" data-ws="${f.id}" rows="3" placeholder="For example: supply and install 2 recessed lights in the kitchen"></textarea></div>
+    <div class="section-label">What the sub will get</div><div class="qt-mail qt-prev empty" id="qt-prev">Nothing yet. Tick this sub's lines above or type them.</div>
     <label class="chk"><input type="checkbox" id="qt-contact"> Include the client's name and phone (${esc(f.clientName||(client&&client.name)||'no name')}${(f.phone||(client&&client.primaryPhone)) ? ', '+esc(f.phone||client.primaryPhone) : ''})</label>
     <div class="subtle" style="margin:8px 0 0;">Our prices and markup are never in the email. Photos and the sketch can't be attached yet.</div>
     <div class="qt-err" id="qt-err"></div>
@@ -15276,8 +15636,10 @@ function qtEmail(r, user){
 }
 async function qtSend(f, btn){
   const ids = [...document.querySelectorAll('[data-qt-sub]:checked')].map(x=>x.dataset.qtSub), err = t=>{ const e = document.getElementById('qt-err'); if(e) e.textContent = t; };
-  const scope = (document.getElementById('qt-scope').value||'').trim(), address = (document.getElementById('qt-addr').value||'').trim();
-  if(!ids.length) return err('Pick at least one sub.'); if(!scope) return err('Write the scope first.');
+  const picked = qtPicked(), scope = qtScopeText(f, picked, (document.getElementById('qt-extra')||{}).value).trim(), address = (document.getElementById('qt-addr').value||'').trim(), all = qtScopeLines(f);
+  if(!ids.length) return err('Pick at least one sub.'); if(!scope) return err('Tick or type this sub\'s part of the job first.');
+  if(/\$\s?\d/.test(scope)) return err('Take the prices out first. Subs never see our prices.');
+  if(all.length > 1 && picked.length===all.length && !confirm('You ticked every line of the job. Send the WHOLE job\'s scope to '+ids.map(id=>(DB.vendors.find(x=>x.id===id)||{}).name).filter(Boolean).join(', ')+'?')) return;
   if(!emailSendConfigured()) return err('Email sending isn\'t set up on this device. Set it up on the Contracts page first.');
   const client = (DB.clients||[]).find(c=>(c.projects||[]).some(p=>p.onsiteId===f.id));
   const contact = document.getElementById('qt-contact').checked ? [f.clientName||(client&&client.name), f.phone||(client&&client.primaryPhone)].filter(Boolean).join(', ') : '';
@@ -16013,7 +16375,7 @@ Office@gsbconstructions.com`);
     const cl = await ensureClientExists(clientName, val('os-phone'), document.getElementById('os-isnew').checked ? {
       company: val('os-nc-company'), secondaryPhone: val('os-nc-phone2'), email: val('os-nc-email').trim(),
       preferredContact: val('os-nc-preferred'), howHeard: val('os-nc-howheard'), referredBy: val('os-nc-referred'), notes: val('os-nc-notes') } : { email: val('os-nc-email').trim() });      // an email already on file is never replaced here
-    if(cl && document.getElementById('os-isnew').checked && val('os-nc-refmember')) await refLink(val('os-nc-refmember'), cl);
+    if(cl && document.getElementById('os-isnew').checked && (val('os-nc-refmember') || refByText(val('os-nc-referred')))) await refLink(val('os-nc-refmember') || refByText(val('os-nc-referred')), cl);
     if(record.email && cl && cl.email && cl.email.trim().toLowerCase()!==record.email.toLowerCase() && confirm(`${clientName}'s email on file is ${cl.email}.\n\nChange it to ${record.email}?`)){ cl.email = record.email; await saveRecord('clients', cl); }
     pushNotification(`${record.submittedBy} submitted a new On-Site Worksheet for ${clientName}.`);
     if(STATE.newDraftId){ const did = STATE.newDraftId; DB.onsiteDrafts = DB.onsiteDrafts.filter(x=>x.id!==did); deleteRecord('onsiteDrafts', did); }
@@ -16710,7 +17072,7 @@ Office@gsbconstructions.com`);
           preferredContact: val('nc-preferred'), howHeard: val('nc-howheard'), referredBy: val('nc-referred'),
           mailingAddress: val('nc-mailing'), propertyAddress: val('nc-property'), notes: val('nc-notes') });
         await saveRecord('clients', c);
-        if(document.getElementById('nc-refmember')) await refLink(val('nc-refmember'), c);
+        if(document.getElementById('nc-refmember') || refByText(val('nc-referred'))) await refLink(val('nc-refmember') || refByText(val('nc-referred')), c);
       }
       STATE.modal = null; render(); return;
     }
@@ -16720,7 +17082,7 @@ Office@gsbconstructions.com`);
       notes: val('nc-notes'), projects:[] };
     DB.clients.push(client);
     await saveRecord('clients', client);
-    if(val('nc-refmember')) await refLink(val('nc-refmember'), client);
+    if(val('nc-refmember') || refByText(val('nc-referred'))) await refLink(val('nc-refmember') || refByText(val('nc-referred')), client);
     STATE.modal = null;
     render();
   });
@@ -17556,27 +17918,30 @@ async function sendChangeOrderDialog(o){
 /* How it works: opens by itself when a job is marked Done (or from the buttons on the project), you check the text, then press Send.
    Nothing is ever sent without that. The link opens our own review page (?review=), which has the Google button and the referral offer. */
 function sendReviewRequest(c, pr){
-  const rec = reviewLinkFor(c, pr), link = signBaseUrl() + '?review=' + rec.id, fr = rec.lang==='fr';
+  const rec = reviewLinkFor(c, pr), link = GOOGLE_REVIEW_LINK, refer = refReferUrl(rec), fr = rec.lang==='fr';
   openSendLinkDialog({
     title:'Ask for a Google Review', email:c.email||'', toName:c.name,
-    subject: fr ? 'Merci de la part de GSB General Construction Inc' : 'Thank you from GSB General Construction Inc', link, linkLabel: fr ? 'Laisser un avis Google' : 'Leave a Google Review',
-    body: reviewEmailBody(c, pr, rec, link),
+    subject: fr ? 'Merci de la part de GSB General Construction Inc' : 'Thank you from GSB General Construction Inc', link, linkLabel: fr ? 'Laissez-nous un avis Google' : 'Leave us a Google review',
+    more:[refEmailButton(rec)], body: reviewEmailBody(c, pr, rec, link),
     onEmail:(to)=>{
+      if(to && !rec.email) rec.email = to;
       if(!(DB.reviewLinks||[]).some(x=>x.id===rec.id)){ (DB.reviewLinks = DB.reviewLinks||[]).push(rec); saveRecord('reviewLinks', rec); }   // kept only once it really goes out; never saved again, so the client's answer on it is safe
       [c, pr] = projNow(c, pr);
       if(to && !c.email) c.email = to; pr.reviewToken = rec.id; pr.reviewRequestedAt = nowISO(); saveRecord('clients', c); render(); }
   });
 }
 function reviewEmailBody(c, pr, rec, link){
-  const amt = refMoney(rec.amount, rec.lang);
-  if(rec.lang==='fr') return `Bonjour ${c.name},\n\nMerci d'avoir choisi GSB General Construction Inc pour votre projet${pr.projectName ? ' ('+pr.projectName+')' : ''}. Ce fut un plaisir de travailler avec vous.\n\nSi vous êtes satisfait du travail, pourriez-vous prendre 30 secondes pour nous laisser un avis Google ? Cela compte beaucoup pour une petite entreprise locale comme la nôtre :\n${link}\n\nVous connaissez quelqu'un qui a besoin de travaux ? La même page vous permet de vous inscrire à notre programme de recommandation : si une personne que vous nous recommandez signe un contrat avec nous, nous vous enverrons ${amt}.\n\nMerci encore !\n\nGSB General Construction Inc\n954-605-4746\nOffice@gsbconstructions.com`;
-  return `Hi ${c.name},\n\nThank you for choosing GSB General Construction Inc for your ${pr.projectName||'project'}. It was a pleasure working with you.\n\nIf you're happy with the work, would you take 30 seconds to leave us a Google review? It means a lot to a small local business like ours:\n${link}\n\nKnow someone who needs work done? The same page lets you join our referral program: if someone you refer signs a contract with us, we'll send you ${amt}.\n\nThank you again!\n\nGSB General Construction Inc\n954-605-4746\nOffice@gsbconstructions.com`;
+  const amt = refMoney(rec.amount, rec.lang), refer = refReferUrl(rec);
+  if(rec.lang==='fr') return `Bonjour ${c.name},\n\nMerci d'avoir choisi GSB General Construction Inc pour votre projet${pr.projectName ? ' ('+pr.projectName+')' : ''}. Ce fut un plaisir de travailler avec vous.\n\nSi vous êtes satisfait du travail, pourriez-vous prendre 30 secondes pour nous laisser un avis Google ? Cela compte beaucoup pour une petite entreprise locale comme la nôtre :\n${link}\n\nVous connaissez quelqu'un qui a besoin de travaux ? Inscrivez-vous au programme de recommandation GSB : lorsqu'une personne que vous nous recommandez signe un contrat avec nous et paie son dépôt, nous vous envoyons ${amt}.\n${refer}\n\nMerci encore !\n\nGSB General Construction Inc\n954-605-4746\nOffice@gsbconstructions.com`;
+  return `Hi ${c.name},\n\nThank you for choosing GSB General Construction Inc for your ${pr.projectName||'project'}. It was a pleasure working with you.\n\nIf you're happy with the work, would you take 30 seconds to leave us a Google review? It means a lot to a small local business like ours:\n${link}\n\nKnow someone who needs work done? Join the GSB referral program: when someone you refer signs a contract with us and pays their deposit, we'll send you ${amt}.\n${refer}\n\nThank you again!\n\nGSB General Construction Inc\n954-605-4746\nOffice@gsbconstructions.com`;
 }
-/* the small record the client's page reads: no phone, email, address or prices. Sending again uses the same link and the same promised amount. */
+/* the small record the client's pages read (?review= and ?refer=): their own name, email and phone (to fill in the join form), no address or prices.
+   Sending again uses the same link and the same promised amount. The app saves it once; after that only the client's page adds to it. */
 function reviewLinkFor(c, pr){
   const old = pr.reviewToken && (DB.reviewLinks||[]).find(x=>x.id===pr.reviewToken); if(old) return old;
   const k = DB.contracts.find(x=>x.id===pr.contractId), e = DB.estimates.find(x=>x.id===pr.estimateId), d = k || e || {};
-  return { id:genSignToken(), clientId:c.id, projectId:pr.id, firstName:String(c.name||'').trim().split(/\s+/)[0]||'', projectName:pr.projectName||'', lang:(d.signedLang||d.lang)==='fr'?'fr':'en', amount:refAmount(), createdAt:nowISO() };
+  const r = { id:genSignToken(), clientId:c.id, projectId:pr.id, firstName:String(c.name||'').trim().split(/\s+/)[0]||'', fullName:String(c.name||'').trim(), email:checkupEmailOf(c, pr), phone:String(c.primaryPhone||''), projectName:pr.projectName||'', lang:(d.signedLang||d.lang)==='fr'?'fr':'en', amount:refAmount(), createdAt:nowISO() };
+  r.code = refLinkCode(r); return r;
 }
 /* QuickBooks says every payment of this job is in: offer the review email right there */
 function reviewAfterPaidHTML(cid, projectKey, list){
@@ -17710,7 +18075,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version">v2026.12.18-u</div>
+<div id="app-version">v2026.12.21-d</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
@@ -17748,7 +18113,7 @@ function qbLoadPlan(cid){
   QB.planBusy[cid] = true;
   qbCall('status').then(conn=>{ QB.conn = conn; return conn.connected ? qbCall('plan', {clientId:cid}) : null; })
     .then(p=>{ QB.plans[cid] = p; QB.err = null;
-      return (p && p.items.some(it=>it.type==='estimate' && it.qbId)) ? qbCall('billStatus', {clientId:cid}).then(b=>{ (QB.bills = QB.bills||{})[cid] = b; }) : null; })
+      return (p && p.items.some(it=>it.type==='estimate' && it.qbId)) ? qbCall('billStatus', {clientId:cid}).then(b=>{ (QB.bills = QB.bills||{})[cid] = b; try{ refDepositSeen(cid, b); }catch(e){} }) : null; })
     .catch(e=>{ QB.err = e.message; })
     .finally(()=>{ QB.planBusy[cid] = false; QB.planAt[cid] = Date.now(); render(); });
 }
