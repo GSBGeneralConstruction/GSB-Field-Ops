@@ -721,6 +721,7 @@ body.ui .notif-panel{background:var(--white);color:var(--ink);border-radius:var(
 body.ui:not(.has-tabs) .notif-panel{top:auto;bottom:16px;left:calc(var(--side-w) + 8px);right:auto;}
 /* payment schedule in the contract window: the rows are part of the paper, so in the dark theme they sit on white like the other papers */
 body.ui.dark .pay-paper{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:4px 12px 8px;}
+body.ui .docv2-note{border:1px solid var(--amber-line);background:var(--amber-bg);color:var(--ink);border-radius:var(--radius);padding:12px;margin-bottom:12px;} body.ui .docv2-note .subtle{color:var(--ink);}
 body.ui .pay-note{border:1px solid var(--amber-line);background:var(--amber-bg);color:var(--ink);border-radius:var(--radius);padding:12px;margin-bottom:12px;} body.ui .pay-note .subtle{color:var(--ink);} body.ui .pay-note ul{margin:0 0 10px;padding-left:18px;font-size:13px;}
 body.ui .pay-edit{margin:4px 0 10px;} body.ui .pay-edit > summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;cursor:pointer;font-size:13px;color:var(--muted);} body.ui .pay-edit > summary::-webkit-details-marker{display:none;} body.ui .pay-edit > summary u{color:var(--info);font-weight:600;text-underline-offset:3px;} body.ui .pay-edit-in{border:1px solid var(--line);border-radius:var(--radius);padding:12px;}
 /* dark theme: inline white boxes written as background:#fff follow the theme (papers keep theirs) */
@@ -1052,7 +1053,7 @@ themeApply(); try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.21-d';
+const APP_VERSION = 'v2026.12.21-e';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -1461,6 +1462,8 @@ En signant ci-dessous, les deux parties reconnaissent avoir lu et compris les co
 - Permit fees charged by the city or county (see "Permits — How They Work").
 - Owner-Provided Items listed in the Scope of Work.
 - Any work that is not listed in the Scope of Work. Extra work is only done with a signed change order.` },
+  { id: 'not-included', label: 'Not included — Architect & engineering (estimate + contract)', content: `Architectural and engineering services are not included in this price. This includes design drawings, signed and sealed (stamped) plans, structural calculations and engineering letters. If the city or the job requires them, they will be quoted separately as a Change Order or provided by the Owner.` },
+  { id: 'not-included-fr', label: 'Non inclus — Architecte et ingénierie (estimation + contrat, français)', content: `Les services d'architecture et d'ingénierie ne sont pas inclus dans ce prix. Cela comprend les dessins de conception, les plans signés et scellés (estampillés), les calculs de structure et les lettres d'ingénieur. Si la ville ou les travaux l'exigent, ils feront l'objet d'une soumission distincte sous forme d'ordre de changement ou seront fournis par le Propriétaire.` },
   { id: 'estimate-permits', label: 'Estimate — Permits: How They Work', content: `- **We handle the paperwork.** GSB prepares and submits the permit applications for this job. That work is included in your price.
 - **The city or county charges its own fees.** Permit fees are set and charged by the city or county, not by GSB, so they are not part of our price. These fees are the Owner's responsibility.
 - **Inspections.** The city or county inspects the work at the required stages. GSB schedules these inspections.
@@ -2201,6 +2204,7 @@ function contractContentFingerprint(c){
     fr: (c.scopeFr && Object.values(c.scopeFr).some(v=>v && String(v).trim())) ? stableStringify(c.scopeFr) : undefined,
     hl: hourlyOf(c) ? hourlyOf(c).rate : undefined, lg: legalSentMark(c), pf: payFrUsed(c),
     wk: c.weekend ? c.weekend.rate : undefined,      // only contracts with the weekend clause
+    sv: c.scopeV2 ? 1 : undefined, ni: c.notIncl ? stableStringify(c.notIncl) : undefined,   // new scope layout / not-included text (Dec 21 2026)
   }));
 }
 function contractContentFingerprintLegacy(c){
@@ -2222,6 +2226,7 @@ function estimateContentFingerprint(e){
     np: e.noPermits ? 1 : undefined,
     sn: siteNotesOf(e).length ? stableStringify(siteNotesOf(e)) : undefined,
     hl: hourlyOf(e) ? hourlyOf(e).rate : undefined, lg: legalSentMark(e),
+    sv: e.scopeV2 ? 1 : undefined, ni: e.notIncl ? stableStringify(e.notIncl) : undefined,
   }));
 }
 function estimateContentFingerprintLegacy(e){
@@ -2464,6 +2469,8 @@ function buildPdfFromCard(card, title){
     let n = 0;
     Array.prototype.forEach.call(el.children, li=>{
       if(li.tagName!=='LI' || hidden(li)) return; n++;
+      const st = li.querySelector(':scope > .sc-t'), sd = li.querySelector(':scope > .sc-d');
+      if(st){ text(st.innerText, {size:10, bold:true, indent:10 + depth*12, prefix: el.tagName==='OL' ? n+'.' : '•', after:0}); if(sd) text(sd.innerText, {size:10, indent:10 + depth*12 + 14, after:3}); return; }
       text(li.innerText, {size:10, indent:10 + depth*12, prefix: el.tagName==='OL' ? n+'.' : '•', after:1});
     });
     y += 3;
@@ -9726,10 +9733,36 @@ function estimatePartSource(e, id, lang){
   if(id==='estimate') return np ? npDropSentences(src) : src;
   if(id==='estimate-included'){
     if(!e.signedAt) src = ownerItemsWording(addCleanupToEstimateIncluded(src, lang), lang, !!(e.owner && String(e.owner).trim()));
-    return np ? npEstimateIncluded(src, lang) : src;
+    src = np ? npEstimateIncluded(src, lang) : src;
+    return notInclIntoEstimate(src, e, lang);
   }
   if(id==='estimate-next') return payWordingFix(src, paymentSchedule(totalEstimate(e)), lang);
   return src;
+}
+/* "Architect & engineering not included" (Dec 21 2026): the text comes from the Contract Templates entry 'not-included' (+ '-fr'), copied onto the
+   estimate/contract when it is built, rebuilt or updated (x.notIncl {en, fr}). Never added to anything signed; a template edit only reaches new/rebuilt papers. */
+function notInclText(x, lang){ const n = x && x.notIncl; if(!n) return ''; return String((lang==='fr' && n.fr) ? n.fr : (n.en||'')).trim(); }
+function notInclHTML(x, lang){ const t = notInclText(x, lang); return t ? `<div class="section-label">${TR(lang,'Not included')}</div><div class="ni-box">${esc(t)}</div>` : ''; }
+function notInclIntoEstimate(src, e, lang){   // last line of the "Not included in this price" list
+  const t = notInclText(e, lang); if(!t) return src;
+  const lines = String(src).split('\n'), h = lines.findIndex(l=> (lang==='fr' ? /^## Non inclus/ : /^## Not included/).test(l.trim()));
+  if(h<0) return String(src).replace(/\s*$/,'') + '\n\n## ' + TR(lang,'Not included in this price') + '\n- ' + t;
+  let j = h+1; while(j<lines.length && lines[j].trim()==='') j++;
+  while(j<lines.length && lines[j].trim().startsWith('- ')) j++;
+  lines.splice(j, 0, '- ' + t); return lines.join('\n');
+}
+function docV2Has(x){ return !!(x && x.scopeV2 && x.notIncl); }
+function docV2Apply(x){   // new layout + the template's "not included" text; never on a signed paper
+  if(!x || legalIsSigned(x)) return x;
+  x.scopeV2 = true; x.notIncl = { en: getLegalDoc('not-included').content, fr: getLegalDoc('not-included-fr').content }; return x;
+}
+function docV2NoteHTML(kind, x){
+  if(!x || legalIsSigned(x) || docV2Has(x)) return '';
+  const word = kind==='estimate' ? 'estimate' : 'contract', out = !!x.contentHashAtSend;
+  return `<div class="docv2-note" data-docv2-note>
+    <div><b>New layout for this ${word}</b></div>
+    <div class="subtle" style="margin:2px 0 8px;">Each scope item gets one number (title in bold, its description right under it), and "Architect &amp; engineering not included" shows next to the price.${out ? ' The client already has a link: updating also refreshes it.' : ''}</div>
+    <button class="btn small" data-action="doc-v2-update" data-kind="${word}" data-id="${x.id}">${out ? 'Update '+word+' and signing link' : 'Update '+word}</button></div>`;
 }
 function getEstimateDisclaimerHtml(lang, e){ return parseLiteMarkup(estimatePartSource(e, 'estimate', lang)); }
 
@@ -10309,7 +10342,23 @@ function notesSection(label, text, lang){ if(!text) return `<div class="section-
 function scopeItems(text){
   return String(text||'').split('\n').map(l=>l.replace(/^\s*(?:[-•*·]|\d+[.)])\s*/,'').trim()).filter(Boolean);
 }
-function scopeListHTML(text){
+/* Scope layout 2 (scopeV2, Dec 21 2026): a short title line followed by its description = ONE numbered item, title in bold, description under it.
+   Only documents built/rebuilt/updated since then carry scopeV2; older and signed ones keep the old one-number-per-line list. Numbers restart in each section. */
+const SCOPE_VERB = /^(supply|install|furnish|provide|remove|demolish|frame|hang|tape|patch|paint|prime|replace|repair|build|apply|run|relocate|prep|prepare|cut|clean|haul|dispose|level|seal|caulk|connect|mount|lay|pour|finish|fournir|fourniture|installer|poser|retirer|enlever|démolir|peindre|remplacer|réparer|construire|appliquer|préparer|nettoyer|raccorder|monter|couler|sceller|déplacer)\b/i;
+function scopeIsDesc(l){ return /[.!?…]["”')\]]?$/.test(l) || l.length > 80 || SCOPE_VERB.test(l); }
+function scopeGroups(text){
+  const items = scopeItems(text), out = [];
+  for(let i=0;i<items.length;i++){
+    const t = items[i], n = items[i+1];
+    if(n!=null && !scopeIsDesc(t) && scopeIsDesc(n)){ out.push({ t: t.replace(/\s*:$/,''), d: n }); i++; }
+    else out.push({ d: t });
+  }
+  return out;
+}
+function scopeItemHTML(g){ return g.t ? `<b class="sc-t">${esc(g.t)}</b><span class="sc-d">${esc(g.d)}</span>` : esc(g.d); }
+function scopeListHTML(text, v2){
+  if(v2){ const gs = scopeGroups(text); if(!gs.length) return ''; if(gs.length===1) return `<p class="est-p">${scopeItemHTML(gs[0])}</p>`;
+    return `<ol class="est-ol sc2">${gs.map(g=>`<li>${scopeItemHTML(g)}</li>`).join('')}</ol>`; }
   const items = scopeItems(text);
   if(!items.length) return '';
   if(items.length===1) return `<p class="est-p">${esc(items[0])}</p>`;
@@ -10335,7 +10384,8 @@ const EST_DOC_CSS = `<style>
   .est-doc .est-v{font-size:13.5px;}
   .est-doc .est-h{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#7A6A45;border-bottom:1px solid #ddd;padding-bottom:3px;margin:16px 0 6px;}
   .est-doc .est-sub{font-weight:700;font-size:13px;margin:8px 0 2px;}
-  .est-doc .est-ol{margin:2px 0 6px;padding-left:22px;} .est-doc .est-ol li{margin:2px 0;}
+  .est-doc .est-ol{margin:2px 0 6px;padding-left:22px;} .est-doc .est-ol li{margin:2px 0;} .est-doc .sc2 li{margin:0 0 7px;} .est-doc .sc-t{display:block;} .est-doc .sc-d{display:block;margin-top:1px;}
+  .est-doc .ni-box, .ni-box{border:1px solid #ddd;border-left:3px solid #B8862B;background:#FBF7EC;color:#2A261E;border-radius:6px;padding:9px 12px;font-size:13px;line-height:1.5;margin:6px 0 4px;}
   .est-doc .est-ul{margin:2px 0 6px;padding-left:22px;} .est-doc .est-ul li{margin:2px 0;}
   .est-doc .est-p{margin:2px 0 6px;}
   .est-doc table.est-price{width:100%;border-collapse:collapse;margin:4px 0;}
@@ -10376,7 +10426,7 @@ function estimateDocHTML(e, opts){
     <div class="est-grid">${kv(TR(lang,'Prepared for'),e.clientName)}${kv(TR(lang,'Project'),e.jobName)}${kv(TR(lang,'Project address'),e.address)}${kv(TR(lang,'Phone'),e.clientPhone)}${e.clientEmail?kv(TR(lang,'Email'),e.clientEmail):''}</div>
 
     <div class="est-h">${TR(lang,'1. Scope of Work — exactly what we will do')}</div>
-    ${parts.length ? parts.map(x=>`<div class="est-sub">${esc(x[0])}</div>${scopeListHTML(x[1])}`).join('') : `<p class="est-p">${TR(lang,'Nothing noted.')}</p>`}
+    ${parts.length ? parts.map(x=>`<div class="est-sub">${esc(x[0])}</div>${scopeListHTML(x[1], !!e.scopeV2)}`).join('') : `<p class="est-p">${TR(lang,'Nothing noted.')}</p>`}
     ${siteNotesDocHTML(e, lang)}
 
     <div class="est-h">${TR(lang,'2. Your Price')}</div>
@@ -10416,11 +10466,11 @@ function estimateScansFor(e){
 function contractForEstimate(e){ return e ? DB.contracts.find(c=>c.estimateId===e.id) : null; }
 function newContractFromEstimate(e){
   const total = totalEstimate(e);
-  return { id:uid(), estimateId:e.id, onsiteId:e.onsiteId||null, dateCreated:nowISO(), date:todayStr(), status:'locked', autoBuilt:true,
+  return docV2Apply({ id:uid(), estimateId:e.id, onsiteId:e.onsiteId||null, dateCreated:nowISO(), date:todayStr(), status:'locked', autoBuilt:true,
     jobName:e.jobName||'', clientName:e.clientName, clientPhone:e.clientPhone, clientEmail:e.clientEmail, address:e.address, demo:e.demo, constr:e.constr, ep:e.ep, owner:e.owner||'',
     pricing:paymentSchedule(total), county:guessCounty(e.address), payLabels:autoPayLabels(e, paymentSchedule(total)), photoReleaseOptOut:false,
     signature:null, signedAt:null, pageInitials:{}, sentRemote:false, sentRemoteAt:null,
-    lang: e.lang || 'en', scopeFr: e.scopeFr ? JSON.parse(JSON.stringify(e.scopeFr)) : undefined, noPermits: !!e.noPermits, siteNotes: siteNotesOf(e).map(n=>({en:n.en, fr:n.fr||''})), hourly: hourlyOf(e) || null, weekend: weekendFor(e) };
+    lang: e.lang || 'en', scopeFr: e.scopeFr ? JSON.parse(JSON.stringify(e.scopeFr)) : undefined, noPermits: !!e.noPermits, siteNotes: siteNotesOf(e).map(n=>({en:n.en, fr:n.fr||''})), hourly: hourlyOf(e) || null, weekend: weekendFor(e) });
 }
 /* printed for signing on paper: bring the wording up to date first, then leave it alone (the client signs what was printed) */
 function payMarkPrinted(c){ if(!payOpen(c) || !DB.contracts.includes(c)) return; payAutoSync(c); c.payPrintedAt = nowISO(); saveRecord('contracts', c).catch(()=>{}); }
@@ -10464,6 +10514,7 @@ function docsReadyView(d){
    Same documents, translated. English stays exactly as it was. Each unsigned document remembers its language
    (so the client's link and the printout open in it); signed documents can be viewed either way but are not changed. */
 const FR_UI = {
+  'Not included':'Non inclus', 'Not included in this price':'Non inclus dans ce prix',
   'PROJECT ESTIMATE':'ESTIMATION DU PROJET', 'CONSTRUCTION CONTRACT AGREEMENT':'CONTRAT DE CONSTRUCTION',
   'Job Name':'Nom du projet', 'Date':'Date', 'Client':'Client', 'Phone':'Téléphone', 'Address':'Adresse', 'Email':'Courriel',
   'Owner Name':'Nom du propriétaire', 'Owner Phone':'Téléphone du propriétaire', 'Project Address':'Adresse du projet', 'Contract Date':'Date du contrat',
@@ -11125,9 +11176,9 @@ async function setNoPermits(kind, id, val){
 }
 function contractScopeHTML(c, lang){
   const permitNote = `<div class="subtle" style="margin-top:10px;"><b>${TR(lang,'Permits:')}</b> ${esc(permitNoteText(c, lang))}</div>`;
-  if(c && c.status!=='signed'){
+  if(c && (c.status!=='signed' || c.scopeV2)){    // scopeV2 contracts keep the same look after signing (what the client signed)
     const parts2 = estimateScopeParts(c, lang);
-    return `<div class="section-label">${TR(lang,'Scope of Work')}</div>${EST_DOC_CSS}<div class="est-doc">` + (parts2.length ? parts2.map(x=>`<div class="est-sub">${esc(x[0])}</div>${scopeListHTML(x[1])}`).join('') : `<p class="est-p">${TR(lang,'Nothing noted')}</p>`) + siteNotesDocHTML(c, lang) + `</div>` + permitNote;
+    return `<div class="section-label">${TR(lang,'Scope of Work')}</div>${EST_DOC_CSS}<div class="est-doc">` + (parts2.length ? parts2.map(x=>`<div class="est-sub">${esc(x[0])}</div>${scopeListHTML(x[1], !!c.scopeV2)}`).join('') : `<p class="est-p">${TR(lang,'Nothing noted')}</p>`) + siteNotesDocHTML(c, lang) + `</div>` + permitNote + notInclHTML(c, lang);
   }
   const parts = [['Demolition',scopeText(c,'demo',lang)],['Construction & Installation',scopeText(c,'constr',lang)],['Electrical & Plumbing',scopeText(c,'ep',lang)]].filter(x=>x[1] && String(x[1]).trim());
   if(!parts.length) return notesSection(TR(lang,'Scope of Work'),'',lang) + siteNotesDocHTML(c, lang, 'summary') + permitNote;
@@ -11315,12 +11366,13 @@ function contractPrintBody(c, paper, lang){
         ${c.jobName?cell(TR(lang,'Job Name'),c.jobName):''}${cell(TR(lang,'Owner Name'),c.clientName)}${cell(TR(lang,'Owner Phone'),c.clientPhone)}${cell(TR(lang,'Project Address'),c.address)}${cell(TR(lang,'Contract Date'),fmtDateL(c.date, lang))}
       </div>
       <h4 style="margin:16px 0 4px;text-transform:uppercase;color:#7A6A45;font-size:12px;border-bottom:2px solid #ddd;padding-bottom:3px;">${TR(lang,'Scope of Work')}</h4>
-      ${c.status!=='signed'
-        ? `${EST_DOC_CSS}<div class="est-doc">` + (estimateScopeParts(c, lang).length ? estimateScopeParts(c, lang).map(x=>`<div class="est-sub">${esc(x[0])}</div>${scopeListHTML(x[1])}`).join('') : `<p>${TR(lang,'Nothing noted')}</p>`) + `</div>`
+      ${(c.status!=='signed' || c.scopeV2)
+        ? `${EST_DOC_CSS}<div class="est-doc">` + (estimateScopeParts(c, lang).length ? estimateScopeParts(c, lang).map(x=>`<div class="est-sub">${esc(x[0])}</div>${scopeListHTML(x[1], !!c.scopeV2)}`).join('') : `<p>${TR(lang,'Nothing noted')}</p>`) + `</div>`
         : (scopeParts.length ? scopeParts.map(x=>`<div style="font-weight:bold;font-size:12px;margin:10px 0 3px;">${TR(lang,x[0])}</div><div style="background:#EEE9DC;border:1px solid #ddd;border-radius:6px;padding:10px 14px;white-space:pre-wrap;font-size:13px;line-height:1.6;">${esc(x[1])}</div>`).join('') : `<p>${TR(lang,'Nothing noted')}</p>`)}
       ${siteNotesDocHTML(c, lang, 'summary')}
       <p style="margin-top:14px;font-size:12.5px;"><b>${TR(lang,'Permits:')}</b> ${esc(permitNoteText(c, lang))}</p>
       <p style="margin-top:18px;"><b>${TR(lang,'Total Contract Price')}${lang==='fr'?' :':':'} ${moneyOn(c)(c.pricing.total)}</b> &nbsp;<span style="font-size:11px;color:#6B6455;">${TR(lang,'(the payment schedule is on the last page)')}</span></p>
+      ${notInclText(c, lang) ? `<h4 style="margin:12px 0 4px;text-transform:uppercase;color:#7A6A45;font-size:12px;border-bottom:2px solid #ddd;padding-bottom:3px;">${TR(lang,'Not included')}</h4><p style="font-size:12.5px;margin:0;">${esc(notInclText(c, lang))}</p>` : ''}
       ${(paper && !c.signedOnPaper && !c.signature) ? `<div class="page-initials"><span>${TR(lang,'Owner has read and initialed this page:')}</span><b>____________</b></div>` : ''}
       <div class="page-footer">GSB General Construction Inc &nbsp;•&nbsp; ${lang==='fr' ? 'Licence n° CGC1539336' : 'License #CGC1539336'} &nbsp;•&nbsp; ${TR(lang,'Contract Summary')}</div>
     </div>`;
@@ -11388,6 +11440,7 @@ function estimateDetailView(e){
   return `
     <div class="modal-head"><h2 class="page-title" style="margin:0">Estimate — ${esc(e.clientName)}</h2><button class="close-x" data-action="close-modal" aria-label="Close">×</button></div>
     ${signFixBannerHTML('estimate', e)}
+    ${docV2NoteHTML('estimate', e)}
     ${!e.signedAt ? lockBanner(e) : ''}
     ${docBarHTML(`${!e.signedAt ? `<button class="btn" data-action="send-remote-estimate" data-id="${e.id}">${e.sentRemote ? 'Send Again' : 'Send to Client to Sign'}</button>` : ''}
       <button class="btn ghost" data-action="print-estimate-paper" data-id="${e.id}">${e.signedAt?'Print':'Print for Paper Signing'}</button>`,
@@ -12338,13 +12391,13 @@ function estimateFromWorksheet(f, pb){
   const pv = pbEstimatePreview(pb);
   const em = clientEmailFor(f.clientName,f.phone)||f.email||'';
   return { id:'preview', onsiteId:f.id, jobName:(f.jobName||(f.clientName+' — Project')), date:todayStr(), clientName:f.clientName, clientPhone:f.phone, address:f.propertyAddress, clientEmail:em,
-    demo:f.demo, constr:f.constr, ep:f.ep, pricing:pv.pricing, permitDetail:pv.permitDetail, finishes:pv.finishes, laborFlats:pv.laborFlats, noPermits: !!f.noPermits, siteNotes: siteNotesOf(f), hourly: hourlyOf(f) || undefined };
+    demo:f.demo, constr:f.constr, ep:f.ep, pricing:pv.pricing, permitDetail:pv.permitDetail, finishes:pv.finishes, laborFlats:pv.laborFlats, noPermits: !!f.noPermits, siteNotes: siteNotesOf(f), hourly: hourlyOf(f) || undefined, scopeV2: true, notIncl: docV2Apply({}).notIncl };   // preview of what a new build gets
 }
 function customerDocsHTML(f, pb){
   const e = estimateFromWorksheet(f, pb);
   const total = totalEstimate(e);
   const pay = paymentSchedule(total);
-  const c = { clientName:e.clientName, clientPhone:e.clientPhone, address:e.address, jobName:e.jobName, date:todayStr(), demo:e.demo, constr:e.constr, ep:e.ep, owner:f.owner, pricing:pay, pageInitials:{} };
+  const c = { clientName:e.clientName, clientPhone:e.clientPhone, address:e.address, jobName:e.jobName, date:todayStr(), demo:e.demo, constr:e.constr, ep:e.ep, owner:f.owner, pricing:pay, pageInitials:{}, scopeV2:true, notIncl:e.notIncl };
   const hdr = `<div class="mono" style="font-size:11px;color:var(--muted);">13311 SW 9th Pl, Davie, FL 33325 | 954-605-4746 | Office@gsbconstructions.com</div>
       <div style="font-size:10.5px;color:var(--muted);margin-bottom:12px;">Florida License #CGC1539336</div>`;
   return `<div class="section-label">1. The Estimate</div>
@@ -13731,6 +13784,7 @@ function contractDetailView(c){
   return `
     <div class="modal-head"><h2 class="page-title" style="margin:0">Contract — ${esc(c.clientName)}${c.jobName?' · '+esc(c.jobName):''}</h2><button class="close-x" data-action="close-modal" aria-label="Close">×</button></div>
     ${signFixBannerHTML('contract', c)}
+    ${docV2NoteHTML('contract', c)}
     ${c.status==='signed' ? '' : docBarHTML(`<button class="btn" data-action="send-remote-contract" data-id="${c.id}">${c.sentRemote ? 'Send Again' : 'Send to Client to Sign'}</button>
       <button class="btn ghost" data-action="print-contract-paper" data-id="${c.id}">Print for Paper Signing</button>`,
       recSigned('contracts', c) ? '' : `<button class="btn ghost danger" data-action="del-contract" data-id="${c.id}">Delete contract</button>`)}
@@ -14367,6 +14421,14 @@ function renderLegalDocs(){
     <div class="card">
       <div class="subtle" style="margin-bottom:6px;">Shown when an estimate or contract is switched to Français. If you change the English wording of a page, update its French page here too.</div>
       ${[1,2,3,4,5].map(n=>getLegalDoc('contract-page-'+n+'-fr')).concat(['estimate-included-fr','estimate-permits-fr','estimate-next-fr','estimate-fr'].map(id=>getLegalDoc(id))).map(d=>`
+      <div class="list-row"><div class="main"><b>${esc(d.label)}</b><div class="meta">${esc(firstLine(d.content))}…</div></div>
+      <button class="btn ghost small" data-action="open-legal-edit" data-id="${d.id}">Edit</button></div>`).join('')}
+    </div>
+
+    <div class="section-label">Not included (estimate + contract)</div>
+    <div class="card">
+      <div class="subtle" style="margin-bottom:6px;">Shown next to the price on every new estimate and contract (also when one is rebuilt or updated). Papers already signed never change.</div>
+      ${['not-included','not-included-fr'].map(id=>getLegalDoc(id)).map(d=>`
       <div class="list-row"><div class="main"><b>${esc(d.label)}</b><div class="meta">${esc(firstLine(d.content))}…</div></div>
       <button class="btn ghost small" data-action="open-legal-edit" data-id="${d.id}">Edit</button></div>`).join('')}
     </div>
@@ -16544,12 +16606,14 @@ Office@gsbconstructions.com`);
       if(prev.scopeFr){ ['demo','constr','ep','owner'].forEach(k=>{ if(prev[k]!==upd[k] && prev.scopeFr[k]) delete prev.scopeFr[k]; }); }   // a changed scope part gets translated again
       Object.assign(prev, upd, { updatedAt: ts, hourly: f0 ? (hourlyOf(f0) || null) : (prev.hourly || null), noPermits: !!(f0 && f0.noPermits) || !!prev.noPermits, siteNotes: (f0 && siteNotesOf(f0).length) ? siteNotesOf(f0).map(n=>({en:n.en, fr:n.fr||''})) : siteNotesOf(prev) });
       if(f0){ f0.status='reviewed'; await saveRecord('onsite', f0); }
+      docV2Apply(prev);      // rebuilt: new scope layout + not-included text
       await saveRecord('estimates', prev);
       const fresh = newContractFromEstimate(prev);
       if(prevC){
         Object.assign(prevC, { jobName:fresh.jobName, clientName:fresh.clientName, clientPhone:fresh.clientPhone, clientEmail:fresh.clientEmail, address:fresh.address, demo:fresh.demo, constr:fresh.constr, ep:fresh.ep, owner:fresh.owner,
           pricing:fresh.pricing, payLabels:(prevC.payLabels && (payIsCustom(prevC) || (payIsOut(prevC) && payKeys(prevC.pricing).length===payKeys(fresh.pricing).length))) ? prevC.payLabels : fresh.payLabels, county: prevC.county || fresh.county, hourly: fresh.hourly || null, weekend: fresh.weekend, noPermits:fresh.noPermits, siteNotes:fresh.siteNotes, pageInitials:{}, updatedAt: ts,
           scopeFr: prev.scopeFr ? JSON.parse(JSON.stringify(prev.scopeFr)) : prevC.scopeFr, lang: prev.lang || prevC.lang || 'en' });
+        docV2Apply(prevC);
         await saveRecord('contracts', prevC);
       } else { DB.contracts.push(fresh); await saveRecord('contracts', fresh); }
       STATE.modal = {type:'docs-ready', data:{estimateId:prev.id}}; render();
@@ -16565,6 +16629,7 @@ Office@gsbconstructions.com`);
       pricing:{permit:val('e-p-permit')||0, demo:0, constr:val('e-p-constr')||0, ep:0},
       finishes:(STATE.modal && STATE.modal.data && STATE.modal.data.finishes) || [], laborFlats:(STATE.modal && STATE.modal.data && STATE.modal.data.laborFlats) || [], permitDetail:(STATE.modal && STATE.modal.data && STATE.modal.data.permitDetail) || '',
       signature:null, signedAt:null, lockAt: computeLockAt(ts), submittedAt: ts };
+    docV2Apply(est);
     let frStart = false; try{ frStart = myPrefs().docLang==='fr'; }catch(e){}   // Settings: starting language for NEW estimates only
     if(frStart) est.lang = 'fr';
     if(onsiteId){ const f0 = DB.onsite.find(x=>x.id===onsiteId); if(f0 && hourlyOf(f0)) est.hourly = hourlyOf(f0); if(f0 && f0.noPermits) est.noPermits = true; if(f0 && siteNotesOf(f0).length) est.siteNotes = siteNotesOf(f0).map(n=>({en:n.en, fr:n.fr||''})); }
@@ -16752,6 +16817,7 @@ Office@gsbconstructions.com`);
       lang: e.lang || 'en', scopeFr: e.scopeFr ? JSON.parse(JSON.stringify(e.scopeFr)) : undefined,
       noPermits: !!e.noPermits, siteNotes: siteNotesOf(e).map(n=>({en:n.en, fr:n.fr||''})), hourly: hourlyOf(e) || null, weekend: weekendFor(e),
       pageInitials:{}, sentRemote:false, sentRemoteAt:null };
+    docV2Apply(contract);
     { const was = paymentSchedule(totalEstimate(e)), used = Object.fromEntries(Object.entries(contract.payLabels).filter(([k,v])=>v));
       if(paySame(contract.payLabels, autoPayLabels(e, was), was) || paySame(used, autoPayLabels(contract, contract.pricing), contract.pricing)) contract.payLabels = autoPayLabels(contract, contract.pricing); else contract.payLabelsCustom = true; }   // left as filled in = automatic; changed = his own
     DB.contracts.push(contract); await saveRecord('contracts', contract); STATE.modal=null; render();
@@ -17225,6 +17291,17 @@ Office@gsbconstructions.com`);
     const c = DB.contracts.find(x=>x.id===el.dataset.id); if(!c || c.status==='signed') return;
     c.payLabels = autoPayLabels(c, c.pricing); c.payLabelsCustom = false;
     await paySaveWording(c, '✓ Payment wording set to fit this job');
+  });
+  bindClick('doc-v2-update', async (el)=>{
+    const est = el.dataset.kind==='estimate', k = est ? 'estimates' : 'contracts';
+    const x = DB[k].find(r=>r.id===el.dataset.id); if(!x || legalIsSigned(x) || el.disabled) return; el.disabled = true;
+    docV2Apply(x); await saveRecord(k, x);
+    let msg = '✓ '+(est ? 'Estimate' : 'Contract')+' updated to the new layout';
+    if(x.contentHashAtSend){
+      try{ const r = await fixSignCheck(k, x); if(r==='signed') msg = '✍️ The client already signed it — nothing changed online'; else { STATE.signFixedId = x.id; msg += ' — signing link updated too'; } }
+      catch(err){ msg += ' — now tap 🔄 Fix signing link'; }
+    }
+    STATE.modal = est ? {type:'estimate-detail', data:x} : {type:'contract-detail', data:x, sigCanvasId:'sig-contract'}; render(); showToast(msg);
   });
   bindClick('pay-wording-update', async (el)=>{
     const c = DB.contracts.find(x=>x.id===el.dataset.id); if(!payOpen(c) || el.disabled) return; el.disabled = true;
@@ -18075,7 +18152,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version">v2026.12.21-d</div>
+<div id="app-version">v2026.12.21-e</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
