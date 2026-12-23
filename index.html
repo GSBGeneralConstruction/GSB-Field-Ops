@@ -1053,7 +1053,7 @@ themeApply(); try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>
 /* Auto-update: if this device is showing an old saved copy, grab the newest one automatically. */
-const APP_VERSION = 'v2026.12.21-e';
+const APP_VERSION = 'v2026.12.23-a';
 (function(){
   try{
     if(!/^https?:/i.test(location.protocol)) return;
@@ -3442,11 +3442,11 @@ async function cloudSignedCopy(k, id){   // the signed cloud copy, null if not s
    from Settings → Recently deleted for 30 days; after that the copy is removed for good. Signed papers still can't be deleted (canDeleteDoc). */
 const TRASH_DAYS = 30;
 const TRASH_KINDS = {onsite:'Worksheet', estimates:'Estimate', contracts:'Contract', coWork:'Change order draft'};
-function askDelete(question, detail){
+function askDelete(question, detail, yes){   // yes = the red button's words (default Delete)
   return new Promise(resolve=>{
     const prev = document.activeElement;
     const o = document.createElement('div'); o.id = 'ask-delete'; o.className = 'ask-ov';
-    o.innerHTML = `<div class="ask-box" role="alertdialog" aria-modal="true" aria-labelledby="ask-q"><h2 id="ask-q">${esc(question)}</h2>${detail?`<p>${esc(detail)}</p>`:''}<div class="ask-btns"><button type="button" class="btn ghost" data-ask="no">Cancel</button><button type="button" class="btn ask-del" data-ask="yes">Delete</button></div></div>`;
+    o.innerHTML = `<div class="ask-box" role="alertdialog" aria-modal="true" aria-labelledby="ask-q"><h2 id="ask-q">${esc(question)}</h2>${detail?`<p>${esc(detail)}</p>`:''}<div class="ask-btns"><button type="button" class="btn ghost" data-ask="no">Cancel</button><button type="button" class="btn ask-del" data-ask="yes">${esc(yes||'Delete')}</button></div></div>`;
     const done = (v)=>{ o.remove(); document.removeEventListener('keydown', key, true); try{ prev && prev.focus && prev.focus({preventScroll:true}); }catch(e){} resolve(v); };
     const key = (e)=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); done(false); }
       else if(e.key==='Tab'){ const b = [...o.querySelectorAll('button')]; const i = b.indexOf(document.activeElement); e.preventDefault(); b[(i + (e.shiftKey ? b.length-1 : 1)) % b.length].focus(); } };
@@ -9559,7 +9559,7 @@ function renderHome(){
     const qs = (DB.quoteRequests||[]).filter(r=>r.status==='sent' && (r.seen||[]).length && DB.onsite.some(f=>f.id===r.onsiteId));
     if(qs.length && p.money){ const f = DB.onsite.find(x=>x.id===qs[0].onsiteId); row(`data-home-calc="${qs[0].onsiteId}"`, `${qs.length} sub quote${qs.length===1?'':'s'} to look at`, esc(qs.map(r=>r.vendorName).filter(Boolean).slice(0,3).join(' · ')) + (f && f.clientName ? ', for '+esc(f.clientName) : ''), 'Quotes', 'pending'); }
     const wE = (DB.estimates||[]).filter(e=>!e.archived && e.sentRemote && !e.signedAt && !e.lost).length;
-    const wC = (DB.contracts||[]).filter(c=>c.sentRemote && !recSigned('contracts', c)).length;
+    const wC = (DB.contracts||[]).filter(c=>c.sentRemote && !recSigned('contracts', c) && !c.lost).length;
     if(wE) row('data-quick="onsite:estimates"', `${wE} estimate${wE===1?'':'s'} waiting for a signature`, 'Sent to the client, not signed yet', 'Sent', 'pending');
     if(wC) row('data-quick="onsite:contracts"', `${wC} contract${wC===1?'':'s'} waiting for a signature`, 'Sent to the client, not signed yet', 'Sent', 'pending');
   }
@@ -10689,7 +10689,7 @@ function estimatesListView(){
   }
   const live = DB.estimates.filter(e=>!e.lost);
   const waiting = live.filter(e=>!e.signedAt && !e.archived && !cOf(e)).sort(byDate);
-  const contractNext = live.filter(e=>e.signedAt && !cOf(e) && !e.archived).sort(byDate);
+  const contractNext = live.filter(e=>e.signedAt && !cOf(e) && !e.archived && !estDropped(e)).sort(byDate);
   const done = live.filter(e=>!!cOf(e)).sort(_so==='name' ? byDate : (a,b)=>String(cOf(b).signedAt||'').localeCompare(String(cOf(a).signedAt||'')));
   const weekAgo = new Date(Date.now() - 7*86400000).toISOString();
   const doneRecent = done.filter(e=>String(cOf(e).signedAt||'') >= weekAgo), doneShown = STATE.showAllDoneEst ? done : doneRecent;
@@ -11487,7 +11487,7 @@ function estimateDetailView(e){
 
 /* ---- Contracts ---- */
 function signedEstimatesReady(){
-  return [...DB.estimates].filter(e=>e.status==='signed' && !e.archived && !DB.contracts.find(c=>c.estimateId===e.id))
+  return [...DB.estimates].filter(e=>e.status==='signed' && !e.archived && !estDropped(e) && !DB.contracts.find(c=>c.estimateId===e.id))
     .sort((a,b)=>(b.signedAt||b.dateCreated||'').localeCompare(a.signedAt||a.dateCreated||''));
 }
 /* estimates + contracts of the same job (same worksheet, or same client & address) */
@@ -14040,7 +14040,7 @@ function progressBar(project, c){
 /* ---- a project, kept simple: the top shows what matters; everything else is one tap away (nothing removed) ---- */
 function pjSigned(d){ return d ? fmtDate(String(d).slice(0,10)) : ''; }
 function pjNextStep(pr){
-  if(pr.completed) return '';
+  if(pr.completed || pjDropped(pr)) return '';
   if(!pr.estimateSigned) return 'Next: get the estimate signed';
   if(!pr.contractSigned) return 'Next: get the contract signed';
   if(pmtNext(pr)) return pmtNext(pr);
@@ -14128,7 +14128,7 @@ function projectCardHTML(c, pr, opts){
         </div>
         ${p.stageToggle ? `<button class="btn ghost small" data-action="rename-project" data-cid="${c.id}" data-pid="${pr.id}">Rename</button>` : ''}
       </div>
-      ${progressBar(pr, c)}
+      ${pjDropped(pr) ? `<div class="docv2-note" style="margin-top:12px;"><div><b>The client backed out</b></div><div class="subtle" style="margin:2px 0 8px;">Off your current jobs since ${fmtDate(ymd(new Date(pr.dropped.at)))}${pr.dropped.by ? ', by '+esc(pr.dropped.by) : ''}. Nothing was deleted.</div>${p.stageToggle ? `<button type="button" class="btn small" data-pjdrop="undo" data-cid="${c.id}" data-pid="${pr.id}">They came back</button>` : ''}</div>` : progressBar(pr, c)}
       ${(next || qbS.next || (cs.overdue && !pr.checkupLetterSent) || pmtFails(pr).length) ? `<div class="pj-next">${[next, pmtFails(pr).length ? 'Failed inspection'+(pmtFails(pr).map(i=>pmtInsName(pr,i)).filter(Boolean).length ? ': '+pmtFails(pr).map(i=>pmtInsName(pr,i)).filter(Boolean).join(', ') : '') : '', qbS.next ? '💵 '+qbS.next : '', (cs.overdue && !pr.checkupLetterSent) ? '⚠ Check-up email is due' : ''].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</div>` : ''}
       ${opts.showClient && typeof qbProjectBlock==='function' ? qbProjectBlock(c, pr, opts) : ''}
       <div class="pj-secs">
@@ -14152,6 +14152,7 @@ function projectCardHTML(c, pr, opts){
       <button class="btn ghost small" style="margin-top:10px;" data-action="add-project-photo" data-cid="${c.id}" data-pid="${pr.id}" data-field="afterPhotos">+ Add after photos</button>
 `, false)}
       </div>
+      ${p.stageToggle && !pr.contractSigned && !pr.completed && !pjDropped(pr) ? `<button type="button" class="btn ghost small" style="margin-top:12px;" data-pjdrop="drop" data-cid="${c.id}" data-pid="${pr.id}">Client backed out</button>` : ''}
     </div>`;
 }
 
@@ -14222,7 +14223,35 @@ document.addEventListener('click', (ev)=>{
   }
 });
 /* ================= PROJECTS (Current / Completed) ================= */
+/* Client backed out before signing the contract (Dec 23 2026): pr.dropped = {at, by}. The job leaves the current jobs but nothing is deleted (deleting it would
+   only bring it back: the app rebuilds a missing project from its signed estimate). The signed estimate is never touched; an unsigned contract gets c.lost.
+   If the client signs the contract after all, or the job is marked Done, it counts as a normal job again by itself. */
+function pjDropped(pr){ return !!(pr && pr.dropped && !pr.contractSigned && !pr.completed); }
+function estDropped(e){ return !!e && (DB.clients||[]).some(c=>(c.projects||[]).some(pr=>pr.estimateId===e.id && pjDropped(pr))); }
+function pjDropContract(pr){ const c = (pr.contractId && DB.contracts.find(x=>x.id===pr.contractId)) || (pr.estimateId && contractForEstimate({id:pr.estimateId})); return c && !recSigned('contracts', c) ? c : null; }
+document.addEventListener('click', async (ev)=>{
+  const el = ev.target.closest && ev.target.closest('[data-pjdrop]'); if(!el || !perms().stageToggle) return;
+  const find = ()=>{ const c = DB.clients.find(x=>x.id===el.dataset.cid); return [c, c && (c.projects||[]).find(x=>x.id===el.dataset.pid)]; };
+  let [c, pr] = find(); if(!pr) return;
+  const name = pr.projectName || pr.description || 'this job';
+  if(el.dataset.pjdrop==='undo'){
+    delete pr.dropped; const k = pjDropContract(pr), back = k && k.lost && k.lost.project===pr.id; if(back) delete k.lost;
+    if(!DB.clients.some(x=>x.projects.some(pjDropped))) STATE.subtab.projects = 'current';
+    render(); await saveRecord('clients', c); if(back) await saveRecord('contracts', k);
+    showToast('↩ '+name+' is back in your current jobs'); return;
+  }
+  if(pr.contractSigned || pr.completed) return;
+  if(wdFor(pr.id).some(w=>w.date>=ymd(new Date()) && w.status!=='done')){ alert('This job still has work days booked.\n\nRemove them first (open Work schedule on this job), so they also leave Google Calendar.'); return; }
+  const ok = await askDelete(`Take ${name} for ${c.name} off your current jobs?`, 'Use this when the client backed out. Nothing is deleted: it moves to the "Backed out" tab, the signed estimate is kept, and you can bring it back anytime.', 'Client backed out');
+  if(!ok) return;
+  [c, pr] = find(); if(!pr || pr.contractSigned || pr.completed) return;      // a live update may have come in while the box was open
+  const by = STATE.user.first+' '+STATE.user.last; pr.dropped = { at:nowISO(), by };
+  const k = pjDropContract(pr), mark = k && !k.lost; if(mark) k.lost = { reason:'Client backed out', date:ymd(new Date()), at:nowISO(), by, project:pr.id };
+  render(); await saveRecord('clients', c); if(mark) await saveRecord('contracts', k);
+  showToast('✓ '+name+' moved to "Backed out"');
+});
 function pjStage(pr){
+  if(pjDropped(pr)) return ['Backed out', ''];
   if(pr.completed) return ['Done', 'reviewed'];
   if(pr.constructionInProgress) return ['Building', 'category'];
   if(pr.contractSigned) return [pr.permitStatus==='sent' ? 'Waiting on permit' : pr.permitStatus==='needed' ? 'Permits to apply for' : 'Ready to start', 'pending'];
@@ -14246,19 +14275,22 @@ function renderProjects(){
   const tab = STATE.subtab.projects || 'current';
   const all = [];
   DB.clients.forEach(c=> c.projects.forEach(pr=> all.push({c, pr})));
-  const current = all.filter(x=>!x.pr.completed).sort((a,b)=> (b.pr.date||'').localeCompare(a.pr.date||''));
+  const dropped = all.filter(x=>pjDropped(x.pr)).sort((a,b)=> String(b.pr.dropped.at||'').localeCompare(String(a.pr.dropped.at||'')));
+  const current = all.filter(x=>!x.pr.completed && !pjDropped(x.pr)).sort((a,b)=> (b.pr.date||'').localeCompare(a.pr.date||''));
   const completed = all.filter(x=>x.pr.completed).sort((a,b)=> (b.pr.completedDate||'').localeCompare(a.pr.completedDate||''));
-  const list = tab==='current' ? current : completed;
+  const list = tab==='dropped' ? dropped : tab==='current' ? current : completed;
   return `
     <div class="ph"><div><h1 class="page-title">Projects</h1>
     <div class="subtle">Every job across every client, in one place.</div></div></div>
     <div class="subtabs seg-tabs" role="tablist">
       <button data-subtab="projects:current" class="${tab==='current'?'active':''}">Current (${current.length})</button>
       <button data-subtab="projects:completed" class="${tab==='completed'?'active':''}">Completed (${completed.length})</button>
+      ${dropped.length || tab==='dropped' ? `<button data-subtab="projects:dropped" class="${tab==='dropped'?'active':''}">Backed out (${dropped.length})</button>` : ''}
     </div>
+    ${tab==='dropped' ? `<div class="subtle" style="margin-bottom:10px;">Jobs where the client backed out before signing the contract. Open one to bring it back.</div>` : ''}
     ${tab==='completed' && completed.length ? jrListHTML() : ''}
     ${list.length ? `<input id="pj-search" class="pj-search" placeholder="Search a job or client" autocomplete="off" value="${esc(STATE.pjSearch||'')}">` : ''}
-    ${list.length===0 ? emptyState(tab==='current' ? 'No current jobs' : 'No finished jobs yet', tab==='current' ? 'A job shows up here once a client is added with a project.' : 'Jobs move here when you mark them Done.') : `<div class="pj-list">${list.map(x=>pjRowHTML(x.c, x.pr)).join('')}</div>`}
+    ${list.length===0 ? emptyState(tab==='dropped' ? 'No jobs here' : tab==='current' ? 'No current jobs' : 'No finished jobs yet', tab==='dropped' ? '' : tab==='current' ? 'A job shows up here once a client is added with a project.' : 'Jobs move here when you mark them Done.') : `<div class="pj-list">${list.map(x=>pjRowHTML(x.c, x.pr)).join('')}</div>`}
   `;
 }
 
@@ -16125,7 +16157,7 @@ document.addEventListener('pointerdown', (e)=>{
 /* ---- upcoming work (home) and the week view (Schedule) ---- */
 function wdItems(from, to){      // work days, inspections, start dates and anything still open on the old calendar
   const out = wdLive().filter(w=>w.date>=from && w.date<=to).map(w=>{ const j = wdJob(w.projectId); return {date:w.date, t:wdMins(w.start), time:wdTimes(w), len:wdLenText(w)+(w.status==='done' ? ', done ✓' : ''), kind:w.kind, half:w.kind==='time' && w.minutes-wdLunch(w)<=300, mins:w.kind==='time' ? (w.minutes-wdLunch(w)<420 ? w.minutes-wdLunch(w) : 0) : w.minutes, who:j.c.name, job:wdJobName(j.pr), note:[w.phaseLabel, w.who ? w.who.label : '', w.note].filter(Boolean).join(' · '), addr:wdAddress(j.c, j.pr), pid:j.pr.id}; });
-  DB.clients.forEach(c=>(c.projects||[]).forEach(pr=>{
+  DB.clients.forEach(c=>(c.projects||[]).forEach(pr=>{ if(pjDropped(pr)) return;
     (pr.inspections||[]).forEach(i=>{ if(i.date>=from && i.date<=to) out.push({date:i.date, t:wdMins(i.time), time:i.time ? wdClock(wdMins(i.time)) : '', len:'Inspection'+(i.result==='passed'?' passed':i.result==='failed'?' failed':''), who:c.name, job:wdJobName(pr), note:[pmtInsName(pr, i), i.note].filter(Boolean).join(', '), addr:wdAddress(c, pr), pid:pr.id, cls:'ins'}); });
     if(pr.startDate && pr.startDate>=from && pr.startDate<=to && !pr.completed && !wdFor(pr.id).length) out.push({date:pr.startDate, t:wdMins(pr.startTime), time:pr.startTime ? wdClock(wdMins(pr.startTime)) : '', len:'Job starts', who:c.name, job:wdJobName(pr), note:'work days not picked yet', addr:wdAddress(c, pr), pid:pr.id, cls:'ins'});
   }));
@@ -16194,7 +16226,7 @@ function renderSchedule(){
 function wdOpenJob(pid){
   const j = wdJob(pid); if(!j || !perms().projects){ showToast('That job isn\'t in the app anymore, or your login can\'t open it.'); return; }
   wsMirrorWrite();
-  STATE.view = 'projects'; STATE.subtab.projects = j.pr.completed ? 'completed' : 'current'; STATE.pjSearch = ''; STATE.modal = null; STATE.activeOnsiteId = null; STATE.activeClientId = null; STATE.pricingCalcOnsiteId = null; STATE.activeSketchProjectId = null;
+  STATE.view = 'projects'; STATE.subtab.projects = j.pr.completed ? 'completed' : pjDropped(j.pr) ? 'dropped' : 'current'; STATE.pjSearch = ''; STATE.modal = null; STATE.activeOnsiteId = null; STATE.activeClientId = null; STATE.pricingCalcOnsiteId = null; STATE.activeSketchProjectId = null;
   STATE.pjRowOpen = {[pid]:true}; (STATE.pjOpen || (STATE.pjOpen = {}))[pid+':sched'] = true;
   render();
   setTimeout(()=>{ const el = document.querySelector('[data-pjkey="'+pid+':sched"]'); if(el) window.scrollTo(0, Math.max(0, el.closest('.pj-row').getBoundingClientRect().top + window.scrollY - 130)); }, 60);
@@ -18152,7 +18184,7 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
-<div id="app-version">v2026.12.21-e</div>
+<div id="app-version">v2026.12.23-a</div>
 <script>
 /* ================= QUICKBOOKS SYNC (owner only) =================
    Talks to the GSB QuickBooks bridge on Firebase. It never changes the app's own data:
